@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NumiMusic - প্রিমিয়াম ক্লাউড প্লেয়ার</title>
+    
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NumiMusic">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <link rel="manifest" href="data:application/manifest+json;utf-8,%7B%22name%22%3A%22NumiMusic%22%2C%22short_name%22%3A%22NumiMusic%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f19%22%2C%22theme_color%22%3A%22%236366f1%22%7D">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg: #090d16;
+            --card: rgba(18, 24, 38, 0.75);
+            --border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.35);
+            --text: #f8fafc;
+            --sub: #94a3b8;
+            --item-bg: rgba(255, 255, 255, 0.03);
+            --item-hover: rgba(99, 102, 241, 0.12);
+        }
+
+        [data-theme="light"] {
+            --bg: #f1f5f9;
+            --card: rgba(255, 255, 255, 0.85);
+            --border: rgba(0, 0, 0, 0.08);
+            --primary: #4f46e5;
+            --primary-glow: rgba(79, 70, 229, 0.25);
+            --text: #0f172a;
+            --sub: #64748b;
+            --item-bg: rgba(0, 0, 0, 0.03);
+            --item-hover: rgba(79, 70, 229, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 12px; }
+
+        .app-container {
+            width: 100%;
+            max-width: 410px;
+            background: var(--card);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 22px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.25rem; color: var(--primary); letter-spacing: -0.5px; }
+        .brand i { font-size: 1.4rem; filter: drop-shadow(0 0 10px var(--primary-glow)); }
+        
+        .header-actions { display: flex; gap: 8px; }
+        .icon-btn {
+            background: var(--item-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 36px; height: 36px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover { border-color: var(--primary); }
+
+        .install-badge {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .search-wrapper { position: relative; margin-bottom: 14px; }
+        .search-wrapper i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--sub); font-size: 0.9rem; }
+        .search-input {
+            width: 100%;
+            background: var(--item-bg);
+            border: 1px solid var(--border);
+            padding: 10px 14px 10px 38px;
+            border-radius: 16px;
+            color: var(--text);
+            font-size: 0.85rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .search-input:focus { border-color: var(--primary); }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            background: var(--item-bg);
+            border: 1px solid var(--border);
+            color: var(--sub);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* ভিনাইল এবং আর্টওয়ার্ক ডিসপ্লে */
+        .stage {
+            display: flex; flex-direction: column; align-items: center; margin-bottom: 16px;
+        }
+        .artwork-disc {
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            background: #111827;
+            position: relative;
+            margin-bottom: 14px;
+            border: 5px solid rgba(255,255,255,0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            animation: rotate 10s linear infinite;
+            animation-play-state: paused;
+        }
+        .artwork-disc.playing { animation-play-state: running; }
+        .artwork-disc img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+        .disc-center {
+            width: 32px; height: 32px;
+            background: var(--bg);
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            position: absolute;
+            z-index: 2;
+        }
+        @keyframes rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .track-info { text-align: center; width: 100%; margin-bottom: 12px; }
+        .track-title { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-artist { font-size: 0.82rem; color: var(--sub); margin-top: 2px; }
+
+        /* স্ট্যাটাস ব্যাজ (কনভার্ট হচ্ছে কি না) */
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.72rem; padding: 3px 10px; border-radius: 12px;
+            background: rgba(99, 102, 241, 0.15); color: var(--primary);
+            margin-top: 6px;
+        }
+
+        .progress-box { margin-bottom: 14px; }
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.08);
+            height: 6px; border-radius: 3px; cursor: pointer; position: relative;
+        }
+        .progress-fill {
+            height: 100%; width: 0%; background: var(--primary); border-radius: 3px;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .timestamps { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--sub); margin-top: 6px; }
+
+        .controls { display: flex; justify-content: center; align-items: center; gap: 24px; margin-bottom: 18px; }
+        .ctrl-btn { background: none; border: none; color: var(--text); font-size: 1.25rem; cursor: pointer; transition: 0.2s; }
+        .ctrl-btn:active { transform: scale(0.9); }
+        .play-main {
+            width: 52px; height: 52px;
+            background: var(--primary);
+            border-radius: 50%;
+            color: #fff; font-size: 1.35rem;
+            display: flex; align-items: center; justify-content: center;
+            border: none; cursor: pointer;
+            box-shadow: 0 6px 20px var(--primary-glow);
+        }
+
+        /* প্লেলিস্ট অংশ */
+        .playlist-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .playlist-header span { font-size: 0.9rem; font-weight: 700; }
+        
+        .admin-tools { display: none; gap: 6px; }
+        .admin-mode .admin-tools { display: flex; }
+        .pill-btn { background: var(--item-bg); border: 1px solid var(--border); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
+
+        .song-list { list-style: none; max-height: 160px; overflow-y: auto; }
+        .song-item {
+            padding: 9px 12px;
+            background: var(--item-bg);
+            border-radius: 12px;
+            margin-bottom: 6px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .song-item:hover { background: var(--item-hover); }
+        .song-item.active { background: var(--item-hover); border-color: var(--primary); }
+        .song-details { flex: 1; overflow: hidden; padding-right: 10px; }
+        .song-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .song-meta { font-size: 0.75rem; color: var(--sub); }
+        
+        .song-actions { display: flex; gap: 10px; align-items: center; }
+        .fav-icon { color: var(--sub); cursor: pointer; }
+        .fav-icon.active { color: #ef4444; }
+        .del-icon { color: #f87171; cursor: pointer; display: none; }
+        .admin-mode .del-icon { display: block; }
+
+        /* মোডাল */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 100; padding: 15px;
+        }
+        .modal-box {
+            background: var(--card); border: 1px solid var(--border);
+            width: 100%; max-width: 320px; border-radius: 24px; padding: 20px;
+        }
+        .modal-box h3 { margin-bottom: 12px; font-size: 1rem; color: var(--primary); }
+        .modal-box input, .modal-box select {
+            width: 100%; margin-bottom: 10px; padding: 10px; border-radius: 10px;
+            background: var(--item-bg); border: 1px solid var(--border); color: var(--text); outline: none; font-size: 0.85rem;
+        }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+        .modal-actions button { padding: 7px 14px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="app">
+        <header>
+            <div class="brand">
+                <i class="fa-solid fa-bolt-lightning"></i>
+                <span>NumiMusic</span>
+            </div>
+            <div class="header-actions">
+                <button class="install-badge" id="install-btn"><i class="fa-solid fa-download"></i> ইন্সটল</button>
+                <button class="icon-btn" id="theme-btn"><i class="fa-solid fa-sun"></i></button>
+                <button class="icon-btn" id="admin-btn"><i class="fa-solid fa-lock" id="admin-icon"></i></button>
+            </div>
+        </header>
+
+        <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" class="search-input" id="search-input" placeholder="গান বা শিল্পী খুঁজুন...">
+        </div>
+
+        <div class="tabs" id="category-tabs"></div>
+
+        <div class="stage">
+            <div class="artwork-disc" id="artwork-disc">
+                <img id="disc-thumb" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop" alt="Album Art">
+                <div class="disc-center"></div>
+            </div>
+            <div class="track-info">
+                <div class="track-title" id="track-title">গান নির্বাচন করুন</div>
+                <div class="track-artist" id="track-artist">শিল্পী</div>
+                <div class="status-badge" id="status-badge" style="display:none;">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> <span id="status-text">রেডি</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- সরাসরি নেটিভ অডিও এলিমেন্ট (লকস্ক্রিন ব্যাকগ্রাউন্ড ফ্রেন্ডলি) -->
+        <audio id="audio-engine" preload="auto" playsinline></audio>
+
+        <div class="progress-box">
+            <div class="progress-bar-bg" id="progress-bg">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="timestamps">
+                <span id="current-time">0:00</span>
+                <span id="total-duration">0:00</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="ctrl-btn" id="prev-btn"><i class="fa-solid fa-backward-step"></i></button>
+            <button class="play-main" id="play-btn"><i class="fa-solid fa-play" id="play-icon"></i></button>
+            <button class="ctrl-btn" id="next-btn"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+
+        <div class="playlist-section">
+            <div class="playlist-header">
+                <span>প্লেলিস্ট</span>
+                <div class="admin-tools">
+                    <button class="pill-btn" id="add-song-btn"><i class="fa-solid fa-plus"></i> যোগ করুন</button>
+                    <button class="pill-btn" id="add-cat-btn"><i class="fa-solid fa-folder-plus"></i> ক্যাটাগরি</button>
+                </div>
+            </div>
+            <ul class="song-list" id="playlist"></ul>
+        </div>
+    </div>
+
+    <!-- মোডাল: এডমিন পিন -->
+    <div class="modal" id="login-modal">
+        <div class="modal-box">
+            <h3>এডমিন পিন কোড</h3>
+            <input type="password" id="admin-pass" placeholder="পিন লিখুন...">
+            <div class="modal-actions">
+                <button onclick="closeModals()" style="background:var(--item-bg); color:var(--text);">বাতিল</button>
+                <button id="login-confirm-btn" style="background:var(--primary); color:#fff;">লগইন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- মোডাল: গান যোগ করুন -->
+    <div class="modal" id="song-modal">
+        <div class="modal-box">
+            <h3>নতুন গান যোগ করুন</h3>
+            <input type="text" id="new-title" placeholder="গানের নাম">
+            <input type="text" id="new-artist" placeholder="শিল্পী">
+            <select id="new-category"></select>
+            <input type="text" id="new-url" placeholder="YouTube লিংক অথবা অডিও লিংক">
+            <div class="modal-actions">
+                <button onclick="closeModals()" style="background:var(--item-bg); color:var(--text);">বাতিল</button>
+                <button id="save-song-btn" style="background:var(--primary); color:#fff;">সংরক্ষণ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- মোডাল: ক্যাটাগরি যোগ করুন -->
+    <div class="modal" id="cat-modal">
+        <div class="modal-box">
+            <h3>নতুন ক্যাটাগরি</h3>
+            <input type="text" id="new-cat-name" placeholder="ক্যাটাগরির নাম">
+            <div class="modal-actions">
+                <button onclick="closeModals()" style="background:var(--item-bg); color:var(--text);">বাতিল</button>
+                <button id="save-cat-btn" style="background:var(--primary); color:#fff;">সংরক্ষণ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // গুগল অ্যাপস স্ক্রিপ্ট ডেপ্লয়মেন্ট URL (ফাঁকা থাকলে লোকালস্টোরেজে সম্পূর্ণ কাজ করবে)
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz3LC6k2AF94POCEFbxG-Un4d8g3dWVZnborbPsDGlFSGp4LLQgsdKkcQ23QkBIxLF9/exec";
+
+        // প্রাথমিক ট্র্যাকসমূহ
+        let defaultPlaylist = [
+            { id: 1, title: "চিঠি (তুমি আজ কত দূরে)", artist: "জগন্ময় মিত্র", category: "পুরাতন", url: "https://www.youtube.com/watch?v=F3Qv1Yy_Zhs" },
+            { id: 2, title: "Acoustic Melody", artist: "Benjamin Tissot", category: "আধুনিক", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }
+        ];
+
+        let songs = JSON.parse(localStorage.getItem('numi_songs')) || defaultPlaylist;
+        let categories = JSON.parse(localStorage.getItem('numi_categories')) || ["সব", "পুরাতন", "আধুনিক", "ক্লাসিকাল"];
+        let favorites = JSON.parse(localStorage.getItem('numi_favs')) || [];
+
+        let currentCategory = "all";
+        let searchQuery = "";
+        let currentIndex = 0;
+        let isPlaying = false;
+        let isAdmin = false;
+
+        const audio = document.getElementById('audio-engine');
+        const playBtn = document.getElementById('play-btn');
+        const playIcon = document.getElementById('play-icon');
+        const disc = document.getElementById('artwork-disc');
+        const discThumb = document.getElementById('disc-thumb');
+        const progressFill = document.getElementById('progress-fill');
+        const progressBg = document.getElementById('progress-bg');
+        const statusBadge = document.getElementById('status-badge');
+        const statusText = document.getElementById('status-text');
+
+        // ১. ইউটিউব ভিডিও আইডি এক্সট্র্যাক্টর
+        function getYouTubeID(url) {
+            if (!url) return null;
+            let regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/shorts\/)([^"&?\/\s]{11})/;
+            let match = url.match(regExp);
+            if (match && match[1]) return match[1];
+            if (url.trim().length === 11) return url.trim();
+            return null;
+        }
+
+        // ২. ক্লাউড অডিও রেজলভার (ইউটিউব লিংককে স্বয়ংক্রিয় অডিও স্ট্রিম এ রূপান্তর)
+        async function resolveAudioStream(track) {
+            let ytId = getYouTubeID(track.url);
+            if (!ytId) {
+                // সরাসরি MP3 বা অডিও ফাইল
+                return track.url;
+            }
+
+            statusBadge.style.display = "inline-flex";
+            statusText.innerText = "অডিও প্রস্তুত হচ্ছে...";
+
+            // একাধিক নির্ভরযোগ্য পাবলিক ওপেন-স্ট্রিম প্রক্সি
+            const endpoints = [
+                `https://pipedapi.kavin.rocks/streams/${ytId}`,
+                `https://api.piped.privacydev.net/streams/${ytId}`,
+                `https://invidious.nerdvpn.de/api/v1/videos/${ytId}`
+            ];
+
+            for (let api of endpoints) {
+                try {
+                    let res = await fetch(api, { signal: AbortSignal.timeout(4000) });
+                    if (!res.ok) continue;
+                    let data = await res.json();
+                    
+                    // Piped স্ট্রিম চেক
+                    if (data.audioStreams && data.audioStreams.length > 0) {
+                        statusBadge.style.display = "none";
+                        return data.audioStreams[0].url;
+                    }
+                    // Invidious স্ট্রিম চেক
+                    if (data.formatStreams && data.formatStreams.length > 0) {
+                        statusBadge.style.display = "none";
+                        return data.formatStreams[0].url;
+                    }
+                } catch(e) {
+                    console.log("Endpoint failed, trying fallback...");
+                }
+            }
+
+            statusBadge.style.display = "none";
+            // কোনো প্রক্সি সাড়া না দিলে সরাসরি অডিও রিলে লিঙ্ক
+            return `https://invidious.nerdvpn.de/latest_version?id=${ytId}&itag=140`;
+        }
+
+        // ৩. প্লেব্যাক সিস্টেম
+        async function loadAndPlay(track) {
+            if (!track) return;
+            document.getElementById('track-title').innerText = track.title;
+            document.getElementById('track-artist').innerText = `${track.artist} • ${track.category}`;
+            
+            let ytId = getYouTubeID(track.url);
+            if (ytId) {
+                discThumb.src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+            } else {
+                discThumb.src = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop";
+            }
+
+            setupLockscreen(track);
+
+            try {
+                let streamUrl = await resolveAudioStream(track);
+                audio.src = streamUrl;
+                audio.play().then(() => {
+                    setPlaying(true);
+                }).catch(err => {
+                    console.warn("Autoplay blocked or stream issue", err);
+                    setPlaying(false);
+                });
+            } catch(e) {
+                alert("অডিও লোড করতে সমস্যা হয়েছে। দয়া করে ইন্টারনেট সংযোগ চেক করুন।");
+                setPlaying(false);
+            }
+        }
+
+        function setPlaying(state) {
+            isPlaying = state;
+            playIcon.className = state ? "fa-solid fa-pause" : "fa-solid fa-play";
+            if (state) disc.classList.add('playing');
+            else disc.classList.remove('playing');
+        }
+
+        playBtn.onclick = () => {
+            let list = getFiltered();
+            if (list.length === 0) return;
+
+            if (isPlaying) {
+                audio.pause();
+                setPlaying(false);
+            } else {
+                if (audio.src) {
+                    audio.play();
+                    setPlaying(true);
+                } else {
+                    loadAndPlay(list[currentIndex]);
+                }
+            }
+        };
+
+        function selectSong(idx) {
+            currentIndex = idx;
+            loadAndPlay(getFiltered()[currentIndex]);
+            filterAndRender();
+        }
+
+        function nextSong() {
+            let list = getFiltered();
+            if (list.length === 0) return;
+            currentIndex = (currentIndex + 1) % list.length;
+            loadAndPlay(list[currentIndex]);
+            filterAndRender();
+        }
+
+        function prevSong() {
+            let list = getFiltered();
+            if (list.length === 0) return;
+            currentIndex = (currentIndex - 1 + list.length) % list.length;
+            loadAndPlay(list[currentIndex]);
+            filterAndRender();
+        }
+
+        document.getElementById('next-btn').onclick = nextSong;
+        document.getElementById('prev-btn').onclick = prevSong;
+        audio.onended = nextSong;
+
+        // ৪. প্রগ্রেস বার এবং টাইম
+        audio.ontimeupdate = () => {
+            if (audio.duration) {
+                let percent = (audio.currentTime / audio.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+                document.getElementById('current-time').innerText = formatTime(audio.currentTime);
+                document.getElementById('total-duration').innerText = formatTime(audio.duration);
+            }
+        };
+
+        progressBg.onclick = (e) => {
+            if (!audio.duration) return;
+            let width = progressBg.clientWidth;
+            let clickX = e.offsetX;
+            audio.currentTime = (clickX / width) * audio.duration;
+        };
+
+        function formatTime(s) {
+            let m = Math.floor(s / 60) || 0;
+            let sec = Math.floor(s % 60) || 0;
+            return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        // ৫. লকস্ক্রিন ব্যাকগ্রাউন্ড প্লেয়ার (MediaSession)
+        function setupLockscreen(track) {
+            if ('mediaSession' in navigator) {
+                let ytId = getYouTubeID(track.url);
+                let art = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop';
+                
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: track.title,
+                    artist: track.artist,
+                    album: "NumiMusic",
+                    artwork: [{ src: art, sizes: '512x512', type: 'image/jpeg' }]
+                });
+
+                navigator.mediaSession.setActionHandler('play', () => playBtn.click());
+                navigator.mediaSession.setActionHandler('pause', () => playBtn.click());
+                navigator.mediaSession.setActionHandler('previoustrack', prevSong);
+                navigator.mediaSession.setActionHandler('nexttrack', nextSong);
+            }
+        }
+
+        // ৬. প্লেলিস্ট এবং ফিল্টারিং
+        function renderCategories() {
+            const tabs = document.getElementById('category-tabs');
+            tabs.innerHTML = `
+                <button class="tab ${currentCategory === 'all' ? 'active':''}" data-cat="all">সব</button>
+                <button class="tab ${currentCategory === 'fav' ? 'active':''}" data-cat="fav">প্রিয়</button>
+            `;
+            categories.forEach(c => {
+                if (c !== "সব") tabs.innerHTML += `<button class="tab ${currentCategory === c ? 'active':''}" data-cat="${c}">${c}</button>`;
+            });
+
+            document.querySelectorAll('.tab').forEach(b => {
+                b.onclick = (e) => {
+                    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    currentCategory = e.currentTarget.getAttribute('data-cat');
+                    currentIndex = 0;
+                    filterAndRender();
+                };
+            });
+
+            document.getElementById('new-category').innerHTML = categories.filter(c => c !== "সব").map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function getFiltered() {
+            return songs.filter(s => {
+                let matchCat = (currentCategory === 'all') ? true :
+                               (currentCategory === 'fav') ? favorites.includes(s.id) :
+                               (s.category === currentCategory);
+                let matchSearch = s.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                  s.artist.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchCat && matchSearch;
+            });
+        }
+
+        function filterAndRender() {
+            let list = getFiltered();
+            const playlistEl = document.getElementById('playlist');
+            playlistEl.innerHTML = '';
+
+            if (list.length === 0) {
+                playlistEl.innerHTML = `<li style="text-align:center; padding:15px; color:var(--sub); font-size:0.85rem;">কোনো গান নেই</li>`;
+                return;
+            }
+
+            list.forEach((s, idx) => {
+                let isFav = favorites.includes(s.id);
+                let li = document.createElement('li');
+                li.className = `song-item ${idx === currentIndex ? 'active' : ''}`;
+                li.innerHTML = `
+                    <div class="song-details" onclick="selectSong(${idx})">
+                        <div class="song-name">${s.title}</div>
+                        <div class="song-meta">${s.artist}</div>
+                    </div>
+                    <div class="song-actions">
+                        <i class="fa-solid fa-heart fav-icon ${isFav ? 'active' : ''}" onclick="toggleFav(${s.id})"></i>
+                        <i class="fa-solid fa-trash del-icon" onclick="deleteSong(${s.id})"></i>
+                    </div>
+                `;
+                playlistEl.appendChild(li);
+            });
+        }
+
+        function toggleFav(id) {
+            favorites = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
+            localStorage.setItem('numi_favs', JSON.stringify(favorites));
+            filterAndRender();
+        }
+
+        document.getElementById('search-input').oninput = (e) => {
+            searchQuery = e.target.value;
+            currentIndex = 0;
+            filterAndRender();
+        };
+
+        // ৭. থিম টগল
+        const themeBtn = document.getElementById('theme-btn');
+        let currentTheme = localStorage.getItem('numi_theme') || 'dark';
+        applyTheme(currentTheme);
+
+        themeBtn.onclick = () => {
+            currentTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+            applyTheme(currentTheme);
+            localStorage.setItem('numi_theme', currentTheme);
+        };
+
+        function applyTheme(t) {
+            if (t === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            }
+        }
+
+        // ৮. অ্যাপ ইন্সটল হ্যান্ডলার (iOS & Android)
+        let deferredPrompt;
+        const installBtn = document.getElementById('install-btn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'flex';
+        });
+
+        installBtn.onclick = async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+            } else {
+                let isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                if (isIos) {
+                    alert("আইফোনে ইন্সটল করতে Safari ব্রাউজারের নিচে 'Share' বাটনে চাপ দিয়ে 'Add to Home Screen' বেছে নিন।");
+                } else {
+                    alert("ব্রাউজার মেনুর ৩-ডট থেকে 'Install App' চাপুন।");
+                }
+            }
+        };
+
+        // ৯. এডমিন সিস্টেম
+        const adminBtn = document.getElementById('admin-btn');
+        adminBtn.onclick = () => {
+            if (isAdmin) {
+                if (confirm("এডমিন মোড থেকে লগআউট করবেন?")) {
+                    isAdmin = false;
+                    document.getElementById('app').classList.remove('admin-mode');
+                    document.getElementById('admin-icon').className = 'fa-solid fa-lock';
+                    adminBtn.style.color = "var(--text)";
+                    filterAndRender();
+                }
+            } else {
+                document.getElementById('login-modal').style.display = 'flex';
+                document.getElementById('admin-pass').focus();
+            }
+        };
+
+        document.getElementById('login-confirm-btn').onclick = () => {
+            let p = document.getElementById('admin-pass').value.trim();
+            if (p) {
+                isAdmin = true;
+                document.getElementById('app').classList.add('admin-mode');
+                document.getElementById('admin-icon').className = 'fa-solid fa-lock-open';
+                adminBtn.style.color = "#22c55e";
+                closeModals();
+                document.getElementById('admin-pass').value = '';
+                filterAndRender();
+            }
+        };
+
+        document.getElementById('add-song-btn').onclick = () => document.getElementById('song-modal').style.display = 'flex';
+        document.getElementById('add-cat-btn').onclick = () => document.getElementById('cat-modal').style.display = 'flex';
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+        document.getElementById('save-song-btn').onclick = async () => {
+            let title = document.getElementById('new-title').value.trim();
+            let artist = document.getElementById('new-artist').value.trim();
+            let category = document.getElementById('new-category').value;
+            let url = document.getElementById('new-url').value.trim();
+
+            if (!title || !url) return alert("শিরোনাম এবং লিংক দিন!");
+
+            let newTrack = { id: Date.now(), title, artist: artist || "শিল্পী", category, url };
+            songs.unshift(newTrack);
+            localStorage.setItem('numi_songs', JSON.stringify(songs));
+
+            // ক্লাউড ডেপ্লয়মেন্টে পোস্ট করা
+            if (GOOGLE_SCRIPT_URL) {
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({ action: 'add_song', ...newTrack })
+                }).catch(()=>{});
+            }
+
+            closeModals();
+            filterAndRender();
+            currentIndex = 0;
+            loadAndPlay(newTrack);
+
+            document.getElementById('new-title').value = '';
+            document.getElementById('new-url').value = '';
+        };
+
+        document.getElementById('save-cat-btn').onclick = () => {
+            let c = document.getElementById('new-cat-name').value.trim();
+            if (c && !categories.includes(c)) {
+                categories.push(c);
+                localStorage.setItem('numi_categories', JSON.stringify(categories));
+                renderCategories();
+            }
+            closeModals();
+            document.getElementById('new-cat-name').value = '';
+        };
+
+        function deleteSong(id) {
+            if (confirm("গানটি ডিলিট করতে চান?")) {
+                songs = songs.filter(s => s.id !== id);
+                localStorage.setItem('numi_songs', JSON.stringify(songs));
+                filterAndRender();
+            }
+        }
+
+        // ক্লাউড ডেটা লোডার
+        async function fetchCloudData() {
+            if (!GOOGLE_SCRIPT_URL) return;
+            try {
+                let res = await fetch(GOOGLE_SCRIPT_URL);
+                let data = await res.json();
+                if (data.songs && data.songs.length) {
+                    songs = data.songs;
+                    localStorage.setItem('numi_songs', JSON.stringify(songs));
+                }
+                if (data.categories && data.categories.length) {
+                    categories = data.categories;
+                    localStorage.setItem('numi_categories', JSON.stringify(categories));
+                }
+            } catch(e) {}
+            renderCategories();
+            filterAndRender();
+        }
+
+        renderCategories();
+        filterAndRender();
+        fetchCloudData();
+    </script>
+</body>
+</html>
