@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XYZ School - Student Certificate Generator</title>
+  <!-- Google Fonts for clean Bengali + English classic print look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Libraries for QR, Barcode & PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, 'Noto Sans Bengali', sans-serif;
+      background-color: #e5e7eb;
+      color: #000000;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ===== Left Control Panel (Editor) ===== */
+    .editor-panel {
+      width: 360px;
+      background: #111827;
+      color: #f9fafb;
+      padding: 18px;
+      overflow-y: auto;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      flex-shrink: 0;
+      box-shadow: 2px 0 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .editor-panel h2 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #374151;
+      color: #60a5fa;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      padding: 9px 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-pdf {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-pdf:hover { background: #15803d; }
+
+    .btn-print {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-print:hover { background: #1d4ed8; }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #9ca3af;
+      margin: 14px 0 6px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 9px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11.5px;
+      margin-bottom: 3px;
+      color: #d1d5db;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      border: 1px solid #374151;
+      border-radius: 4px;
+      background: #1f2937;
+      color: #ffffff;
+      font-family: Arial, 'Noto Sans Bengali', sans-serif;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    input[type="file"] {
+      padding: 4px;
+      font-size: 11px;
+    }
+
+    /* ===== Right Preview Area ===== */
+    .preview-wrapper {
+      flex: 1;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+
+    /* ===== EXACT A4 CERTIFICATE SHEET ===== */
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      position: relative;
+      padding: 12mm 16mm 10mm 16mm;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      color: #111111;
+      font-family: Arial, Helvetica, 'Noto Sans Bengali', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Top Header Row (3-Column Exact Mirror) */
+    .header-grid {
+      display: grid;
+      grid-template-columns: 130px 1fr 190px;
+      align-items: start;
+      margin-top: 4px;
+    }
+
+    .qr-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 18px;
+    }
+
+    #qrcode {
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrcode img,
+    #qrcode canvas {
+      width: 96px !important;
+      height: 96px !important;
+    }
+
+    .qr-code-text {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      margin-top: 6px;
+      color: #444;
+      text-transform: uppercase;
+    }
+
+    .center-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .school-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      margin-bottom: 6px;
+    }
+
+    .school-title-main {
+      font-size: 19px;
+      font-weight: 700;
+      color: #222;
+      line-height: 1.25;
+      letter-spacing: 0.2px;
+    }
+
+    .school-sub-1 {
+      font-size: 13px;
+      font-weight: 500;
+      color: #222;
+      margin-top: 2px;
+    }
+
+    .school-sub-2 {
+      font-size: 13px;
+      color: #222;
+      margin-top: 2px;
+    }
+
+    .school-sub-3 {
+      font-size: 13px;
+      color: #222;
+      margin-top: 2px;
+    }
+
+    .school-rule {
+      font-size: 11.5px;
+      color: #333;
+      margin-top: 3px;
+    }
+
+    .barcode-block {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 18px;
+    }
+
+    #barcode {
+      max-width: 185px;
+      height: 44px;
+    }
+
+    /* Main Bilingual Title */
+    .cert-title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: #111;
+      margin-top: 6px;
+      margin-bottom: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Meta Info Row (3 Columns) */
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    .meta-left {
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #222;
+    }
+
+    .meta-center {
+      text-align: center;
+    }
+
+    .meta-center .label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #222;
+      margin-bottom: 4px;
+    }
+
+    .meta-center .number {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #111;
+    }
+
+    .meta-right {
+      text-align: right;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #222;
+      padding-right: 12px;
+    }
+
+    /* Body Container with Centered Faint Watermark */
+    .body-area {
+      position: relative;
+      flex: 1;
+      padding-top: 6px;
+    }
+
+    .watermark-bg {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 390px;
+      height: 390px;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .watermark-bg img,
+    .watermark-bg svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .details-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* DOB & Sex Row */
+    .dob-row {
+      display: grid;
+      grid-template-columns: 112px 14px 250px 60px 14px 1fr;
+      font-size: 12.5px;
+      line-height: 1.8;
+      margin-bottom: 4px;
+      color: #222;
+    }
+
+    .inword-row {
+      display: grid;
+      grid-template-columns: 112px 14px 1fr;
+      font-size: 12.5px;
+      line-height: 1.8;
+      margin-bottom: 26px;
+      color: #222;
+    }
+
+    /* 4-Column Exact Bilingual Key-Value Grid */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .info-table td {
+      vertical-align: top;
+      padding: 10px 2px 14px 2px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #222;
+    }
+
+    .col-bn-label { width: 112px; font-weight: 500; }
+    .col-colon { width: 14px; text-align: center; }
+    .col-bn-val { width: 185px; padding-right: 12px !important; }
+    .col-en-label { width: 112px; font-weight: 500; }
+    .col-en-val { width: auto; }
+
+    /* Bottom Signatures (Overlapping Seal/Signature Style) */
+    .signature-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 18px 28px 18px;
+      margin-top: 40px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sig-box {
+      width: 210px;
+      text-align: center;
+      position: relative;
+      padding-top: 48px;
+    }
+
+    .sig-img {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 62px;
+      max-width: 165px;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .sig-text {
+      font-size: 12px;
+      line-height: 1.38;
+      color: #222;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Footer Line */
+    .footer-note {
+      text-align: center;
+      font-size: 9.5px;
+      color: #333;
+      padding-bottom: 4px;
+      letter-spacing: 0.1px;
+    }
+
+    /* ===== Print / PDF Exact Settings ===== */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        display: block;
+      }
+      .editor-panel {
+        display: none !important;
+      }
+      .preview-wrapper {
+        padding: 0;
+        display: block;
+      }
+      .a4-page {
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        height: 297mm;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Control Panel -->
+  <aside class="editor-panel">
+    <h2>XYZ School — Certificate Editor</h2>
+    <div class="action-buttons">
+      <button class="btn btn-pdf" onclick="downloadPDF()">Download A4 PDF</button>
+      <button class="btn btn-print" onclick="window.print()">Print A4</button>
+    </div>
+
+    <div class="section-title">School Header</div>
+    <div class="form-group">
+      <label>School Name (Main Header)</label>
+      <input type="text" id="inSchoolName" value="XYZ School" oninput="updateCert()" />
+    </div>
+    <div class="form-group">
+      <label>Sub Header 1</label>
+      <input type="text" id="inSub1" value="Office of the Academic Registrar" oninput="updateCert()" />
+    </div>
+    <div class="form-group">
+      <label>Sub Header 2 (Campus/Area)</label>
+      <input type="text" id="inSub2" value="Kalia Upazila" oninput="updateCert()" />
+    </div>
+    <div class="form-group">
+      <label>Sub Header 3 (District)</label>
+      <input type="text" id="inSub3" value="Narail, Bangladesh" oninput="updateCert()" />
+    </div>
+    <div class="form-group">
+      <label>Rule / Code Line</label>
+      <input type="text" id="inRule" value="(Academic Record)" oninput="updateCert()" />
+    </div>
+    <div class="form-group">
+      <label>Document Title (BN / EN)</label>
+      <input type="text" id="inTitle" value="শিক্ষার্থী সনদপত্র / Student Certificate" oninput="updateCert()" />
+    </div>
+
+    <div class="section-title">ID, Dates & Verification</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>QR Short Code</label>
+        <input type="text" id="inQrCode" value="XYZ26" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Student ID / Reg No.</label>
+        <input type="text" id="inIdNum" value="20261915450001694" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date of Admission</label>
+        <input type="text" id="inRegDate" value="01/05/2023" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Date of Issuance</label>
+        <input type="text" id="inIssueDate" value="19/12/2026" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="text" id="inDob" value="01/01/2012" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Sex</label>
+        <input type="text" id="inSex" value="Male" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Date of Birth (In Word)</label>
+      <input type="text" id="inDobWord" value="One January Two Thousand Twelve" oninput="updateCert()" />
+    </div>
+
+    <div class="section-title">Student Details (Bilingual)</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>নাম (বাংলা)</label>
+        <input type="text" id="inNameBn" value="মোঃ দেলোয়ার হোসেন" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Name (English)</label>
+        <input type="text" id="inNameEn" value="Md Deloar Hossen" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>মাতা (বাংলা)</label>
+        <input type="text" id="inMotherBn" value="আলেয়া বেগম" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Mother (English)</label>
+        <input type="text" id="inMotherEn" value="Aleya Begum" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>মাতার জাতীয়তা</label>
+        <input type="text" id="inMotherNatBn" value="বাংলাদেশী" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Mother Nationality</label>
+        <input type="text" id="inMotherNatEn" value="Bangladeshi" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>পিতা (বাংলা)</label>
+        <input type="text" id="inFatherBn" value="আব্দুর রহমান" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Father (English)</label>
+        <input type="text" id="inFatherEn" value="Abdur Rahman" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>পিতার জাতীয়তা</label>
+        <input type="text" id="inFatherNatBn" value="বাংলাদেশী" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Father Nationality</label>
+        <input type="text" id="inFatherNatEn" value="Bangladeshi" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>জন্মস্থান (বাংলা)</label>
+        <input type="text" id="inPobBn" value="খুলনা, বাংলাদেশ" oninput="updateCert()" />
+      </div>
+      <div class="form-group">
+        <label>Place of Birth (EN)</label>
+        <input type="text" id="inPobEn" value="Khulna, Bangladesh" oninput="updateCert()" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>স্থায়ী ঠিকানা (বাংলা)</label>
+      <textarea id="inAddrBn" rows="2" oninput="updateCert()">গ্রামঃ পদ্মা রেইল লাইন,
+ডাকঘরঃ দৌলতপুর,
+খালিশপুর, খুলনা</textarea>
+    </div>
+    <div class="form-group">
+      <label>Permanent Address (EN)</label>
+      <textarea id="inAddrEn" rows="2" oninput="updateCert()">PADMA RAIL LINE,
+DOULATPUR,
+KHALISHPUR, KHULNA</textarea>
+    </div>
+
+    <div class="section-title">Signatures & Uploads</div>
+    <div class="form-group">
+      <label>Left Signature Block (HTML/Lines)</label>
+      <textarea id="inLeftSig" rows="3" oninput="updateCert()">Md. Minhajul Haque
+Seal & Signature
+Class Teacher
+XYZ School
+Kalia, Narail</textarea>
+    </div>
+    <div class="form-group">
+      <label>Right Signature Block (HTML/Lines)</label>
+      <textarea id="inRightSig" rows="3" oninput="updateCert()">Abul Kalam Azad
+Seal & Signature
+Principal
+XYZ School
+Kalia, Narail</textarea>
+    </div>
+    <div class="form-group">
+      <label>Footer Note</label>
+      <input type="text" id="inFooter" value="This certificate is generated from xyzschool.edu.bd, and to verify this certificate, please scan the above QR Code & Bar Code." oninput="updateCert()" />
+    </div>
+
+    <div class="section-title">Custom Images (Optional)</div>
+    <div class="form-group">
+      <label>Upload School Logo</label>
+      <input type="file" accept="image/*" onchange="uploadImg(event, 'outLogo')" />
+    </div>
+    <div class="form-group">
+      <label>Upload Center Watermark</label>
+      <input type="file" accept="image/*" onchange="uploadWatermark(event)" />
+    </div>
+    <div class="form-group">
+      <label>Upload Left Signature (PNG)</label>
+      <input type="file" accept="image/*" onchange="uploadImg(event, 'outLeftSigImg')" />
+    </div>
+    <div class="form-group">
+      <label>Upload Right Signature (PNG)</label>
+      <input type="file" accept="image/*" onchange="uploadImg(event, 'outRightSigImg')" />
+    </div>
+  </aside>
+
+  <!-- Right A4 Preview -->
+  <main class="preview-wrapper">
+    <div class="a4-page" id="certificate">
+
+      <!-- TOP SECTION -->
+      <div>
+        <div class="header-grid">
+          <!-- Left: QR Code -->
+          <div class="qr-block">
+            <div id="qrcode"></div>
+            <div class="qr-code-text" id="outQrCode">XYZ26</div>
+          </div>
+
+          <!-- Center: School Emblem & Header -->
+          <div class="center-header">
+            <img id="outLogo" class="school-logo" alt="School Logo"
+              src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='55' fill='%23ffffff' stroke='%23006a4e' stroke-width='5'/><circle cx='60' cy='60' r='44' fill='%23f42a41'/><text x='60' y='67' font-family='Arial' font-size='24' font-weight='bold' fill='%23ffda44' text-anchor='middle'>XYZ</text><text x='60' y='24' font-family='Arial' font-size='9' font-weight='bold' fill='%23006a4e' text-anchor='middle'>XYZ SCHOOL</text><text x='60' y='105' font-family='Arial' font-size='8' font-weight='bold' fill='%23006a4e' text-anchor='middle'>ESTD. 2026</text></svg>" />
+            <div class="school-title-main" id="outSchoolName">XYZ School</div>
+            <div class="school-sub-1" id="outSub1">Office of the Academic Registrar</div>
+            <div class="school-sub-2" id="outSub2">Kalia Upazila</div>
+            <div class="school-sub-3" id="outSub3">Narail, Bangladesh</div>
+            <div class="school-rule" id="outRule">(Academic Record)</div>
+          </div>
+
+          <!-- Right: 1D Barcode -->
+          <div class="barcode-block">
+            <svg id="barcode"></svg>
+          </div>
+        </div>
+
+        <!-- Document Title -->
+        <div class="cert-title" id="outTitle">শিক্ষার্থী সনদপত্র / Student Certificate</div>
+
+        <!-- Meta Info Row -->
+        <div class="meta-row">
+          <div class="meta-left">
+            Date of Admission<br />
+            <span id="outRegDate">01/05/2023</span>
+          </div>
+          <div class="meta-center">
+            <div class="label">Student Registration Number</div>
+            <div class="number" id="outIdNum">20261915450001694</div>
+          </div>
+          <div class="meta-right">
+            Date of<br />
+            Issuance<br />
+            <span id="outIssueDate">19/12/2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BODY SECTION WITH FAINT CIRCULAR WATERMARK -->
+      <div class="body-area">
+        <div class="watermark-bg" id="watermarkContainer">
+          <!-- Default Circular School Seal Watermark -->
+          <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="topArc" d="M 55,200 A 145,145 0 1,1 345,200" />
+              <path id="botArc" d="M 345,200 A 145,145 0 1,1 55,200" />
+            </defs>
+            <circle cx="200" cy="200" r="185" fill="none" stroke="#1b7a68" stroke-width="6" stroke-dasharray="3,4" />
+            <circle cx="200" cy="200" r="168" fill="#1b7a68" fill-opacity="0.22" />
+            <circle cx="200" cy="200" r="118" fill="#ffffff" stroke="#1b7a68" stroke-width="3" />
+            <text font-size="22" font-weight="bold" fill="#1b7a68" letter-spacing="2">
+              <textPath href="#topArc" startOffset="50%" text-anchor="middle">XYZ SCHOOL ACADEMIC RECORD</textPath>
+            </text>
+            <text font-size="20" font-weight="bold" fill="#1b7a68" letter-spacing="2">
+              <textPath href="#botArc" startOffset="50%" text-anchor="middle">OFFICIAL VERIFIED SEAL</textPath>
+            </text>
+            <path d="M165,175 L200,155 L235,175 L235,215 Q200,242 165,215 Z" fill="#c0392b" fill-opacity="0.65" />
+            <text x="200" y="205" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">XYZ</text>
+          </svg>
+        </div>
+
+        <div class="details-content">
+          <div class="dob-row">
+            <div>Date of Birth</div>
+            <div>:</div>
+            <div id="outDob">01/01/2012</div>
+            <div>Sex :</div>
+            <div id="outSex">Male</div>
+            <div></div>
+          </div>
+
+          <div class="inword-row">
+            <div>In Word</div>
+            <div>:</div>
+            <div id="outDobWord">One January Two Thousand Twelve</div>
+          </div>
+
+          <table class="info-table">
+            <tr>
+              <td class="col-bn-label">নাম</td>
+              <td class="col-colon">:</td>
+              <td class="col-bn-val" id="outNameBn">মোঃ দেলোয়ার হোসেন</td>
+              <td class="col-en-label">Name</td>
+              <td class="col-colon">:</td>
+              <td class="col-en-val" id="outNameEn">Md Deloar Hossen</td>
+            </tr>
+            <tr>
+              <td class="col-bn-label">মাতা</td>
+              <td class="col-colon">:</td>
+              <td class="col-bn-val" id="outMotherBn">আলেয়া বেগম</td>
+              <td class="col-en-label">Mother</td>
+              <td class="col-colon">:</td>
+              <td class="col-en-val" id="outMotherEn">Aleya Begum</td>
+            </tr>
+            <tr>
+              <td class="col-bn-label">মাতার জাতীয়তা</td>
+              <td class="col-colon">:</td>
+              <td class="col-bn-val" id="outMotherNatBn">বাংলাদেশী</td>
+              <td class="col-en-label">Nationality</td>
+              <td class="col-colon">:</td>
+              <td class="col-en-val" id="outMotherNatEn">Bangladeshi</td>
+            </tr>
+            <tr>
+              <td class="col-bn-label">পিতা</td>
+              <td class="col-colon">:</td>
+              <td class="col-bn-val" id="outFatherBn">আব্দুর রহমান</td>
+              <td class="col-en-label">Father</td>
+              <td class="col-colon">:</td>
+              <td class="col-en-val" id="outFatherEn">Abdur Rahman</td>
+            </tr>
+            <tr>
+              <td class="col-bn-label">পিতার জাতীয়তা</td>
+              <td class="col-colon">:</td>
+              <td class="col-bn-val" id="outFatherNatBn">বাংলাদেশী</td>
+              <td class="col-en-label">Nationality</td>
+              <td class="col-colon">:</td>
+              <td class="col-en-val" id="outFatherNatEn">Bangladeshi</td>
+            </tr>
+            <tr>
+              <td class="col-bn-label">জন্মস্থান</td>
+              <td class="col-colon">:</td>
+              <td class="col-bn-val" id="outPobBn">খুলনা, বাংলাদেশ</td>
+              <td class="col-en-label">Place of Birth</td>
+              <td class="col-colon">:</td>
+              <td class="col-en-val" id="outPobEn">Khulna, Bangladesh</td>
+            </tr>
+            <tr>
+              <td class="col-bn-label">স্থায়ী ঠিকানা</td>
+              <td class="col-colon">:</td>
+              <td class="col-bn-val" id="outAddrBn" style="white-space: pre-line;">গ্রামঃ পদ্মা রেইল লাইন,
+ডাকঘরঃ দৌলতপুর,
+খালিশপুর, খুলনা</td>
+              <td class="col-en-label">Permanent<br />Address</td>
+              <td class="col-colon">:</td>
+              <td class="col-en-val" id="outAddrEn" style="white-space: pre-line;">PADMA RAIL LINE,
+DOULATPUR,
+KHALISHPUR, KHULNA</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- BOTTOM SIGNATURES & FOOTER -->
+      <div>
+        <div class="signature-section">
+          <div class="sig-box">
+            <img id="outLeftSigImg" class="sig-img" alt=""
+              src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 70'><path d='M25,52 C35,10 60,5 58,38 C56,60 72,18 90,34 C102,45 122,26 150,30' fill='none' stroke='%23111111' stroke-width='2.6' stroke-linecap='round'/></svg>" />
+            <div class="sig-text" id="outLeftSig" style="white-space: pre-line;">Md. Minhajul Haque
+Seal & Signature
+Class Teacher
+XYZ School
+Kalia, Narail</div>
+          </div>
+
+          <div class="sig-box">
+            <img id="outRightSigImg" class="sig-img" alt=""
+              src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 70'><path d='M20,45 C40,12 52,18 48,40 C58,20 75,10 78,36 C88,16 105,14 108,35 C120,25 140,20 158,34' fill='none' stroke='%23111111' stroke-width='2.4' stroke-linecap='round'/></svg>" />
+            <div class="sig-text" id="outRightSig" style="white-space: pre-line;">Abul Kalam Azad
+Seal & Signature
+Principal
+XYZ School
+Kalia, Narail</div>
+          </div>
+        </div>
+
+        <div class="footer-note" id="outFooter">
+          This certificate is generated from xyzschool.edu.bd, and to verify this certificate, please scan the above QR Code & Bar Code.
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let qrInstance = null;
+
+    function updateCert() {
+      const val = (id) => document.getElementById(id).value;
+      const set = (id, text) => { document.getElementById(id).textContent = text; };
+
+      set('outSchoolName', val('inSchoolName'));
+      set('outSub1', val('inSub1'));
+      set('outSub2', val('inSub2'));
+      set('outSub3', val('inSub3'));
+      set('outRule', val('inRule'));
+      set('outTitle', val('inTitle'));
+      set('outQrCode', val('inQrCode').toUpperCase());
+      set('outIdNum', val('inIdNum'));
+      set('outRegDate', val('inRegDate'));
+      set('outIssueDate', val('inIssueDate'));
+      set('outDob', val('inDob'));
+      set('outSex', val('inSex'));
+      set('outDobWord', val('inDobWord'));
+      set('outNameBn', val('inNameBn'));
+      set('outNameEn', val('inNameEn'));
+      set('outMotherBn', val('inMotherBn'));
+      set('outMotherEn', val('inMotherEn'));
+      set('outMotherNatBn', val('inMotherNatBn'));
+      set('outMotherNatEn', val('inMotherNatEn'));
+      set('outFatherBn', val('inFatherBn'));
+      set('outFatherEn', val('inFatherEn'));
+      set('outFatherNatBn', val('inFatherNatBn'));
+      set('outFatherNatEn', val('inFatherNatEn'));
+      set('outPobBn', val('inPobBn'));
+      set('outPobEn', val('inPobEn'));
+      set('outAddrBn', val('inAddrBn'));
+      set('outAddrEn', val('inAddrEn'));
+      set('outLeftSig', val('inLeftSig'));
+      set('outRightSig', val('inRightSig'));
+      set('outFooter', val('inFooter'));
+
+      // Update QR Code dynamically
+      const qrData = `School: ${val('inSchoolName')}\nCode: ${val('inQrCode').toUpperCase()}\nID: ${val('inIdNum')}\nName: ${val('inNameEn')}\nDOB: ${val('inDob')}`;
+      const qrEl = document.getElementById('qrcode');
+      qrEl.innerHTML = '';
+      qrInstance = new QRCode(qrEl, {
+        text: qrData,
+        width: 96,
+        height: 96,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      // Update 1D Barcode dynamically
+      const barcodeVal = val('inIdNum').trim() || '2026000000';
+      try {
+        JsBarcode('#barcode', barcodeVal, {
+          format: 'CODE128',
+          width: 1.5,
+          height: 36,
+          displayValue: false,
+          margin: 0,
+          background: '#ffffff',
+          lineColor: '#000000'
+        });
+      } catch (e) {}
+    }
+
+    function uploadImg(event, targetId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById(targetId).src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function uploadWatermark(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('watermarkContainer').innerHTML =
+          `<img src="${e.target.result}" alt="Watermark" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function downloadPDF() {
+      const element = document.getElementById('certificate');
+      const idNum = document.getElementById('inIdNum').value.trim() || 'certificate';
+      const opt = {
+        margin: 0,
+        filename: `XYZ_School_${idNum}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', updateCert);
+  </script>
+</body>
+</html>
