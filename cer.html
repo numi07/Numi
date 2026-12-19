@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>XYZ School - Student Certificate Generator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Classic Bengali Font Link (SolaimanLipi & Kalpurush) -->
+  <link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet">
+  <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet">
+  <!-- Libraries for QR, Barcode & PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -15,14 +16,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: Arial, Helvetica, 'Noto Sans Bengali', sans-serif;
+      font-family: 'SolaimanLipi', 'Kalpurush', Arial, Helvetica, sans-serif;
       background-color: #e5e7eb;
       color: #000000;
       display: flex;
       min-height: 100vh;
     }
 
-    /* Mobile Top Tabs (Hidden on Desktop) */
+    /* Mobile Top Tabs */
     .mobile-tabs {
       display: none;
       position: fixed;
@@ -34,124 +35,64 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.3);
     }
     .tab-btn {
-      flex: 1;
-      padding: 9px;
-      border: none;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      background: #1f2937;
-      color: #d1d5db;
-      cursor: pointer;
+      flex: 1; padding: 9px; border: none; border-radius: 6px;
+      font-size: 13px; font-weight: 700; background: #1f2937; color: #d1d5db; cursor: pointer;
     }
-    .tab-btn.active {
-      background: #2563eb;
-      color: #ffffff;
-    }
+    .tab-btn.active { background: #2563eb; color: #ffffff; }
 
-    /* Left Control Panel */
+    /* Editor Panel */
     .editor-panel {
-      width: 360px;
-      background: #111827;
-      color: #f9fafb;
-      padding: 18px;
-      overflow-y: auto;
-      height: 100vh;
-      position: sticky;
-      top: 0;
-      flex-shrink: 0;
+      width: 360px; background: #111827; color: #f9fafb;
+      padding: 18px; overflow-y: auto; height: 100vh;
+      position: sticky; top: 0; flex-shrink: 0;
       box-shadow: 2px 0 12px rgba(0, 0, 0, 0.25);
     }
     .editor-panel h2 {
-      font-size: 16px;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #374151;
-      color: #60a5fa;
+      font-size: 16px; margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid #374151; color: #60a5fa;
     }
-    .action-buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .btn {
-      padding: 10px;
-      border: none;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .btn { padding: 10px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn-pdf { background: #16a34a; color: #fff; }
     .btn-print { background: #2563eb; color: #fff; }
-
-    .section-title {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #9ca3af;
-      margin: 14px 0 6px;
-      font-weight: 700;
-    }
+    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; margin: 14px 0 6px; font-weight: 700; }
     .form-group { margin-bottom: 9px; }
-    .form-group label {
-      display: block;
-      font-size: 11.5px;
-      margin-bottom: 3px;
-      color: #d1d5db;
-    }
+    .form-group label { display: block; font-size: 11.5px; margin-bottom: 3px; color: #d1d5db; }
     .form-group input, .form-group textarea {
-      width: 100%;
-      padding: 7px 8px;
-      font-size: 13px;
-      border: 1px solid #374151;
-      border-radius: 4px;
-      background: #1f2937;
-      color: #ffffff;
-      font-family: Arial, 'Noto Sans Bengali', sans-serif;
+      width: 100%; padding: 7px 8px; font-size: 13px; border: 1px solid #374151;
+      border-radius: 4px; background: #1f2937; color: #ffffff;
+      font-family: Arial, 'SolaimanLipi', sans-serif;
     }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     input[type="file"] { padding: 4px; font-size: 11px; }
 
-    /* Right Preview Area */
+    /* Preview Wrapper */
     .preview-wrapper {
-      flex: 1;
-      padding: 24px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      overflow: auto;
+      flex: 1; padding: 24px; display: flex;
+      justify-content: center; align-items: flex-start; overflow: auto;
     }
+    .scale-box { transform-origin: top center; }
 
-    /* Scale wrapper keeps exact height when scaled on mobile */
-    .scale-box {
-      transform-origin: top center;
-    }
-
-    /* EXACT A4 CERTIFICATE SHEET */
+    /* ===== EXACT A4 CERTIFICATE SHEET ===== */
     .a4-page {
       width: 210mm;
       height: 297mm;
       background: #ffffff;
       position: relative;
-      padding: 12mm 16mm 10mm 16mm;
+      padding: 13mm 18mm 10mm 18mm;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-      color: #111111;
-      font-family: Arial, Helvetica, 'Noto Sans Bengali', sans-serif;
+      color: #000000;
+      font-family: Arial, Helvetica, 'SolaimanLipi', 'Kalpurush', sans-serif;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
     }
 
+    /* Header Grid: Exact alignment like the image */
     .header-grid {
       display: grid;
-      grid-template-columns: 130px 1fr 190px;
+      grid-template-columns: 118px 1fr 180px;
       align-items: start;
       margin-top: 4px;
     }
@@ -159,91 +100,249 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-top: 18px;
+      padding-top: 22px;
     }
-    #qrcode { width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; }
-    #qrcode img, #qrcode canvas { width: 96px !important; height: 96px !important; }
-    .qr-code-text { font-size: 13px; font-weight: 500; letter-spacing: 1px; margin-top: 6px; color: #444; text-transform: uppercase; }
+    #qrcode { width: 92px; height: 92px; display: flex; align-items: center; justify-content: center; }
+    #qrcode img, #qrcode canvas { width: 92px !important; height: 92px !important; }
+    .qr-code-text {
+      font-family: Arial, sans-serif;
+      font-size: 13.5px;
+      font-weight: 400;
+      letter-spacing: 0.6px;
+      margin-top: 6px;
+      color: #555555;
+      text-transform: uppercase;
+    }
 
-    .center-header { text-align: center; display: flex; flex-direction: column; align-items: center; }
-    .school-logo { width: 78px; height: 78px; object-fit: contain; margin-bottom: 6px; }
-    .school-title-main { font-size: 19px; font-weight: 700; color: #222; line-height: 1.25; }
-    .school-sub-1, .school-sub-2, .school-sub-3 { font-size: 13px; color: #222; margin-top: 2px; }
-    .school-sub-1 { font-weight: 500; }
-    .school-rule { font-size: 11.5px; color: #333; margin-top: 3px; }
+    .center-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 6px;
+    }
+    .school-logo { width: 76px; height: 76px; object-fit: contain; margin-bottom: 6px; }
+    .school-title-main {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.2;
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+    }
+    .school-sub-1, .school-sub-2, .school-sub-3 {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12.8px;
+      font-weight: 400;
+      color: #111111;
+      margin-top: 2px;
+    }
+    .school-sub-1 { margin-top: 4px; }
+    .school-rule {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      color: #222222;
+      margin-top: 3px;
+    }
 
-    .barcode-block { display: flex; justify-content: flex-end; padding-top: 18px; }
-    #barcode { max-width: 185px; height: 44px; }
+    .barcode-block {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 22px;
+    }
+    #barcode { max-width: 175px; height: 42px; }
 
-    .cert-title { text-align: center; font-size: 17px; font-weight: 700; color: #111; margin: 6px 0 18px; }
+    /* Main Bilingual Title */
+    .cert-title {
+      text-align: center;
+      font-family: 'SolaimanLipi', Arial, Helvetica, sans-serif;
+      font-size: 17.5px;
+      font-weight: 700;
+      color: #000000;
+      margin: 4px 0 18px 0;
+      letter-spacing: 0.1px;
+    }
 
-    .meta-row { display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: start; margin-bottom: 24px; }
-    .meta-left { font-size: 11.5px; font-weight: 700; line-height: 1.45; color: #222; }
+    /* Meta Row */
+    .meta-row {
+      display: grid;
+      grid-template-columns: 155px 1fr 125px;
+      align-items: start;
+      margin-bottom: 22px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .meta-left {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #111111;
+    }
     .meta-center { text-align: center; }
-    .meta-center .label { font-size: 13.5px; font-weight: 500; color: #222; margin-bottom: 4px; }
-    .meta-center .number { font-size: 15.5px; font-weight: 700; letter-spacing: 0.8px; color: #111; }
-    .meta-right { text-align: right; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: #222; padding-right: 12px; }
+    .meta-center .label {
+      font-size: 13px;
+      font-weight: 400;
+      color: #111111;
+      margin-bottom: 3px;
+    }
+    .meta-center .number {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #000000;
+    }
+    .meta-right {
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #111111;
+      padding-right: 10px;
+    }
 
-    .body-area { position: relative; flex: 1; padding-top: 6px; }
+    /* Body Area & Watermark */
+    .body-area {
+      position: relative;
+      flex: 1;
+      padding-top: 2px;
+    }
     .watermark-bg {
-      position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%);
-      width: 390px; height: 390px; opacity: 0.16; pointer-events: none; z-index: 0;
-      display: flex; align-items: center; justify-content: center;
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 395px;
+      height: 395px;
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .watermark-bg img, .watermark-bg svg { width: 100%; height: 100%; object-fit: contain; }
     .details-content { position: relative; z-index: 1; }
 
-    .dob-row { display: grid; grid-template-columns: 112px 14px 250px 60px 14px 1fr; font-size: 12.5px; line-height: 1.8; margin-bottom: 4px; color: #222; }
-    .inword-row { display: grid; grid-template-columns: 112px 14px 1fr; font-size: 12.5px; line-height: 1.8; margin-bottom: 26px; color: #222; }
-
-    .info-table { width: 100%; border-collapse: collapse; }
-    .info-table td { vertical-align: top; padding: 10px 2px 14px 2px; font-size: 12.5px; line-height: 1.5; color: #222; }
-    .col-bn-label { width: 112px; font-weight: 500; }
-    .col-colon { width: 14px; text-align: center; }
-    .col-bn-val { width: 185px; padding-right: 12px !important; }
-    .col-en-label { width: 112px; font-weight: 500; }
-
-    .signature-section { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 18px 28px; margin-top: 40px; position: relative; z-index: 2; }
-    .sig-box { width: 210px; text-align: center; position: relative; padding-top: 48px; }
-    .sig-img { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 62px; max-width: 165px; object-fit: contain; pointer-events: none; opacity: 0.92; }
-    .sig-text { font-size: 12px; line-height: 1.38; color: #222; position: relative; z-index: 1; }
-    .footer-note { text-align: center; font-size: 9.5px; color: #333; padding-bottom: 4px; }
-
-    /* ===== MOBILE RESPONSIVE FIX ===== */
-    @media (max-width: 900px) {
-      body {
-        display: block;
-        padding-top: 52px;
-      }
-      .mobile-tabs {
-        display: flex;
-      }
-      .editor-panel {
-        width: 100%;
-        height: auto;
-        min-height: calc(100vh - 52px);
-        position: static;
-        display: none;
-      }
-      .preview-wrapper {
-        width: 100%;
-        padding: 12px 8px 24px;
-        display: none;
-        justify-content: center;
-        overflow: hidden;
-      }
-      .editor-panel.mobile-show,
-      .preview-wrapper.mobile-show {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .editor-panel.mobile-show {
-        display: block;
-      }
+    /* Exact Colon Alignment Across DOB, In Word & Bilingual Table */
+    .dob-row {
+      display: grid;
+      grid-template-columns: 118px 16px 265px 46px 14px 1fr;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12.2px;
+      line-height: 1.65;
+      margin-bottom: 5px;
+      color: #111111;
+    }
+    .inword-row {
+      display: grid;
+      grid-template-columns: 118px 16px 1fr;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12.2px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+      color: #111111;
     }
 
-    /* ===== PRINT SETTINGS ===== */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .info-table td {
+      vertical-align: top;
+      padding: 9px 0 13px 0;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #111111;
+    }
+    .col-bn-label {
+      width: 118px;
+      font-family: 'SolaimanLipi', 'Kalpurush', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+    }
+    .col-colon {
+      width: 16px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+    }
+    .col-bn-val {
+      width: 185px;
+      padding-right: 12px !important;
+      font-family: 'SolaimanLipi', 'Kalpurush', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+    }
+    .col-en-label {
+      width: 98px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12.2px;
+      font-weight: 400;
+    }
+    .col-en-val {
+      width: auto;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    /* Bottom Signatures */
+    .signature-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 8px 34px 8px;
+      margin-top: 30px;
+      position: relative;
+      z-index: 2;
+    }
+    .sig-box {
+      width: 225px;
+      text-align: center;
+      position: relative;
+      padding-top: 36px;
+    }
+    .sig-img {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 68px;
+      max-width: 165px;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+    .sig-text {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: #111111;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Tiny Footer Note */
+    .footer-note {
+      text-align: center;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9px;
+      color: #222222;
+      padding-bottom: 2px;
+      letter-spacing: 0.1px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 900px) {
+      body { display: block; padding-top: 52px; }
+      .mobile-tabs { display: flex; }
+      .editor-panel { width: 100%; height: auto; min-height: calc(100vh - 52px); position: static; display: none; }
+      .preview-wrapper { width: 100%; padding: 12px 8px 24px; display: none; justify-content: center; overflow: hidden; }
+      .editor-panel.mobile-show { display: block; }
+      .preview-wrapper.mobile-show { display: flex; flex-direction: column; align-items: center; }
+    }
+
+    /* Print */
     @page { size: A4 portrait; margin: 0; }
     @media print {
       body { background: #fff; display: block; padding: 0 !important; }
@@ -288,7 +387,7 @@
     </div>
     <div class="form-row">
       <div class="form-group"><label>Date of Admission</label><input type="text" id="inRegDate" value="01/05/2023" oninput="updateCert()" /></div>
-      <div class="form-group"><label>Date of Issuance</label><input type="text" id="inIssueDate" value="19/12/2026" oninput="updateCert()" /></div>
+      <div class="form-group"><label>Date of Issuance</label><input type="text" id="inIssueDate" value="20/12/2026" oninput="updateCert()" /></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label>Date of Birth</label><input type="text" id="inDob" value="01/01/2012" oninput="updateCert()" /></div>
@@ -380,7 +479,7 @@ Kalia, Narail</textarea></div>
               <div class="label">Student Registration Number</div>
               <div class="number" id="outIdNum">20261915450001694</div>
             </div>
-            <div class="meta-right">Date of<br />Issuance<br /><span id="outIssueDate">19/12/2026</span></div>
+            <div class="meta-right">Date of<br />Issuance<br /><span id="outIssueDate">20/12/2026</span></div>
           </div>
         </div>
 
@@ -521,7 +620,7 @@ Kalia, Narail</div>
       const qrEl = document.getElementById('qrcode');
       qrEl.innerHTML = '';
       new QRCode(qrEl, {
-        text: qrData, width: 96, height: 96,
+        text: qrData, width: 92, height: 92,
         colorDark: '#000000', colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
@@ -536,7 +635,6 @@ Kalia, Narail</div>
       } catch (e) {}
     }
 
-    /* Mobile Auto-Scale A4 Fit */
     function fitA4ToMobile() {
       const scaleBox = document.getElementById('scaleBox');
       const a4 = document.getElementById('certificate');
@@ -594,7 +692,6 @@ Kalia, Narail</div>
       const scaleBox = document.getElementById('scaleBox');
       const prevTransform = scaleBox.style.transform;
       const prevHeight = scaleBox.style.height;
-      // Reset scale temporarily so PDF exports crisp full A4
       scaleBox.style.transform = 'none';
       scaleBox.style.height = 'auto';
 
