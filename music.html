@@ -10,15 +10,12 @@
   <link rel="canonical" href="https://shikdernumi.pro.bd/music/" />
   <title>NumiMusic — YouTube Audio & Video Hub</title>
 
-  <!-- Preconnect to YouTube for Ultra-Fast Instant Playback -->
+  <!-- DNS Preconnect for Ultra-Fast Instant Playback -->
   <link rel="preconnect" href="https://www.youtube.com" crossorigin />
   <link rel="preconnect" href="https://www.googlevideo.com" crossorigin />
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
   <link rel="dns-prefetch" href="https://www.youtube.com" />
   <link rel="dns-prefetch" href="https://i.ytimg.com" />
-
-  <!-- YouTube Iframe API Preloaded -->
-  <script src="https://www.youtube.com/iframe_api"></script>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -94,16 +91,17 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
 
-    /* In-viewport micro layout for Audio Mode: Chrome/Safari won't suspend playback because it's non-zero & within viewport */
+    /* Audio Mode: Keeps iframe active behind audioStage (>=200px and visible) so Chrome/Safari never kill playback */
     .yt-audio-hidden {
       position: absolute !important;
-      width: 120px !important;
-      height: 90px !important;
-      opacity: 0.005 !important;
-      pointer-events: none !important;
+      width: 280px !important;
+      height: 200px !important;
+      top: 15px !important;
+      left: 15px !important;
       z-index: 0 !important;
-      top: 10px !important;
-      left: 10px !important;
+      opacity: 0.12 !important;
+      pointer-events: none !important;
+      border-radius: 1rem !important;
       overflow: hidden !important;
     }
   </style>
@@ -209,7 +207,7 @@
       <!-- Dynamic Folder Tree -->
       <div id="folderTree" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
 
-      <!-- Hamburger Menu Footer: ADMIN LOGIN INSIDE -->
+      <!-- Hamburger Menu Footer: ADMIN LOGIN -->
       <div class="p-3 border-t border-slate-200/60 dark:border-white/10 flex flex-col gap-2">
         <button id="authBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl glass-card hover:bg-sky-500/15 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
           <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -229,8 +227,8 @@
     <main class="flex-1 min-w-0 p-4 lg:pl-0 pb-36 space-y-4">
 
       <!-- PLAYER CARD -->
-      <section class="glass rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-900/5 relative">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <section class="glass rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-900/5 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 relative z-10">
           <div class="min-w-0">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-500" id="nowPlayingFolder">প্লেলিস্ট প্রস্তুত</p>
             <h2 class="text-base sm:text-xl font-bold truncate" id="nowPlayingTitle">একটি গান নির্বাচন করুন</h2>
@@ -248,8 +246,8 @@
           </div>
         </div>
 
-        <!-- AUDIO STAGE -->
-        <div id="audioStage" class="flex flex-col sm:flex-row items-center gap-5 py-3">
+        <!-- AUDIO STAGE (z-10 ensures it sits cleanly in front of background video) -->
+        <div id="audioStage" class="relative z-10 flex flex-col sm:flex-row items-center gap-5 py-3">
           <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0">
             <div id="vinylDisc" class="w-full h-full rounded-full overflow-hidden border-4 border-slate-900 dark:border-slate-700 shadow-xl vinyl-spin vinyl-paused bg-slate-900 flex items-center justify-center">
               <img id="audioCover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%230f172a'/%3E%3Ccircle cx='100' cy='100' r='55' fill='%231e293b'/%3E%3Ccircle cx='100' cy='100' r='16' fill='%2338bdf8'/%3E%3C/svg%3E" alt="Cover" class="w-full h-full object-cover opacity-90" />
@@ -301,7 +299,7 @@
           </div>
         </div>
 
-        <!-- VIDEO STAGE (Always in DOM for continuous background engine) -->
+        <!-- VIDEO STAGE WRAPPER -->
         <div id="videoStageWrapper" class="yt-audio-hidden">
           <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner">
             <div id="ytPlayer"></div>
@@ -449,9 +447,8 @@
     };
 
     /* ============================================================
-       2. UNIVERSAL BACKGROUND AUDIO ENGINE (CHROME / SAMSUNG / SAFARI)
+       2. ROBUST BACKGROUND AUDIO ENGINE (CHROME / SAMSUNG / SAFARI)
        ============================================================ */
-    // Keeps browser audio pipeline actively engaged during lock screen
     let audioCtx = null;
     let silentNode = null;
     const SILENT_WAV_BASE64 = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAD//wAA';
@@ -538,7 +535,7 @@
     }
 
     /* ============================================================
-       4. STATE & LIVE ULTRA-FAST BACKGROUND SYNC
+       4. STATE & LIVE BACKGROUND SYNC
        ============================================================ */
     const STORAGE_KEY = 'numimusic_state_v1';
     const DEFAULT_STATE = {
@@ -560,6 +557,7 @@
     let isMuted = false;
     let ytPlayer = null;
     let ytReady = false;
+    let pendingPlayId = null; // Auto-queue if user clicks before player ready
     let progressTimer = null;
     let lastCloudHash = '';
 
@@ -583,7 +581,7 @@
       }
     }
 
-    // Auto-fetch in background without lag
+    // Auto-fetch in background
     async function fetchCloudData() {
       try {
         const res = await fetch(APP_CONFIG.apiUrl, {
@@ -657,21 +655,21 @@
       updateAuthUI();
     }
 
-    // Ultra-fast auto background poll (every 3.5 seconds)
+    // Auto sync polling every 3.5 seconds
     setInterval(fetchCloudData, 3500);
 
     window.addEventListener('focus', fetchCloudData);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         fetchCloudData();
-      } else if (document.visibilityState === 'hidden' && isPlaying) {
-        // Keep screen lock playback active on standard mobile Chrome/Safari
+      } else if (document.visibilityState === 'hidden' && isPlaying && !userInitiatedPause) {
+        // Keep screen lock playback active on mobile Chrome/Safari
         keepAudioAlive();
         setTimeout(() => {
-          if (isPlaying && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) {
+          if (isPlaying && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING && !userInitiatedPause) {
             ytPlayer.playVideo();
           }
-        }, 150);
+        }, 120);
       }
     });
 
@@ -732,13 +730,15 @@
     }
 
     /* ============================================================
-       6. YOUTUBE API, MEDIASESSION & VOLUME CONTROLS
+       6. BULLETPROOF YOUTUBE API, MEDIASESSION & LOCK SCREEN FIX
        ============================================================ */
-    window.onYouTubeIframeAPIReady = function () {
+    function initYTPlayer() {
+      if (ytPlayer || !window.YT || !window.YT.Player) return;
+      const initialId = state.tracks[0]?.youtubeId || '2Z5qE_7H7G0';
       ytPlayer = new YT.Player('ytPlayer', {
         height: '100%',
         width: '100%',
-        videoId: state.tracks[0]?.youtubeId || '',
+        videoId: initialId,
         playerVars: {
           autoplay: 0,
           controls: 0,
@@ -753,11 +753,29 @@
             ytReady = true;
             ytPlayer.setVolume(currentVolume);
             updateNowPlayingUI();
+            // If user clicked a track while loading, play it immediately without refresh!
+            if (pendingPlayId) {
+              const toPlay = pendingPlayId;
+              pendingPlayId = null;
+              playTrack(toPlay);
+            }
           },
           onStateChange: onPlayerStateChange
         }
       });
-    };
+    }
+
+    // Set callback FIRST to eliminate race condition on first load
+    window.onYouTubeIframeAPIReady = initYTPlayer;
+
+    // If script was already loaded by browser cache, initialize immediately
+    if (window.YT && window.YT.Player) {
+      initYTPlayer();
+    } else {
+      const ytScript = document.createElement('script');
+      ytScript.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(ytScript);
+    }
 
     function onPlayerStateChange(event) {
       if (event.data === YT.PlayerState.PLAYING) {
@@ -767,18 +785,18 @@
         startProgressLoop();
         updateMediaSession(true);
       } else if (event.data === YT.PlayerState.PAUSED) {
-        if (document.hidden && !userInitiatedPause) {
-          // Chrome/Safari tried to freeze player on lock screen: Auto Resume!
+        if (document.hidden && isPlaying && !userInitiatedPause) {
+          // Mobile browser attempted to sleep iframe on lock screen: Auto Resume!
           setTimeout(() => {
             if (isPlaying && ytPlayer && !userInitiatedPause) {
               ytPlayer.playVideo();
             }
-          }, 120);
-        } else {
-          isPlaying = false;
-          suspendAudioKeeper();
-          updateMediaSession(false);
+          }, 100);
+          return;
         }
+        isPlaying = false;
+        suspendAudioKeeper();
+        updateMediaSession(false);
       } else if (event.data === YT.PlayerState.ENDED) {
         isPlaying = false;
         suspendAudioKeeper();
@@ -805,18 +823,36 @@
       try {
         navigator.mediaSession.setActionHandler('play', () => {
           userInitiatedPause = false;
+          isPlaying = true;
           keepAudioAlive();
-          ytPlayer?.playVideo();
+          if (ytPlayer && ytPlayer.playVideo) {
+            ytPlayer.playVideo();
+          }
+          updateMediaSession(true);
+          updatePlayPauseIcons();
         });
         navigator.mediaSession.setActionHandler('pause', () => {
           userInitiatedPause = true;
+          isPlaying = false;
           suspendAudioKeeper();
-          ytPlayer?.pauseVideo();
+          if (ytPlayer && ytPlayer.pauseVideo) {
+            ytPlayer.pauseVideo();
+          }
+          updateMediaSession(false);
+          updatePlayPauseIcons();
         });
-        navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
-        navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+          userInitiatedPause = false;
+          prevTrack();
+        });
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+          userInitiatedPause = false;
+          nextTrack();
+        });
         navigator.mediaSession.setActionHandler('seekto', (details) => {
-          if (ytPlayer && details.seekTime != null) ytPlayer.seekTo(details.seekTime, true);
+          if (ytPlayer && details.seekTime != null) {
+            ytPlayer.seekTo(details.seekTime, true);
+          }
         });
       } catch (e) {}
     }
@@ -832,6 +868,17 @@
         if (dur > 0) {
           document.getElementById('seekBar').value = (cur / dur) * 100;
         }
+
+        // Lock screen scrubber update
+        if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && dur > 0 && cur <= dur) {
+          try {
+            navigator.mediaSession.setPositionState({
+              duration: dur,
+              playbackRate: 1,
+              position: Math.min(cur, dur)
+            });
+          } catch (e) {}
+        }
       }, 500);
     }
 
@@ -840,31 +887,46 @@
       if (!track) return;
       currentTrackId = track.id;
       userInitiatedPause = false;
+      isPlaying = true;
       keepAudioAlive();
-      if (ytReady && ytPlayer) {
-        ytPlayer.loadVideoById(track.youtubeId);
-      }
       updateNowPlayingUI();
       renderTracks();
       updateMediaSession(true);
+      updatePlayPauseIcons();
+
+      if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
+        ytPlayer.loadVideoById(track.youtubeId);
+      } else {
+        // Auto-queue if player is still setting up on first visit
+        pendingPlayId = track.id;
+        initYTPlayer();
+      }
     }
 
     function togglePlayPause() {
-      if (!ytReady || !ytPlayer) return;
       if (!currentTrackId && state.tracks.length) {
         playTrack(state.tracks[0].id);
         return;
       }
-      const st = ytPlayer.getPlayerState();
+      if (!ytReady || !ytPlayer) {
+        if (currentTrackId) playTrack(currentTrackId);
+        return;
+      }
+      const st = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
       if (st === YT.PlayerState.PLAYING) {
         userInitiatedPause = true;
+        isPlaying = false;
         ytPlayer.pauseVideo();
         suspendAudioKeeper();
+        updateMediaSession(false);
       } else {
         userInitiatedPause = false;
+        isPlaying = true;
         keepAudioAlive();
         ytPlayer.playVideo();
+        updateMediaSession(true);
       }
+      updatePlayPauseIcons();
     }
 
     // Volume Helpers
@@ -1071,7 +1133,7 @@
     }
 
     /* ============================================================
-       8. PLAYBACK MODE
+       8. PLAYBACK MODE (AUDIO / VIDEO)
        ============================================================ */
     function setPlaybackMode(mode) {
       playbackMode = mode;
@@ -1087,7 +1149,7 @@
         vBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
       } else {
         audioStage.classList.add('hidden');
-        videoWrapper.className = 'relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner';
+        videoWrapper.className = 'relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner z-10';
         vBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm';
         aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
       }
