@@ -1,772 +1,1127 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>NumiMusic - প্রিমিয়াম ক্লাউড প্লেয়ার</title>
-    
-    <meta name="theme-color" content="#6366f1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="NumiMusic">
-    <meta name="mobile-web-app-capable" content="yes">
-    
-    <link rel="manifest" href="data:application/manifest+json;utf-8,%7B%22name%22%3A%22NumiMusic%22%2C%22short_name%22%3A%22NumiMusic%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f19%22%2C%22theme_color%22%3A%22%236366f1%22%7D">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    
-    <style>
-        :root {
-            --bg: #090d16;
-            --card: rgba(18, 24, 38, 0.75);
-            --border: rgba(255, 255, 255, 0.08);
-            --primary: #6366f1;
-            --primary-glow: rgba(99, 102, 241, 0.35);
-            --text: #f8fafc;
-            --sub: #94a3b8;
-            --item-bg: rgba(255, 255, 255, 0.03);
-            --item-hover: rgba(99, 102, 241, 0.12);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NumiMusic" />
+  <title>NumiMusic — YouTube Audio & Video Hub</title>
 
-        [data-theme="light"] {
-            --bg: #f1f5f9;
-            --card: rgba(255, 255, 255, 0.85);
-            --border: rgba(0, 0, 0, 0.08);
-            --primary: #4f46e5;
-            --primary-glow: rgba(79, 70, 229, 0.25);
-            --text: #0f172a;
-            --sub: #64748b;
-            --item-bg: rgba(0, 0, 0, 0.03);
-            --item-hover: rgba(79, 70, 229, 0.1);
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'system-ui', 'sans-serif']
+          }
         }
+      }
+    };
+  </script>
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 12px; }
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        .app-container {
-            width: 100%;
-            max-width: 410px;
-            background: var(--card);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border: 1px solid var(--border);
-            border-radius: 32px;
-            padding: 22px;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
-            position: relative;
-        }
+  <!-- Dynamic SVG Favicon (3D-Accented Minimalist NumiMusic Logo) -->
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='%230f172a'/%3E%3Cpath d='M36 92V36l56-12v56' fill='none' stroke='url(%23g)' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='36' cy='92' r='12' fill='%2338bdf8'/%3E%3Ccircle cx='92' cy='80' r='12' fill='%23818cf8'/%3E%3C/svg%3E" />
 
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.25rem; color: var(--primary); letter-spacing: -0.5px; }
-        .brand i { font-size: 1.4rem; filter: drop-shadow(0 0 10px var(--primary-glow)); }
-        
-        .header-actions { display: flex; gap: 8px; }
-        .icon-btn {
-            background: var(--item-bg);
-            border: 1px solid var(--border);
-            color: var(--text);
-            width: 36px; height: 36px;
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .icon-btn:hover { border-color: var(--primary); }
+  <style>
+    body {
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .install-badge {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            display: flex; align-items: center; gap: 6px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px var(--primary-glow);
-        }
+    /* Glassmorphism Utilities */
+    .glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .dark .glass {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
 
-        .search-wrapper { position: relative; margin-bottom: 14px; }
-        .search-wrapper i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--sub); font-size: 0.9rem; }
-        .search-input {
-            width: 100%;
-            background: var(--item-bg);
-            border: 1px solid var(--border);
-            padding: 10px 14px 10px 38px;
-            border-radius: 16px;
-            color: var(--text);
-            font-size: 0.85rem;
-            outline: none;
-            transition: 0.2s;
-        }
-        .search-input:focus { border-color: var(--primary); }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .dark .glass-card {
+      background: rgba(30, 41, 59, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
 
-        .tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
-        .tabs::-webkit-scrollbar { display: none; }
-        .tab {
-            background: var(--item-bg);
-            border: 1px solid var(--border);
-            color: var(--sub);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: 0.2s;
-        }
-        .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    /* Vinyl spin animation for Audio Mode */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin {
+      animation: spinSlow 10s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
 
-        /* ভিনাইল এবং আর্টওয়ার্ক ডিসপ্লে */
-        .stage {
-            display: flex; flex-direction: column; align-items: center; margin-bottom: 16px;
-        }
-        .artwork-disc {
-            width: 140px; height: 140px;
-            border-radius: 50%;
-            background: #111827;
-            position: relative;
-            margin-bottom: 14px;
-            border: 5px solid rgba(255,255,255,0.05);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden;
-            animation: rotate 10s linear infinite;
-            animation-play-state: paused;
-        }
-        .artwork-disc.playing { animation-play-state: running; }
-        .artwork-disc img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
-        .disc-center {
-            width: 32px; height: 32px;
-            background: var(--bg);
-            border: 3px solid var(--primary);
-            border-radius: 50%;
-            position: absolute;
-            z-index: 2;
-        }
-        @keyframes rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
 
-        .track-info { text-align: center; width: 100%; margin-bottom: 12px; }
-        .track-title { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .track-artist { font-size: 0.82rem; color: var(--sub); margin-top: 2px; }
-
-        /* স্ট্যাটাস ব্যাজ (কনভার্ট হচ্ছে কি না) */
-        .status-badge {
-            display: inline-flex; align-items: center; gap: 6px;
-            font-size: 0.72rem; padding: 3px 10px; border-radius: 12px;
-            background: rgba(99, 102, 241, 0.15); color: var(--primary);
-            margin-top: 6px;
-        }
-
-        .progress-box { margin-bottom: 14px; }
-        .progress-bar-bg {
-            background: rgba(255, 255, 255, 0.08);
-            height: 6px; border-radius: 3px; cursor: pointer; position: relative;
-        }
-        .progress-fill {
-            height: 100%; width: 0%; background: var(--primary); border-radius: 3px;
-            box-shadow: 0 0 10px var(--primary-glow);
-        }
-        .timestamps { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--sub); margin-top: 6px; }
-
-        .controls { display: flex; justify-content: center; align-items: center; gap: 24px; margin-bottom: 18px; }
-        .ctrl-btn { background: none; border: none; color: var(--text); font-size: 1.25rem; cursor: pointer; transition: 0.2s; }
-        .ctrl-btn:active { transform: scale(0.9); }
-        .play-main {
-            width: 52px; height: 52px;
-            background: var(--primary);
-            border-radius: 50%;
-            color: #fff; font-size: 1.35rem;
-            display: flex; align-items: center; justify-content: center;
-            border: none; cursor: pointer;
-            box-shadow: 0 6px 20px var(--primary-glow);
-        }
-
-        /* প্লেলিস্ট অংশ */
-        .playlist-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
-        .playlist-header span { font-size: 0.9rem; font-weight: 700; }
-        
-        .admin-tools { display: none; gap: 6px; }
-        .admin-mode .admin-tools { display: flex; }
-        .pill-btn { background: var(--item-bg); border: 1px solid var(--border); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
-
-        .song-list { list-style: none; max-height: 160px; overflow-y: auto; }
-        .song-item {
-            padding: 9px 12px;
-            background: var(--item-bg);
-            border-radius: 12px;
-            margin-bottom: 6px;
-            display: flex; justify-content: space-between; align-items: center;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all 0.2s;
-        }
-        .song-item:hover { background: var(--item-hover); }
-        .song-item.active { background: var(--item-hover); border-color: var(--primary); }
-        .song-details { flex: 1; overflow: hidden; padding-right: 10px; }
-        .song-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .song-meta { font-size: 0.75rem; color: var(--sub); }
-        
-        .song-actions { display: flex; gap: 10px; align-items: center; }
-        .fav-icon { color: var(--sub); cursor: pointer; }
-        .fav-icon.active { color: #ef4444; }
-        .del-icon { color: #f87171; cursor: pointer; display: none; }
-        .admin-mode .del-icon { display: block; }
-
-        /* মোডাল */
-        .modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 100; padding: 15px;
-        }
-        .modal-box {
-            background: var(--card); border: 1px solid var(--border);
-            width: 100%; max-width: 320px; border-radius: 24px; padding: 20px;
-        }
-        .modal-box h3 { margin-bottom: 12px; font-size: 1rem; color: var(--primary); }
-        .modal-box input, .modal-box select {
-            width: 100%; margin-bottom: 10px; padding: 10px; border-radius: 10px;
-            background: var(--item-bg); border: 1px solid var(--border); color: var(--text); outline: none; font-size: 0.85rem;
-        }
-        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-        .modal-actions button { padding: 7px 14px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.85rem; }
-    </style>
+    /* Audio mode keeps YT player technically active while visually compact */
+    .yt-audio-hidden {
+      position: fixed !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0.01 !important;
+      pointer-events: none !important;
+      bottom: 0 !important;
+      right: 0 !important;
+      z-index: -1 !important;
+    }
+  </style>
 </head>
-<body>
+<body class="bg-gradient-to-br from-slate-100 via-sky-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
 
-    <div class="app-container" id="app">
-        <header>
-            <div class="brand">
-                <i class="fa-solid fa-bolt-lightning"></i>
-                <span>NumiMusic</span>
-            </div>
-            <div class="header-actions">
-                <button class="install-badge" id="install-btn"><i class="fa-solid fa-download"></i> ইন্সটল</button>
-                <button class="icon-btn" id="theme-btn"><i class="fa-solid fa-sun"></i></button>
-                <button class="icon-btn" id="admin-btn"><i class="fa-solid fa-lock" id="admin-icon"></i></button>
-            </div>
-        </header>
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER                                                             -->
+  <!-- ===================================================================== -->
+  <header class="glass sticky top-0 z-40 px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <!-- Mobile Drawer Button -->
+      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl glass-card hover:bg-sky-500/10 transition" aria-label="Toggle Folders">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+      </button>
 
-        <div class="search-wrapper">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" class="search-input" id="search-input" placeholder="গান বা শিল্পী খুঁজুন...">
+      <!-- 3D-Accented Minimalist Brand Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="relative w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 shadow-lg shadow-sky-500/20 flex items-center justify-center border border-sky-400/30">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="64" y2="64">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#818cf8"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 46V18l28-6v28" stroke="url(#logoGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="18" cy="46" r="6" fill="#38bdf8"/>
+            <circle cx="46" cy="40" r="6" fill="#818cf8"/>
+          </svg>
         </div>
-
-        <div class="tabs" id="category-tabs"></div>
-
-        <div class="stage">
-            <div class="artwork-disc" id="artwork-disc">
-                <img id="disc-thumb" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop" alt="Album Art">
-                <div class="disc-center"></div>
-            </div>
-            <div class="track-info">
-                <div class="track-title" id="track-title">গান নির্বাচন করুন</div>
-                <div class="track-artist" id="track-artist">শিল্পী</div>
-                <div class="status-badge" id="status-badge" style="display:none;">
-                    <i class="fa-solid fa-cloud-arrow-down"></i> <span id="status-text">রেডি</span>
-                </div>
-            </div>
+        <div class="leading-tight truncate">
+          <h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-sky-500 to-indigo-500 dark:from-sky-300 dark:to-indigo-300 bg-clip-text text-transparent">
+            NumiMusic
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Live YouTube Stream Player</p>
         </div>
-
-        <!-- সরাসরি নেটিভ অডিও এলিমেন্ট (লকস্ক্রিন ব্যাকগ্রাউন্ড ফ্রেন্ডলি) -->
-        <audio id="audio-engine" preload="auto" playsinline></audio>
-
-        <div class="progress-box">
-            <div class="progress-bar-bg" id="progress-bg">
-                <div class="progress-fill" id="progress-fill"></div>
-            </div>
-            <div class="timestamps">
-                <span id="current-time">0:00</span>
-                <span id="total-duration">0:00</span>
-            </div>
-        </div>
-
-        <div class="controls">
-            <button class="ctrl-btn" id="prev-btn"><i class="fa-solid fa-backward-step"></i></button>
-            <button class="play-main" id="play-btn"><i class="fa-solid fa-play" id="play-icon"></i></button>
-            <button class="ctrl-btn" id="next-btn"><i class="fa-solid fa-forward-step"></i></button>
-        </div>
-
-        <div class="playlist-section">
-            <div class="playlist-header">
-                <span>প্লেলিস্ট</span>
-                <div class="admin-tools">
-                    <button class="pill-btn" id="add-song-btn"><i class="fa-solid fa-plus"></i> যোগ করুন</button>
-                    <button class="pill-btn" id="add-cat-btn"><i class="fa-solid fa-folder-plus"></i> ক্যাটাগরি</button>
-                </div>
-            </div>
-            <ul class="song-list" id="playlist"></ul>
-        </div>
+      </div>
     </div>
 
-    <!-- মোডাল: এডমিন পিন -->
-    <div class="modal" id="login-modal">
-        <div class="modal-box">
-            <h3>এডমিন পিন কোড</h3>
-            <input type="password" id="admin-pass" placeholder="পিন লিখুন...">
-            <div class="modal-actions">
-                <button onclick="closeModals()" style="background:var(--item-bg); color:var(--text);">বাতিল</button>
-                <button id="login-confirm-btn" style="background:var(--primary); color:#fff;">লগইন</button>
-            </div>
-        </div>
+    <!-- Header Actions -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- PWA Install Button (hidden until installable) -->
+      <button id="installBtn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-xs font-semibold shadow-md shadow-sky-500/25 hover:opacity-90 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+        </svg>
+        <span class="hidden sm:inline">ইনস্টল</span>
+      </button>
+
+      <!-- Dark / Light Mode Toggle -->
+      <button id="themeToggle" class="p-2 rounded-xl glass-card hover:bg-sky-500/10 transition" title="Theme Toggle">
+        <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+        </svg>
+        <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </svg>
+      </button>
+
+      <!-- Admin Login / Logout -->
+      <button id="authBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass-card hover:bg-sky-500/15 text-xs font-semibold transition">
+        <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        <span id="authBtnLabel">এডমিন লগইন</span>
+      </button>
     </div>
+  </header>
 
-    <!-- মোডাল: গান যোগ করুন -->
-    <div class="modal" id="song-modal">
-        <div class="modal-box">
-            <h3>নতুন গান যোগ করুন</h3>
-            <input type="text" id="new-title" placeholder="গানের নাম">
-            <input type="text" id="new-artist" placeholder="শিল্পী">
-            <select id="new-category"></select>
-            <input type="text" id="new-url" placeholder="YouTube লিংক অথবা অডিও লিংক">
-            <div class="modal-actions">
-                <button onclick="closeModals()" style="background:var(--item-bg); color:var(--text);">বাতিল</button>
-                <button id="save-song-btn" style="background:var(--primary); color:#fff;">সংরক্ষণ</button>
-            </div>
+  <!-- ===================================================================== -->
+  <!-- MAIN LAYOUT                                                            -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex relative max-w-[1600px] w-full mx-auto">
+
+    <!-- Mobile Backdrop -->
+    <div id="drawerBackdrop" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR: FOLDER TREE -->
+    <aside id="sidebar" class="glass fixed lg:static inset-y-0 left-0 z-50 w-72 lg:w-80 shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col lg:m-4 lg:rounded-2xl lg:max-h-[calc(100vh-140px)]">
+      <div class="p-4 border-b border-slate-200/60 dark:border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <span>📁</span> ফোল্ডার ও প্লেলিস্ট
+          </h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">মোট গান: <span id="totalTracksBn">০</span></p>
         </div>
-    </div>
+        <button id="addRootFolderBtn" class="admin-only hidden px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-300 text-xs font-semibold hover:bg-sky-500/30 transition">
+          + ফোল্ডার
+        </button>
+      </div>
 
-    <!-- মোডাল: ক্যাটাগরি যোগ করুন -->
-    <div class="modal" id="cat-modal">
-        <div class="modal-box">
-            <h3>নতুন ক্যাটাগরি</h3>
-            <input type="text" id="new-cat-name" placeholder="ক্যাটাগরির নাম">
-            <div class="modal-actions">
-                <button onclick="closeModals()" style="background:var(--item-bg); color:var(--text);">বাতিল</button>
-                <button id="save-cat-btn" style="background:var(--primary); color:#fff;">সংরক্ষণ</button>
-            </div>
+      <!-- Folder Search -->
+      <div class="px-3 pt-3">
+        <input id="searchInput" type="text" placeholder="গান বা ফোল্ডার খুঁজুন..." class="w-full px-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+      </div>
+
+      <!-- All Tracks Shortcut -->
+      <div class="px-3 pt-3">
+        <button id="allTracksBtn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition bg-sky-500/15 text-sky-600 dark:text-sky-300">
+          <span class="flex items-center gap-2"><span>🎵</span> সকল গান</span>
+          <span id="allTracksCount" class="px-1.5 py-0.5 rounded-md bg-sky-500/20 text-[10px]">০</span>
+        </button>
+      </div>
+
+      <!-- Dynamic Tree Container -->
+      <div id="folderTree" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
+
+      <!-- Admin Status Footer -->
+      <div id="adminBadge" class="hidden p-3 border-t border-slate-200/60 dark:border-white/10 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 text-[11px] font-medium flex items-center justify-between">
+        <span>✅ এডমিন মোড চালু আছে</span>
+        <button onclick="openTrackModal()" class="underline font-bold">+ গান যোগ</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 min-w-0 p-4 lg:pl-0 pb-36 space-y-4">
+
+      <!-- PLAYER CARD (Audio / Video Toggle) -->
+      <section class="glass rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-900/5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-500" id="nowPlayingFolder">প্লেলিস্ট প্রস্তুত</p>
+            <h2 class="text-base sm:text-xl font-bold truncate" id="nowPlayingTitle">একটি গান নির্বাচন করুন</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="nowPlayingArtist">NumiMusic লাইভ প্লেয়ার</p>
+          </div>
+
+          <!-- Audio / Video Mode Switch -->
+          <div class="flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/50 dark:border-white/10 shrink-0">
+            <button id="modeAudioBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm">
+              🎧 অডিও
+            </button>
+            <button id="modeVideoBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300">
+              🎬 ভিডিও
+            </button>
+          </div>
         </div>
+
+        <!-- AUDIO MODE VISUALIZER -->
+        <div id="audioStage" class="flex flex-col sm:flex-row items-center gap-5 py-3">
+          <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0">
+            <div id="vinylDisc" class="w-full h-full rounded-full overflow-hidden border-4 border-slate-900 dark:border-slate-700 shadow-xl vinyl-spin vinyl-paused bg-slate-900 flex items-center justify-center">
+              <img id="audioCover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%230f172a'/%3E%3Ccircle cx='100' cy='100' r='55' fill='%231e293b'/%3E%3Ccircle cx='100' cy='100' r='16' fill='%2338bdf8'/%3E%3C/svg%3E" alt="Cover" class="w-full h-full object-cover opacity-90" />
+            </div>
+            <div class="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-900 border-2 border-sky-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+          </div>
+
+          <div class="flex-1 w-full space-y-3">
+            <!-- Quick Play/Pause/Prev/Next Controls -->
+            <div class="flex items-center justify-center sm:justify-start gap-3">
+              <button id="prevBtn" class="p-2.5 rounded-xl glass-card hover:bg-sky-500/15 transition" title="পূর্ববর্তী গান">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button id="playPauseBtn" class="p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg shadow-sky-500/30 hover:opacity-95 transition" title="প্লে / পজ">
+                <svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="pauseIcon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button id="nextBtn" class="p-2.5 rounded-xl glass-card hover:bg-sky-500/15 transition" title="পরবর্তী গান">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+
+            <!-- Progress / Seek Bar -->
+            <div class="space-y-1">
+              <input id="seekBar" type="range" min="0" max="100" value="0" class="w-full accent-sky-500 cursor-pointer h-1.5 rounded-lg" />
+              <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <span id="currentTimeLabel">০:০০</span>
+                <span id="durationLabel">০:০০</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- YOUTUBE IFRAME WRAPPER (Always mounted so switching modes doesn't reload playback) -->
+        <div id="videoStageWrapper" class="yt-audio-hidden">
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner">
+            <div id="ytPlayer"></div>
+          </div>
+        </div>
+
+        <!-- Lock Screen Note -->
+        <p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <span>🔒</span> লক স্ক্রিন ও নোটিফিকেশন কন্ট্রোল চালু (`MediaSession API`) — মোবাইল ব্রাউজারে স্ক্রিন অফ করলে প্লেয়ার কন্ট্রোল ব্যবহার করতে পারবেন।
+        </p>
+      </section>
+
+      <!-- TRACK LIST HEADER & QUICK ADD -->
+      <section class="glass rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold" id="currentFolderHeading">সকল গান</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">গান প্লে করতে যেকোনো ট্র্যাকে ক্লিক করুন</p>
+          </div>
+          <button onclick="openTrackModal()" class="admin-only hidden px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-xs font-semibold shadow-md shadow-sky-500/20 hover:opacity-90 transition">
+            + নতুন YouTube লিংক যোগ করুন
+          </button>
+        </div>
+
+        <!-- Track List Container -->
+        <div id="trackList" class="space-y-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY BOTTOM MINI PLAYER (Always visible on mobile scroll)            -->
+  <!-- ===================================================================== -->
+  <div class="fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-200/70 dark:border-white/10 px-4 py-2.5 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <img id="miniThumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='12' fill='%230f172a'/%3E%3Ccircle cx='40' cy='40' r='14' fill='%2338bdf8'/%3E%3C/svg%3E" class="w-10 h-10 rounded-lg object-cover shrink-0 bg-slate-800" alt="Thumb" />
+      <div class="min-w-0">
+        <p id="miniTitle" class="text-xs font-bold truncate">কোনো গান চলছে না</p>
+        <p id="miniSubtitle" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">NumiMusic</p>
+      </div>
     </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="prevTrack()" class="p-2 rounded-lg hover:bg-sky-500/15">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button onclick="togglePlayPause()" class="p-2.5 rounded-xl bg-sky-500 text-white shadow">
+        <svg id="miniPlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="miniPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button onclick="nextTrack()" class="p-2 rounded-lg hover:bg-sky-500/15">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+    </div>
+  </div>
 
-    <script>
-        // গুগল অ্যাপস স্ক্রিপ্ট ডেপ্লয়মেন্ট URL (ফাঁকা থাকলে লোকালস্টোরেজে সম্পূর্ণ কাজ করবে)
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz3LC6k2AF94POCEFbxG-Un4d8g3dWVZnborbPsDGlFSGp4LLQgsdKkcQ23QkBIxLF9/exec";
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADMIN LOGIN (WITH PASSWORD PREVIEW)                             -->
+  <!-- ===================================================================== -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="glass w-full max-w-sm rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold">🔐 এডমিন লগইন</h3>
+        <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">ইউজারনেম</label>
+          <input id="loginUser" type="text" required placeholder="admin" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">পাসওয়ার্ড</label>
+          <div class="relative mt-1">
+            <input id="loginPass" type="password" required placeholder="••••••••" class="w-full px-3 py-2 pr-10 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <!-- Password Preview (Eye Toggle) -->
+            <button type="button" id="togglePasswordBtn" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-sky-400" title="পাসওয়ার্ড দেখুন / লুকান">
+              <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <svg id="eyeClosedIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p id="loginError" class="text-xs text-rose-500 hidden">ইউজারনেম বা পাসওয়ার্ড ভুল হয়েছে।</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">ডিফল্ট ডেমো: <code>admin</code> / <code>numi1234</code></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/25 hover:opacity-95 transition">
+          লগইন করুন
+        </button>
+      </form>
+    </div>
+  </div>
 
-        // প্রাথমিক ট্র্যাকসমূহ
-        let defaultPlaylist = [
-            { id: 1, title: "চিঠি (তুমি আজ কত দূরে)", artist: "জগন্ময় মিত্র", category: "পুরাতন", url: "https://www.youtube.com/watch?v=F3Qv1Yy_Zhs" },
-            { id: 2, title: "Acoustic Melody", artist: "Benjamin Tissot", category: "আধুনিক", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }
-        ];
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD / EDIT TRACK                                                -->
+  <!-- ===================================================================== -->
+  <div id="trackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="glass w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="trackModalTitle" class="text-base font-bold">নতুন গান যোগ করুন</h3>
+        <button onclick="closeModal('trackModal')" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+      <form id="trackForm" class="space-y-3">
+        <input type="hidden" id="editTrackId" />
+        <div>
+          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">গানের নাম *</label>
+          <input id="trackTitleInput" type="text" required placeholder="যেমন: বাহির বলে দূরে থাকুক" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">শিল্পী / নোট</label>
+          <input id="trackArtistInput" type="text" placeholder="যেমন: অঞ্জন দত্ত / ফেভারিট" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">YouTube লিংক *</label>
+          <input id="trackUrlInput" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">ফোল্ডার নির্বাচন করুন</label>
+          <select id="trackFolderSelect" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/25 hover:opacity-95 transition">
+          সেভ করুন
+        </button>
+      </form>
+    </div>
+  </div>
 
-        let songs = JSON.parse(localStorage.getItem('numi_songs')) || defaultPlaylist;
-        let categories = JSON.parse(localStorage.getItem('numi_categories')) || ["সব", "পুরাতন", "আধুনিক", "ক্লাসিকাল"];
-        let favorites = JSON.parse(localStorage.getItem('numi_favs')) || [];
+  <!-- ===================================================================== -->
+  <!-- MODAL: ADD / RENAME FOLDER                                             -->
+  <!-- ===================================================================== -->
+  <div id="folderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="glass w-full max-w-sm rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="folderModalTitle" class="text-base font-bold">নতুন ফোল্ডার</h3>
+        <button onclick="closeModal('folderModal')" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+      <form id="folderForm" class="space-y-3">
+        <input type="hidden" id="editFolderId" />
+        <input type="hidden" id="parentFolderId" />
+        <div>
+          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">ফোল্ডারের নাম *</label>
+          <input id="folderNameInput" type="text" required placeholder="যেমন: বাংলা গান / হিন্দি" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold">
+          সেভ করুন
+        </button>
+      </form>
+    </div>
+  </div>
 
-        let currentCategory = "all";
-        let searchQuery = "";
-        let currentIndex = 0;
-        let isPlaying = false;
-        let isAdmin = false;
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    /* ============================================================
+       1. CONFIG — Change admin credentials or plug in Cloud API here
+       ============================================================ */
+    const APP_CONFIG = {
+      adminUser: 'admin',
+      adminPass: 'numi1234',
+      // Optional: Connect your Google Apps Script Web App URL for cross-device sync
+      appsScriptUrl: ''
+    };
 
-        const audio = document.getElementById('audio-engine');
-        const playBtn = document.getElementById('play-btn');
-        const playIcon = document.getElementById('play-icon');
-        const disc = document.getElementById('artwork-disc');
-        const discThumb = document.getElementById('disc-thumb');
-        const progressFill = document.getElementById('progress-fill');
-        const progressBg = document.getElementById('progress-bg');
-        const statusBadge = document.getElementById('status-badge');
-        const statusText = document.getElementById('status-text');
+    /* ============================================================
+       2. BENGALI NUMERALS & HELPERS
+       ============================================================ */
+    const toBn = (num) => String(num).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+    const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-        // ১. ইউটিউব ভিডিও আইডি এক্সট্র্যাক্টর
-        function getYouTubeID(url) {
-            if (!url) return null;
-            let regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/shorts\/)([^"&?\/\s]{11})/;
-            let match = url.match(regExp);
-            if (match && match[1]) return match[1];
-            if (url.trim().length === 11) return url.trim();
-            return null;
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+        /[?&]v=([a-zA-Z0-9_-]{11})/
+      ];
+      for (const p of patterns) {
+        const match = url.match(p);
+        if (match && match[1]) return match[1];
+      }
+      return /^[a-zA-Z0-9_-]{11}$/.test(url.trim()) ? url.trim() : null;
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return '০:০০';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${toBn(m)}:${toBn(s.toString().padStart(2, '0'))}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    /* ============================================================
+       3. STATE & LOCALSTORAGE (Default Demo Seed)
+       ============================================================ */
+    const STORAGE_KEY = 'numimusic_state_v1';
+    const DEFAULT_STATE = {
+      folders: [
+        { id: 'f_bn', name: 'বাংলা গান', parentId: null, expanded: true },
+        { id: 'f_bn_fav', name: 'প্রিয় সংগ্রহ', parentId: 'f_bn', expanded: true },
+        { id: 'f_hi', name: 'হিন্দি গান', parentId: null, expanded: true },
+        { id: 'f_en', name: 'English Hits', parentId: null, expanded: false }
+      ],
+      tracks: [
+        {
+          id: 't_1',
+          title: 'আয়ে হো আভি ব্যাঠো তো সাহি',
+          artist: 'Madaari',
+          url: 'https://www.youtube.com/watch?v=9xN_aZ1kR8g',
+          youtubeId: '9xN_aZ1kR8g',
+          folderId: 'f_hi'
+        },
+        {
+          id: 't_2',
+          title: 'বাহির বলে দূরে থাকুক',
+          artist: 'Bengali Classic',
+          url: 'https://www.youtube.com/watch?v=2Z5qE_7H7G0',
+          youtubeId: '2Z5qE_7H7G0',
+          folderId: 'f_bn_fav'
         }
+      ]
+    };
 
-        // ২. ক্লাউড অডিও রেজলভার (ইউটিউব লিংককে স্বয়ংক্রিয় অডিও স্ট্রিম এ রূপান্তর)
-        async function resolveAudioStream(track) {
-            let ytId = getYouTubeID(track.url);
-            if (!ytId) {
-                // সরাসরি MP3 বা অডিও ফাইল
-                return track.url;
-            }
+    let state = loadState();
+    let isAdmin = sessionStorage.getItem('numimusic_admin') === '1';
+    let selectedFolderId = 'ALL';
+    let currentTrackId = state.tracks[0]?.id || null;
+    let playbackMode = 'audio'; // 'audio' | 'video'
+    let isPlaying = false;
+    let ytPlayer = null;
+    let ytReady = false;
+    let progressTimer = null;
 
-            statusBadge.style.display = "inline-flex";
-            statusText.innerText = "অডিও প্রস্তুত হচ্ছে...";
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return structuredClone(DEFAULT_STATE);
+    }
 
-            // একাধিক নির্ভরযোগ্য পাবলিক ওপেন-স্ট্রিম প্রক্সি
-            const endpoints = [
-                `https://pipedapi.kavin.rocks/streams/${ytId}`,
-                `https://api.piped.privacydev.net/streams/${ytId}`,
-                `https://invidious.nerdvpn.de/api/v1/videos/${ytId}`
-            ];
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (APP_CONFIG.appsScriptUrl) {
+        fetch(APP_CONFIG.appsScriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ action: 'sync', data: state })
+        }).catch(() => {});
+      }
+    }
 
-            for (let api of endpoints) {
-                try {
-                    let res = await fetch(api, { signal: AbortSignal.timeout(4000) });
-                    if (!res.ok) continue;
-                    let data = await res.json();
-                    
-                    // Piped স্ট্রিম চেক
-                    if (data.audioStreams && data.audioStreams.length > 0) {
-                        statusBadge.style.display = "none";
-                        return data.audioStreams[0].url;
-                    }
-                    // Invidious স্ট্রিম চেক
-                    if (data.formatStreams && data.formatStreams.length > 0) {
-                        statusBadge.style.display = "none";
-                        return data.formatStreams[0].url;
-                    }
-                } catch(e) {
-                    console.log("Endpoint failed, trying fallback...");
-                }
-            }
+    /* ============================================================
+       4. DYNAMIC PWA MANIFEST + SERVICE WORKER
+       ============================================================ */
+    function initPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><path d="M150 368V148l212-44v220" fill="none" stroke="#38bdf8" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="368" r="44" fill="#38bdf8"/><circle cx="362" cy="324" r="44" fill="#818cf8"/></svg>`;
+      const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
 
-            statusBadge.style.display = "none";
-            // কোনো প্রক্সি সাড়া না দিলে সরাসরি অডিও রিলে লিঙ্ক
-            return `https://invidious.nerdvpn.de/latest_version?id=${ytId}&itag=140`;
+      const manifest = {
+        name: 'NumiMusic',
+        short_name: 'NumiMusic',
+        description: 'Live YouTube Audio & Video Player with Folder Tree',
+        start_url: location.href.split('#')[0],
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      // Minimal inline Service Worker (works on HTTPS / localhost)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', e => {});
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installBtn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('flex');
+      });
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+
+    /* ============================================================
+       5. YOUTUBE IFRAME API & MEDIASESSION (LOCK SCREEN CONTROLS)
+       ============================================================ */
+    const ytScript = document.createElement('script');
+    ytScript.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(ytScript);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('ytPlayer', {
+        height: '100%',
+        width: '100%',
+        videoId: state.tracks[0]?.youtubeId || '',
+        playerVars: {
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          enablejsapi: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            updateNowPlayingUI();
+          },
+          onStateChange: onPlayerStateChange
         }
+      });
+    };
 
-        // ৩. প্লেব্যাক সিস্টেম
-        async function loadAndPlay(track) {
-            if (!track) return;
-            document.getElementById('track-title').innerText = track.title;
-            document.getElementById('track-artist').innerText = `${track.artist} • ${track.category}`;
-            
-            let ytId = getYouTubeID(track.url);
-            if (ytId) {
-                discThumb.src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-            } else {
-                discThumb.src = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop";
-            }
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.PLAYING) {
+        isPlaying = true;
+        startProgressLoop();
+        updateMediaSession(true);
+      } else if (event.data === YT.PlayerState.PAUSED) {
+        isPlaying = false;
+        updateMediaSession(false);
+      } else if (event.data === YT.PlayerState.ENDED) {
+        isPlaying = false;
+        nextTrack();
+      }
+      updatePlayPauseIcons();
+    }
 
-            setupLockscreen(track);
+    function updateMediaSession(playing) {
+      if (!('mediaSession' in navigator)) return;
+      const track = state.tracks.find(t => t.id === currentTrackId);
+      if (!track) return;
+      const folder = state.folders.find(f => f.id === track.folderId);
+      const thumb = `https://img.youtube.com/vi/${track.youtubeId}/hqdefault.jpg`;
 
-            try {
-                let streamUrl = await resolveAudioStream(track);
-                audio.src = streamUrl;
-                audio.play().then(() => {
-                    setPlaying(true);
-                }).catch(err => {
-                    console.warn("Autoplay blocked or stream issue", err);
-                    setPlaying(false);
-                });
-            } catch(e) {
-                alert("অডিও লোড করতে সমস্যা হয়েছে। দয়া করে ইন্টারনেট সংযোগ চেক করুন।");
-                setPlaying(false);
-            }
-        }
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: track.artist || 'NumiMusic',
+        album: folder ? folder.name : 'NumiMusic Playlist',
+        artwork: [
+          { src: thumb, sizes: '480x360', type: 'image/jpeg' }
+        ]
+      });
+      navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
 
-        function setPlaying(state) {
-            isPlaying = state;
-            playIcon.className = state ? "fa-solid fa-pause" : "fa-solid fa-play";
-            if (state) disc.classList.add('playing');
-            else disc.classList.remove('playing');
-        }
-
-        playBtn.onclick = () => {
-            let list = getFiltered();
-            if (list.length === 0) return;
-
-            if (isPlaying) {
-                audio.pause();
-                setPlaying(false);
-            } else {
-                if (audio.src) {
-                    audio.play();
-                    setPlaying(true);
-                } else {
-                    loadAndPlay(list[currentIndex]);
-                }
-            }
-        };
-
-        function selectSong(idx) {
-            currentIndex = idx;
-            loadAndPlay(getFiltered()[currentIndex]);
-            filterAndRender();
-        }
-
-        function nextSong() {
-            let list = getFiltered();
-            if (list.length === 0) return;
-            currentIndex = (currentIndex + 1) % list.length;
-            loadAndPlay(list[currentIndex]);
-            filterAndRender();
-        }
-
-        function prevSong() {
-            let list = getFiltered();
-            if (list.length === 0) return;
-            currentIndex = (currentIndex - 1 + list.length) % list.length;
-            loadAndPlay(list[currentIndex]);
-            filterAndRender();
-        }
-
-        document.getElementById('next-btn').onclick = nextSong;
-        document.getElementById('prev-btn').onclick = prevSong;
-        audio.onended = nextSong;
-
-        // ৪. প্রগ্রেস বার এবং টাইম
-        audio.ontimeupdate = () => {
-            if (audio.duration) {
-                let percent = (audio.currentTime / audio.duration) * 100;
-                progressFill.style.width = `${percent}%`;
-                document.getElementById('current-time').innerText = formatTime(audio.currentTime);
-                document.getElementById('total-duration').innerText = formatTime(audio.duration);
-            }
-        };
-
-        progressBg.onclick = (e) => {
-            if (!audio.duration) return;
-            let width = progressBg.clientWidth;
-            let clickX = e.offsetX;
-            audio.currentTime = (clickX / width) * audio.duration;
-        };
-
-        function formatTime(s) {
-            let m = Math.floor(s / 60) || 0;
-            let sec = Math.floor(s % 60) || 0;
-            return `${m}:${sec < 10 ? '0' : ''}${sec}`;
-        }
-
-        // ৫. লকস্ক্রিন ব্যাকগ্রাউন্ড প্লেয়ার (MediaSession)
-        function setupLockscreen(track) {
-            if ('mediaSession' in navigator) {
-                let ytId = getYouTubeID(track.url);
-                let art = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop';
-                
-                navigator.mediaSession.metadata = new MediaMetadata({
-                    title: track.title,
-                    artist: track.artist,
-                    album: "NumiMusic",
-                    artwork: [{ src: art, sizes: '512x512', type: 'image/jpeg' }]
-                });
-
-                navigator.mediaSession.setActionHandler('play', () => playBtn.click());
-                navigator.mediaSession.setActionHandler('pause', () => playBtn.click());
-                navigator.mediaSession.setActionHandler('previoustrack', prevSong);
-                navigator.mediaSession.setActionHandler('nexttrack', nextSong);
-            }
-        }
-
-        // ৬. প্লেলিস্ট এবং ফিল্টারিং
-        function renderCategories() {
-            const tabs = document.getElementById('category-tabs');
-            tabs.innerHTML = `
-                <button class="tab ${currentCategory === 'all' ? 'active':''}" data-cat="all">সব</button>
-                <button class="tab ${currentCategory === 'fav' ? 'active':''}" data-cat="fav">প্রিয়</button>
-            `;
-            categories.forEach(c => {
-                if (c !== "সব") tabs.innerHTML += `<button class="tab ${currentCategory === c ? 'active':''}" data-cat="${c}">${c}</button>`;
-            });
-
-            document.querySelectorAll('.tab').forEach(b => {
-                b.onclick = (e) => {
-                    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-                    e.currentTarget.classList.add('active');
-                    currentCategory = e.currentTarget.getAttribute('data-cat');
-                    currentIndex = 0;
-                    filterAndRender();
-                };
-            });
-
-            document.getElementById('new-category').innerHTML = categories.filter(c => c !== "সব").map(c => `<option value="${c}">${c}</option>`).join('');
-        }
-
-        function getFiltered() {
-            return songs.filter(s => {
-                let matchCat = (currentCategory === 'all') ? true :
-                               (currentCategory === 'fav') ? favorites.includes(s.id) :
-                               (s.category === currentCategory);
-                let matchSearch = s.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                                  s.artist.toLowerCase().includes(searchQuery.toLowerCase());
-                return matchCat && matchSearch;
-            });
-        }
-
-        function filterAndRender() {
-            let list = getFiltered();
-            const playlistEl = document.getElementById('playlist');
-            playlistEl.innerHTML = '';
-
-            if (list.length === 0) {
-                playlistEl.innerHTML = `<li style="text-align:center; padding:15px; color:var(--sub); font-size:0.85rem;">কোনো গান নেই</li>`;
-                return;
-            }
-
-            list.forEach((s, idx) => {
-                let isFav = favorites.includes(s.id);
-                let li = document.createElement('li');
-                li.className = `song-item ${idx === currentIndex ? 'active' : ''}`;
-                li.innerHTML = `
-                    <div class="song-details" onclick="selectSong(${idx})">
-                        <div class="song-name">${s.title}</div>
-                        <div class="song-meta">${s.artist}</div>
-                    </div>
-                    <div class="song-actions">
-                        <i class="fa-solid fa-heart fav-icon ${isFav ? 'active' : ''}" onclick="toggleFav(${s.id})"></i>
-                        <i class="fa-solid fa-trash del-icon" onclick="deleteSong(${s.id})"></i>
-                    </div>
-                `;
-                playlistEl.appendChild(li);
-            });
-        }
-
-        function toggleFav(id) {
-            favorites = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
-            localStorage.setItem('numi_favs', JSON.stringify(favorites));
-            filterAndRender();
-        }
-
-        document.getElementById('search-input').oninput = (e) => {
-            searchQuery = e.target.value;
-            currentIndex = 0;
-            filterAndRender();
-        };
-
-        // ৭. থিম টগল
-        const themeBtn = document.getElementById('theme-btn');
-        let currentTheme = localStorage.getItem('numi_theme') || 'dark';
-        applyTheme(currentTheme);
-
-        themeBtn.onclick = () => {
-            currentTheme = (currentTheme === 'dark') ? 'light' : 'dark';
-            applyTheme(currentTheme);
-            localStorage.setItem('numi_theme', currentTheme);
-        };
-
-        function applyTheme(t) {
-            if (t === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-                themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
-            } else {
-                document.documentElement.removeAttribute('data-theme');
-                themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
-            }
-        }
-
-        // ৮. অ্যাপ ইন্সটল হ্যান্ডলার (iOS & Android)
-        let deferredPrompt;
-        const installBtn = document.getElementById('install-btn');
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            installBtn.style.display = 'flex';
+      try {
+        navigator.mediaSession.setActionHandler('play', () => ytPlayer?.playVideo());
+        navigator.mediaSession.setActionHandler('pause', () => ytPlayer?.pauseVideo());
+        navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
+        navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
+        navigator.mediaSession.setActionHandler('seekto', (details) => {
+          if (ytPlayer && details.seekTime != null) ytPlayer.seekTo(details.seekTime, true);
         });
+      } catch (e) {}
+    }
 
-        installBtn.onclick = async () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                await deferredPrompt.userChoice;
-                deferredPrompt = null;
-            } else {
-                let isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
-                if (isIos) {
-                    alert("আইফোনে ইন্সটল করতে Safari ব্রাউজারের নিচে 'Share' বাটনে চাপ দিয়ে 'Add to Home Screen' বেছে নিন।");
-                } else {
-                    alert("ব্রাউজার মেনুর ৩-ডট থেকে 'Install App' চাপুন।");
-                }
-            }
-        };
-
-        // ৯. এডমিন সিস্টেম
-        const adminBtn = document.getElementById('admin-btn');
-        adminBtn.onclick = () => {
-            if (isAdmin) {
-                if (confirm("এডমিন মোড থেকে লগআউট করবেন?")) {
-                    isAdmin = false;
-                    document.getElementById('app').classList.remove('admin-mode');
-                    document.getElementById('admin-icon').className = 'fa-solid fa-lock';
-                    adminBtn.style.color = "var(--text)";
-                    filterAndRender();
-                }
-            } else {
-                document.getElementById('login-modal').style.display = 'flex';
-                document.getElementById('admin-pass').focus();
-            }
-        };
-
-        document.getElementById('login-confirm-btn').onclick = () => {
-            let p = document.getElementById('admin-pass').value.trim();
-            if (p) {
-                isAdmin = true;
-                document.getElementById('app').classList.add('admin-mode');
-                document.getElementById('admin-icon').className = 'fa-solid fa-lock-open';
-                adminBtn.style.color = "#22c55e";
-                closeModals();
-                document.getElementById('admin-pass').value = '';
-                filterAndRender();
-            }
-        };
-
-        document.getElementById('add-song-btn').onclick = () => document.getElementById('song-modal').style.display = 'flex';
-        document.getElementById('add-cat-btn').onclick = () => document.getElementById('cat-modal').style.display = 'flex';
-        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
-
-        document.getElementById('save-song-btn').onclick = async () => {
-            let title = document.getElementById('new-title').value.trim();
-            let artist = document.getElementById('new-artist').value.trim();
-            let category = document.getElementById('new-category').value;
-            let url = document.getElementById('new-url').value.trim();
-
-            if (!title || !url) return alert("শিরোনাম এবং লিংক দিন!");
-
-            let newTrack = { id: Date.now(), title, artist: artist || "শিল্পী", category, url };
-            songs.unshift(newTrack);
-            localStorage.setItem('numi_songs', JSON.stringify(songs));
-
-            // ক্লাউড ডেপ্লয়মেন্টে পোস্ট করা
-            if (GOOGLE_SCRIPT_URL) {
-                fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    body: JSON.stringify({ action: 'add_song', ...newTrack })
-                }).catch(()=>{});
-            }
-
-            closeModals();
-            filterAndRender();
-            currentIndex = 0;
-            loadAndPlay(newTrack);
-
-            document.getElementById('new-title').value = '';
-            document.getElementById('new-url').value = '';
-        };
-
-        document.getElementById('save-cat-btn').onclick = () => {
-            let c = document.getElementById('new-cat-name').value.trim();
-            if (c && !categories.includes(c)) {
-                categories.push(c);
-                localStorage.setItem('numi_categories', JSON.stringify(categories));
-                renderCategories();
-            }
-            closeModals();
-            document.getElementById('new-cat-name').value = '';
-        };
-
-        function deleteSong(id) {
-            if (confirm("গানটি ডিলিট করতে চান?")) {
-                songs = songs.filter(s => s.id !== id);
-                localStorage.setItem('numi_songs', JSON.stringify(songs));
-                filterAndRender();
-            }
+    function startProgressLoop() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (!ytReady || !ytPlayer?.getCurrentTime) return;
+        const cur = ytPlayer.getCurrentTime() || 0;
+        const dur = ytPlayer.getDuration() || 0;
+        document.getElementById('currentTimeLabel').textContent = formatTime(cur);
+        document.getElementById('durationLabel').textContent = formatTime(dur);
+        if (dur > 0) {
+          document.getElementById('seekBar').value = (cur / dur) * 100;
         }
+      }, 500);
+    }
 
-        // ক্লাউড ডেটা লোডার
-        async function fetchCloudData() {
-            if (!GOOGLE_SCRIPT_URL) return;
-            try {
-                let res = await fetch(GOOGLE_SCRIPT_URL);
-                let data = await res.json();
-                if (data.songs && data.songs.length) {
-                    songs = data.songs;
-                    localStorage.setItem('numi_songs', JSON.stringify(songs));
-                }
-                if (data.categories && data.categories.length) {
-                    categories = data.categories;
-                    localStorage.setItem('numi_categories', JSON.stringify(categories));
-                }
-            } catch(e) {}
-            renderCategories();
-            filterAndRender();
-        }
+    function playTrack(trackId) {
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track) return;
+      currentTrackId = track.id;
+      if (ytReady && ytPlayer) {
+        ytPlayer.loadVideoById(track.youtubeId);
+      }
+      updateNowPlayingUI();
+      renderTracks();
+      updateMediaSession(true);
+    }
 
-        renderCategories();
-        filterAndRender();
-        fetchCloudData();
-    </script>
+    function togglePlayPause() {
+      if (!ytReady || !ytPlayer) return;
+      if (!currentTrackId && state.tracks.length) {
+        playTrack(state.tracks[0].id);
+        return;
+      }
+      const st = ytPlayer.getPlayerState();
+      if (st === YT.PlayerState.PLAYING) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    }
+
+    function getVisibleTracks() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      return state.tracks.filter(t => {
+        const matchFolder = selectedFolderId === 'ALL' || isTrackInFolderBranch(t.folderId, selectedFolderId);
+        const matchQuery = !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q);
+        return matchFolder && matchQuery;
+      });
+    }
+
+    function nextTrack() {
+      const list = getVisibleTracks();
+      if (!list.length) return;
+      const idx = list.findIndex(t => t.id === currentTrackId);
+      playTrack(list[(idx + 1) % list.length].id);
+    }
+
+    function prevTrack() {
+      const list = getVisibleTracks();
+      if (!list.length) return;
+      const idx = list.findIndex(t => t.id === currentTrackId);
+      playTrack(list[(idx - 1 + list.length) % list.length].id);
+    }
+
+    /* ============================================================
+       6. RENDERING: FOLDER TREE & TRACK LIST
+       ============================================================ */
+    function isTrackInFolderBranch(trackFolderId, targetFolderId) {
+      if (trackFolderId === targetFolderId) return true;
+      let cur = state.folders.find(f => f.id === trackFolderId);
+      while (cur && cur.parentId) {
+        if (cur.parentId === targetFolderId) return true;
+        cur = state.folders.find(f => f.id === cur.parentId);
+      }
+      return false;
+    }
+
+    function countTracksInFolder(folderId) {
+      return state.tracks.filter(t => isTrackInFolderBranch(t.folderId, folderId)).length;
+    }
+
+    function renderFolderTree() {
+      const container = document.getElementById('folderTree');
+      container.innerHTML = '';
+
+      function buildBranch(parentId, depth) {
+        const children = state.folders.filter(f => (f.parentId || null) === parentId);
+        children.forEach(folder => {
+          const hasSubs = state.folders.some(f => f.parentId === folder.id);
+          const count = countTracksInFolder(folder.id);
+          const active = selectedFolderId === folder.id;
+
+          const row = document.createElement('div');
+          row.className = `group flex items-center justify-between gap-1 px-2 py-1.5 rounded-xl text-xs transition cursor-pointer ${
+            active ? 'bg-sky-500/20 text-sky-600 dark:text-sky-300 font-semibold' : 'hover:bg-slate-200/60 dark:hover:bg-white/5'
+          }`;
+          row.style.paddingLeft = `${8 + depth * 14}px`;
+
+          row.innerHTML = `
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+              ${hasSubs ? `<button class="expand-btn w-4 h-4 flex items-center justify-center opacity-70 hover:opacity-100">${folder.expanded ? '▾' : '▸'}</button>` : `<span class="w-4 text-center opacity-40">•</span>`}
+              <span class="truncate">📁 ${escapeHtml(folder.name)}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-[10px] opacity-65">${toBn(count)}</span>
+              ${isAdmin ? `
+                <button class="sub-btn p-1 rounded hover:bg-sky-500/20" title="সাব-ফোল্ডার">+</button>
+                <button class="ren-btn p-1 rounded hover:bg-amber-500/20" title="রিনেম">✎</button>
+                <button class="del-btn p-1 rounded hover:bg-rose-500/20 text-rose-400" title="ডিলিট">×</button>
+              ` : ''}
+            </div>
+          `;
+
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.expand-btn')) {
+              folder.expanded = !folder.expanded;
+              saveState();
+              renderFolderTree();
+              return;
+            }
+            if (e.target.closest('.sub-btn')) { openFolderModal(null, folder.id); return; }
+            if (e.target.closest('.ren-btn')) { openFolderModal(folder.id, folder.parentId); return; }
+            if (e.target.closest('.del-btn')) { deleteFolder(folder.id); return; }
+
+            selectedFolderId = folder.id;
+            updateActiveFolderHeader();
+            renderFolderTree();
+            renderTracks();
+            closeMobileDrawer();
+          });
+
+          container.appendChild(row);
+          if (hasSubs && folder.expanded) buildBranch(folder.id, depth + 1);
+        });
+      }
+
+      buildBranch(null, 0);
+      document.getElementById('totalTracksBn').textContent = toBn(state.tracks.length);
+      document.getElementById('allTracksCount').textContent = toBn(state.tracks.length);
+    }
+
+    function updateActiveFolderHeader() {
+      const allBtn = document.getElementById('allTracksBtn');
+      const heading = document.getElementById('currentFolderHeading');
+      if (selectedFolderId === 'ALL') {
+        allBtn.classList.add('bg-sky-500/15', 'text-sky-600', 'dark:text-sky-300');
+        heading.textContent = 'সকল গান';
+      } else {
+        allBtn.classList.remove('bg-sky-500/15', 'text-sky-600', 'dark:text-sky-300');
+        const f = state.folders.find(x => x.id === selectedFolderId);
+        heading.textContent = f ? `📁 ${f.name}` : 'সকল গান';
+      }
+    }
+
+    function renderTracks() {
+      const container = document.getElementById('trackList');
+      const list = getVisibleTracks();
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-500 dark:text-slate-400">এই ফোল্ডারে এখনো কোনো গান নেই।</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((t, idx) => {
+        const active = t.id === currentTrackId;
+        const folder = state.folders.find(f => f.id === t.folderId);
+        const thumb = `https://img.youtube.com/vi/${t.youtubeId}/mqdefault.jpg`;
+        return `
+          <div class="group flex items-center justify-between gap-3 p-2.5 rounded-xl transition cursor-pointer ${
+            active ? 'bg-sky-500/15 border border-sky-500/30' : 'glass-card hover:bg-sky-500/10'
+          }" onclick="playTrack('${t.id}')">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-[11px] font-semibold opacity-50 w-5 text-center">${toBn(idx + 1)}</span>
+              <img src="${thumb}" class="w-12 h-9 rounded-lg object-cover shrink-0 bg-slate-800" alt="" />
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold truncate ${active ? 'text-sky-600 dark:text-sky-300' : ''}">${escapeHtml(t.title)}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(t.artist || 'YouTube')} • ${escapeHtml(folder?.name || 'General')}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              ${isAdmin ? `
+                <button onclick="openTrackModal('${t.id}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] hover:bg-amber-500/25">এডিট</button>
+                <button onclick="deleteTrack('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-[11px] hover:bg-rose-500/25">ডিলিট</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateNowPlayingUI() {
+      const t = state.tracks.find(x => x.id === currentTrackId);
+      if (!t) return;
+      const f = state.folders.find(x => x.id === t.folderId);
+      const thumb = `https://img.youtube.com/vi/${t.youtubeId}/hqdefault.jpg`;
+
+      document.getElementById('nowPlayingTitle').textContent = t.title;
+      document.getElementById('nowPlayingArtist').textContent = t.artist || 'YouTube Live Stream';
+      document.getElementById('nowPlayingFolder').textContent = f ? f.name : 'NumiMusic';
+      document.getElementById('audioCover').src = thumb;
+
+      document.getElementById('miniTitle').textContent = t.title;
+      document.getElementById('miniSubtitle').textContent = t.artist || 'NumiMusic';
+      document.getElementById('miniThumb').src = thumb;
+    }
+
+    function updatePlayPauseIcons() {
+      const disc = document.getElementById('vinylDisc');
+      document.getElementById('playIcon').classList.toggle('hidden', isPlaying);
+      document.getElementById('pauseIcon').classList.toggle('hidden', !isPlaying);
+      document.getElementById('miniPlayIcon').classList.toggle('hidden', isPlaying);
+      document.getElementById('miniPauseIcon').classList.toggle('hidden', !isPlaying);
+      disc.classList.toggle('vinyl-paused', !isPlaying);
+    }
+
+    /* ============================================================
+       7. AUDIO / VIDEO TOGGLE
+       ============================================================ */
+    function setPlaybackMode(mode) {
+      playbackMode = mode;
+      const audioStage = document.getElementById('audioStage');
+      const videoWrapper = document.getElementById('videoStageWrapper');
+      const aBtn = document.getElementById('modeAudioBtn');
+      const vBtn = document.getElementById('modeVideoBtn');
+
+      if (mode === 'audio') {
+        audioStage.classList.remove('hidden');
+        videoWrapper.classList.add('yt-audio-hidden');
+        aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm';
+        vBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
+      } else {
+        audioStage.classList.add('hidden');
+        videoWrapper.classList.remove('yt-audio-hidden');
+        vBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm';
+        aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    /* ============================================================
+       8. ADMIN AUTH & CRUD
+       ============================================================ */
+    function updateAuthUI() {
+      document.getElementById('authBtnLabel').textContent = isAdmin ? 'লগআউট' : 'এডমিন লগইন';
+      document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+      renderFolderTree();
+      renderTracks();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openTrackModal(trackId = null) {
+      if (!isAdmin) return openModal('loginModal');
+      const sel = document.getElementById('trackFolderSelect');
+      sel.innerHTML = state.folders.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+
+      if (trackId) {
+        const t = state.tracks.find(x => x.id === trackId);
+        if (!t) return;
+        document.getElementById('trackModalTitle').textContent = 'গান এডিট করুন';
+        document.getElementById('editTrackId').value = t.id;
+        document.getElementById('trackTitleInput').value = t.title;
+        document.getElementById('trackArtistInput').value = t.artist || '';
+        document.getElementById('trackUrlInput').value = t.url;
+        sel.value = t.folderId;
+      } else {
+        document.getElementById('trackModalTitle').textContent = 'নতুন গান যোগ করুন';
+        document.getElementById('trackForm').reset();
+        document.getElementById('editTrackId').value = '';
+        if (selectedFolderId !== 'ALL') sel.value = selectedFolderId;
+      }
+      openModal('trackModal');
+    }
+
+    function deleteTrack(trackId) {
+      if (!isAdmin || !confirm('এই গানটি ডিলিট করতে চান?')) return;
+      state.tracks = state.tracks.filter(t => t.id !== trackId);
+      if (currentTrackId === trackId) currentTrackId = state.tracks[0]?.id || null;
+      saveState();
+      renderFolderTree();
+      renderTracks();
+      updateNowPlayingUI();
+    }
+
+    function openFolderModal(folderId = null, parentId = null) {
+      if (!isAdmin) return openModal('loginModal');
+      document.getElementById('editFolderId').value = folderId || '';
+      document.getElementById('parentFolderId').value = parentId || '';
+      if (folderId) {
+        const f = state.folders.find(x => x.id === folderId);
+        document.getElementById('folderModalTitle').textContent = 'ফোল্ডার রিনেম করুন';
+        document.getElementById('folderNameInput').value = f?.name || '';
+      } else {
+        document.getElementById('folderModalTitle').textContent = parentId ? 'নতুন সাব-ফোল্ডার' : 'নতুন ফোল্ডার';
+        document.getElementById('folderNameInput').value = '';
+      }
+      openModal('folderModal');
+    }
+
+    function deleteFolder(folderId) {
+      if (!isAdmin || !confirm('এই ফোল্ডারটি ডিলিট করতে চান? (ভেতরের গানগুলো মূল ফোল্ডারে সরিয়ে নেওয়া হবে)')) return;
+      const toRemove = new Set([folderId]);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        state.folders.forEach(f => {
+          if (toRemove.has(f.parentId) && !toRemove.has(f.id)) {
+            toRemove.add(f.id);
+            changed = true;
+          }
+        });
+      }
+      state.folders = state.folders.filter(f => !toRemove.has(f.id));
+      const fallbackId = state.folders[0]?.id || null;
+      state.tracks.forEach(t => {
+        if (toRemove.has(t.folderId)) t.folderId = fallbackId;
+      });
+      if (toRemove.has(selectedFolderId)) selectedFolderId = 'ALL';
+      saveState();
+      renderFolderTree();
+      renderTracks();
+      updateActiveFolderHeader();
+    }
+
+    /* ============================================================
+       9. EVENT LISTENERS
+       ============================================================ */
+    function closeMobileDrawer() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+    });
+    document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      document.getElementById('theme-color-meta').content = isDark ? '#0f172a' : '#f1f5f9';
+    });
+
+    document.getElementById('modeAudioBtn').addEventListener('click', () => setPlaybackMode('audio'));
+    document.getElementById('modeVideoBtn').addEventListener('click', () => setPlaybackMode('video'));
+    document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+    document.getElementById('prevBtn').addEventListener('click', prevTrack);
+    document.getElementById('nextBtn').addEventListener('click', nextTrack);
+
+    document.getElementById('seekBar').addEventListener('input', (e) => {
+      if (!ytReady || !ytPlayer?.getDuration) return;
+      const dur = ytPlayer.getDuration();
+      ytPlayer.seekTo((e.target.value / 100) * dur, true);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderTracks);
+    document.getElementById('allTracksBtn').addEventListener('click', () => {
+      selectedFolderId = 'ALL';
+      updateActiveFolderHeader();
+      renderFolderTree();
+      renderTracks();
+      closeMobileDrawer();
+    });
+
+    document.getElementById('addRootFolderBtn').addEventListener('click', () => openFolderModal(null, null));
+
+    document.getElementById('authBtn').addEventListener('click', () => {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem('numimusic_admin');
+        updateAuthUI();
+      } else {
+        document.getElementById('loginError').classList.add('hidden');
+        openModal('loginModal');
+      }
+    });
+
+    // Password Preview Toggle
+    document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+      const input = document.getElementById('loginPass');
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      document.getElementById('eyeOpenIcon').classList.toggle('hidden', isHidden);
+      document.getElementById('eyeClosedIcon').classList.toggle('hidden', !isHidden);
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      if (u === APP_CONFIG.adminUser && p === APP_CONFIG.adminPass) {
+        isAdmin = true;
+        sessionStorage.setItem('numimusic_admin', '1');
+        closeModal('loginModal');
+        document.getElementById('loginForm').reset();
+        updateAuthUI();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('trackForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = document.getElementById('trackUrlInput').value.trim();
+      const ytId = extractYouTubeId(url);
+      if (!ytId) {
+        alert('সঠিক YouTube লিংক দিন!');
+        return;
+      }
+      const editId = document.getElementById('editTrackId').value;
+      const trackData = {
+        id: editId || uid(),
+        title: document.getElementById('trackTitleInput').value.trim(),
+        artist: document.getElementById('trackArtistInput').value.trim(),
+        url,
+        youtubeId: ytId,
+        folderId: document.getElementById('trackFolderSelect').value || state.folders[0]?.id || null
+      };
+
+      if (editId) {
+        const idx = state.tracks.findIndex(t => t.id === editId);
+        if (idx > -1) state.tracks[idx] = trackData;
+      } else {
+        state.tracks.unshift(trackData);
+        if (!currentTrackId) currentTrackId = trackData.id;
+      }
+      saveState();
+      closeModal('trackModal');
+      renderFolderTree();
+      renderTracks();
+      updateNowPlayingUI();
+    });
+
+    document.getElementById('folderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('folderNameInput').value.trim();
+      const editId = document.getElementById('editFolderId').value;
+      const parentId = document.getElementById('parentFolderId').value || null;
+      if (editId) {
+        const f = state.folders.find(x => x.id === editId);
+        if (f) f.name = name;
+      } else {
+        state.folders.push({ id: uid(), name, parentId, expanded: true });
+      }
+      saveState();
+      closeModal('folderModal');
+      renderFolderTree();
+      updateActiveFolderHeader();
+    });
+
+    /* ============================================================
+       10. INITIALIZE
+       ============================================================ */
+    initPWA();
+    updateAuthUI();
+    updateActiveFolderHeader();
+    updateNowPlayingUI();
+  </script>
 </body>
 </html>
