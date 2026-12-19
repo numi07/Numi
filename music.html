@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://shikdernumi.pro.bd/music/" />
   <title>NumiMusic — YouTube Audio & Video Hub</title>
 
-  <!-- DNS Preconnect for Ultra-Fast Instant Playback -->
+  <!-- Preconnect to YouTube for Instant Stream Loading -->
   <link rel="preconnect" href="https://www.youtube.com" crossorigin />
   <link rel="preconnect" href="https://www.googlevideo.com" crossorigin />
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
@@ -91,18 +91,16 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
 
-    /* Audio Mode: Keeps iframe active behind audioStage (>=200px and visible) so Chrome/Safari never kill playback */
-    .yt-audio-hidden {
-      position: absolute !important;
-      width: 280px !important;
-      height: 200px !important;
-      top: 15px !important;
-      left: 15px !important;
-      z-index: 0 !important;
-      opacity: 0.12 !important;
+    /* Audio Mode: Completely invisible & off-screen, zero overlap with UI */
+    .yt-audio-offscreen {
+      position: fixed !important;
+      top: -9999px !important;
+      left: -9999px !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
       pointer-events: none !important;
-      border-radius: 1rem !important;
-      overflow: hidden !important;
+      z-index: -9999 !important;
     }
   </style>
 </head>
@@ -207,7 +205,7 @@
       <!-- Dynamic Folder Tree -->
       <div id="folderTree" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
 
-      <!-- Hamburger Menu Footer: ADMIN LOGIN -->
+      <!-- Hamburger Menu Footer: ADMIN LOGIN INSIDE -->
       <div class="p-3 border-t border-slate-200/60 dark:border-white/10 flex flex-col gap-2">
         <button id="authBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl glass-card hover:bg-sky-500/15 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
           <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -227,8 +225,8 @@
     <main class="flex-1 min-w-0 p-4 lg:pl-0 pb-36 space-y-4">
 
       <!-- PLAYER CARD -->
-      <section class="glass rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-900/5 relative overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 relative z-10">
+      <section class="glass rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-900/5 relative">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div class="min-w-0">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-500" id="nowPlayingFolder">প্লেলিস্ট প্রস্তুত</p>
             <h2 class="text-base sm:text-xl font-bold truncate" id="nowPlayingTitle">একটি গান নির্বাচন করুন</h2>
@@ -246,8 +244,8 @@
           </div>
         </div>
 
-        <!-- AUDIO STAGE (z-10 ensures it sits cleanly in front of background video) -->
-        <div id="audioStage" class="relative z-10 flex flex-col sm:flex-row items-center gap-5 py-3">
+        <!-- AUDIO STAGE (Only visible in Audio Mode) -->
+        <div id="audioStage" class="flex flex-col sm:flex-row items-center gap-5 py-3">
           <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0">
             <div id="vinylDisc" class="w-full h-full rounded-full overflow-hidden border-4 border-slate-900 dark:border-slate-700 shadow-xl vinyl-spin vinyl-paused bg-slate-900 flex items-center justify-center">
               <img id="audioCover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%230f172a'/%3E%3Ccircle cx='100' cy='100' r='55' fill='%231e293b'/%3E%3Ccircle cx='100' cy='100' r='16' fill='%2338bdf8'/%3E%3C/svg%3E" alt="Cover" class="w-full h-full object-cover opacity-90" />
@@ -299,8 +297,8 @@
           </div>
         </div>
 
-        <!-- VIDEO STAGE WRAPPER -->
-        <div id="videoStageWrapper" class="yt-audio-hidden">
+        <!-- VIDEO STAGE WRAPPER (Completely hidden off-screen during audio mode) -->
+        <div id="videoStageWrapper" class="yt-audio-offscreen">
           <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner">
             <div id="ytPlayer"></div>
           </div>
@@ -447,16 +445,17 @@
     };
 
     /* ============================================================
-       2. ROBUST BACKGROUND AUDIO ENGINE (CHROME / SAMSUNG / SAFARI)
+       2. BACKGROUND AUDIO BRIDGE (FOR LOCK SCREEN PLAYBACK)
        ============================================================ */
     let audioCtx = null;
-    let silentNode = null;
-    const SILENT_WAV_BASE64 = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAD//wAA';
-    const bgAudioSession = new Audio(SILENT_WAV_BASE64);
-    bgAudioSession.loop = true;
-    bgAudioSession.volume = 0.01;
-
+    let silentGain = null;
     let wakeLock = null;
+
+    // Silent audio element to register OS audio focus
+    const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAD//wAA';
+    const bgAudioAnchor = new Audio(SILENT_WAV);
+    bgAudioAnchor.loop = true;
+    bgAudioAnchor.volume = 0.01;
 
     function initAudioContext() {
       if (!audioCtx) {
@@ -464,9 +463,9 @@
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (AudioContextClass) {
             audioCtx = new AudioContextClass();
-            silentNode = audioCtx.createGain();
-            silentNode.gain.value = 0.001;
-            silentNode.connect(audioCtx.destination);
+            silentGain = audioCtx.createGain();
+            silentGain.gain.value = 0.001;
+            silentGain.connect(audioCtx.destination);
           }
         } catch (e) {}
       }
@@ -493,12 +492,12 @@
 
     function keepAudioAlive() {
       initAudioContext();
-      bgAudioSession.play().catch(() => {});
+      bgAudioAnchor.play().catch(() => {});
       requestWakeLock();
     }
 
-    function suspendAudioKeeper() {
-      bgAudioSession.pause();
+    function stopAudioAlive() {
+      bgAudioAnchor.pause();
       releaseWakeLock();
     }
 
@@ -557,7 +556,7 @@
     let isMuted = false;
     let ytPlayer = null;
     let ytReady = false;
-    let pendingPlayId = null; // Auto-queue if user clicks before player ready
+    let pendingPlayId = null;
     let progressTimer = null;
     let lastCloudHash = '';
 
@@ -663,7 +662,7 @@
       if (document.visibilityState === 'visible') {
         fetchCloudData();
       } else if (document.visibilityState === 'hidden' && isPlaying && !userInitiatedPause) {
-        // Keep screen lock playback active on mobile Chrome/Safari
+        // Prevent background pause
         keepAudioAlive();
         setTimeout(() => {
           if (isPlaying && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING && !userInitiatedPause) {
@@ -730,7 +729,7 @@
     }
 
     /* ============================================================
-       6. BULLETPROOF YOUTUBE API, MEDIASESSION & LOCK SCREEN FIX
+       6. YOUTUBE API & MEDIASESSION (INSTANT STARTUP + LOCK SCREEN)
        ============================================================ */
     function initYTPlayer() {
       if (ytPlayer || !window.YT || !window.YT.Player) return;
@@ -741,7 +740,7 @@
         videoId: initialId,
         playerVars: {
           autoplay: 0,
-          controls: 0,
+          controls: 1,
           playsinline: 1,
           rel: 0,
           modestbranding: 1,
@@ -753,7 +752,7 @@
             ytReady = true;
             ytPlayer.setVolume(currentVolume);
             updateNowPlayingUI();
-            // If user clicked a track while loading, play it immediately without refresh!
+            // If user clicked any song while loading, immediately play without refresh!
             if (pendingPlayId) {
               const toPlay = pendingPlayId;
               pendingPlayId = null;
@@ -765,10 +764,9 @@
       });
     }
 
-    // Set callback FIRST to eliminate race condition on first load
+    // Set callback FIRST to eliminate race condition
     window.onYouTubeIframeAPIReady = initYTPlayer;
 
-    // If script was already loaded by browser cache, initialize immediately
     if (window.YT && window.YT.Player) {
       initYTPlayer();
     } else {
@@ -786,7 +784,7 @@
         updateMediaSession(true);
       } else if (event.data === YT.PlayerState.PAUSED) {
         if (document.hidden && isPlaying && !userInitiatedPause) {
-          // Mobile browser attempted to sleep iframe on lock screen: Auto Resume!
+          // If browser forces pause when locked, resume audio!
           setTimeout(() => {
             if (isPlaying && ytPlayer && !userInitiatedPause) {
               ytPlayer.playVideo();
@@ -795,11 +793,11 @@
           return;
         }
         isPlaying = false;
-        suspendAudioKeeper();
+        stopAudioAlive();
         updateMediaSession(false);
       } else if (event.data === YT.PlayerState.ENDED) {
         isPlaying = false;
-        suspendAudioKeeper();
+        stopAudioAlive();
         nextTrack();
       }
       updatePlayPauseIcons();
@@ -834,7 +832,7 @@
         navigator.mediaSession.setActionHandler('pause', () => {
           userInitiatedPause = true;
           isPlaying = false;
-          suspendAudioKeeper();
+          stopAudioAlive();
           if (ytPlayer && ytPlayer.pauseVideo) {
             ytPlayer.pauseVideo();
           }
@@ -869,7 +867,6 @@
           document.getElementById('seekBar').value = (cur / dur) * 100;
         }
 
-        // Lock screen scrubber update
         if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && dur > 0 && cur <= dur) {
           try {
             navigator.mediaSession.setPositionState({
@@ -897,7 +894,6 @@
       if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
         ytPlayer.loadVideoById(track.youtubeId);
       } else {
-        // Auto-queue if player is still setting up on first visit
         pendingPlayId = track.id;
         initYTPlayer();
       }
@@ -917,7 +913,7 @@
         userInitiatedPause = true;
         isPlaying = false;
         ytPlayer.pauseVideo();
-        suspendAudioKeeper();
+        stopAudioAlive();
         updateMediaSession(false);
       } else {
         userInitiatedPause = false;
@@ -929,7 +925,7 @@
       updatePlayPauseIcons();
     }
 
-    // Volume Helpers
+    // Volume Controls
     function setAppVolume(val) {
       currentVolume = Math.max(0, Math.min(100, val));
       document.getElementById('volumeBar').value = currentVolume;
@@ -1143,13 +1139,15 @@
       const vBtn = document.getElementById('modeVideoBtn');
 
       if (mode === 'audio') {
+        // Show only vinyl audio stage, video offscreen
         audioStage.classList.remove('hidden');
-        videoWrapper.className = 'yt-audio-hidden';
+        videoWrapper.className = 'yt-audio-offscreen';
         aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm';
         vBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
       } else {
+        // Show video player directly on screen
         audioStage.classList.add('hidden');
-        videoWrapper.className = 'relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner z-10';
+        videoWrapper.className = 'relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner my-2';
         vBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm';
         aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
       }
@@ -1300,7 +1298,7 @@
 
     document.getElementById('addRootFolderBtn').addEventListener('click', () => openFolderModal(null, null));
 
-    // Admin login button (located inside Drawer menu)
+    // Admin login inside drawer
     document.getElementById('authBtn').addEventListener('click', () => {
       if (isAdmin) {
         logoutAdmin();
