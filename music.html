@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" id="theme-color-meta" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NumiMusic" />
   <link rel="canonical" href="https://shikdernumi.pro.bd/music/" />
   <title>NumiMusic — YouTube Audio & Video Hub</title>
 
-  <!-- Preconnect to YouTube for Instant Stream Loading -->
+  <!-- Preconnect to YouTube for Ultra-Fast Instant Playback -->
   <link rel="preconnect" href="https://www.youtube.com" crossorigin />
   <link rel="preconnect" href="https://www.googlevideo.com" crossorigin />
   <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
@@ -91,14 +92,14 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
 
-    /* Audio Mode: Completely invisible & off-screen, zero overlap with UI */
+    /* Audio Mode: Completely hidden outside viewport so no human eye can see it, but alive for browser engine */
     .yt-audio-offscreen {
       position: fixed !important;
-      top: -9999px !important;
-      left: -9999px !important;
-      width: 1px !important;
-      height: 1px !important;
-      opacity: 0 !important;
+      bottom: -600px !important;
+      right: -600px !important;
+      width: 250px !important;
+      height: 200px !important;
+      opacity: 0.01 !important;
       pointer-events: none !important;
       z-index: -9999 !important;
     }
@@ -147,12 +148,12 @@
 
     <!-- Header Actions -->
     <div class="flex items-center gap-2 shrink-0">
-      <!-- PWA Install Button -->
+      <!-- Direct PWA Install Button -->
       <button id="installBtn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-xs font-semibold shadow-md shadow-sky-500/25 hover:opacity-90 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
         </svg>
-        <span class="hidden sm:inline">ইনস্টল</span>
+        <span class="inline">অ্যাপ ইনস্টল</span>
       </button>
 
       <!-- Theme Toggle -->
@@ -254,7 +255,7 @@
           </div>
 
           <div class="flex-1 w-full space-y-3">
-            <!-- Playback Controls & Volume Row -->
+            <!-- Controls & Volume -->
             <div class="flex flex-wrap items-center justify-between gap-3">
               <!-- Play / Prev / Next -->
               <div class="flex items-center gap-3">
@@ -270,7 +271,7 @@
                 </button>
               </div>
 
-              <!-- Volume Control System -->
+              <!-- Volume Control -->
               <div class="flex items-center gap-2 p-1.5 px-3 rounded-xl glass-card">
                 <button id="muteBtn" class="text-slate-600 dark:text-slate-300 hover:text-sky-500 transition" title="মিউট / আনমিউট">
                   <svg id="volHighIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -297,7 +298,7 @@
           </div>
         </div>
 
-        <!-- VIDEO STAGE WRAPPER (Completely hidden off-screen during audio mode) -->
+        <!-- VIDEO STAGE (100% off-screen during audio mode, zero visibility) -->
         <div id="videoStageWrapper" class="yt-audio-offscreen">
           <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner">
             <div id="ytPlayer"></div>
@@ -440,18 +441,78 @@
        ============================================================ */
     const APP_CONFIG = {
       apiUrl: 'https://numimusic-api.alnomanshikder07-6ce.workers.dev',
-      appStartUrl: 'https://shikdernumi.pro.bd/music',
+      appStartUrl: 'https://shikdernumi.pro.bd/music/',
       appScope: 'https://shikdernumi.pro.bd/music/'
     };
 
     /* ============================================================
-       2. BACKGROUND AUDIO BRIDGE (FOR LOCK SCREEN PLAYBACK)
+       2. SINGLE-FILE PWA ENGINE (INLINE MANIFEST & SERVICE WORKER)
+       ============================================================ */
+    function injectInlinePWA() {
+      // 1. Generate & Inject Inline Manifest directly in this single file
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><path d="M150 368V148l212-44v220" fill="none" stroke="#38bdf8" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="368" r="44" fill="#38bdf8"/><circle cx="362" cy="324" r="44" fill="#818cf8"/></svg>`;
+      const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+      const manifestObj = {
+        name: 'NumiMusic',
+        short_name: 'NumiMusic',
+        description: 'Live YouTube Audio & Video Player',
+        start_url: APP_CONFIG.appStartUrl,
+        scope: APP_CONFIG.appScope,
+        id: APP_CONFIG.appScope,
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      // 2. Inline Service Worker via Blob (No separate sw.js file needed!)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swScript = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => self.clients.claim());
+          self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+        `;
+        const swBlob = new Blob([swScript], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob), { scope: APP_CONFIG.appScope }).catch(() => {});
+      }
+
+      // 3. Handle Native App Install Prompt
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('installBtn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('flex');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+
+    /* ============================================================
+       3. BACKGROUND AUDIO ENGINE (KEEP ALIVE ACROSS BROWSERS)
        ============================================================ */
     let audioCtx = null;
-    let silentGain = null;
     let wakeLock = null;
 
-    // Silent audio element to register OS audio focus
+    // Silent audio bridge to keep mobile audio focus
     const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAD//wAA';
     const bgAudioAnchor = new Audio(SILENT_WAV);
     bgAudioAnchor.loop = true;
@@ -463,9 +524,9 @@
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (AudioContextClass) {
             audioCtx = new AudioContextClass();
-            silentGain = audioCtx.createGain();
-            silentGain.gain.value = 0.001;
-            silentGain.connect(audioCtx.destination);
+            const gain = audioCtx.createGain();
+            gain.gain.value = 0.001;
+            gain.connect(audioCtx.destination);
           }
         } catch (e) {}
       }
@@ -502,7 +563,7 @@
     }
 
     /* ============================================================
-       3. HELPERS
+       4. HELPERS
        ============================================================ */
     const toBn = (num) => String(num).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
     const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -534,7 +595,7 @@
     }
 
     /* ============================================================
-       4. STATE & LIVE BACKGROUND SYNC
+       5. STATE & REAL-TIME BACKGROUND SYNC
        ============================================================ */
     const STORAGE_KEY = 'numimusic_state_v1';
     const DEFAULT_STATE = {
@@ -580,7 +641,6 @@
       }
     }
 
-    // Auto-fetch in background
     async function fetchCloudData() {
       try {
         const res = await fetch(APP_CONFIG.apiUrl, {
@@ -612,7 +672,6 @@
       }
     }
 
-    // Save to Cloudflare Worker
     async function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateSyncIndicator('syncing');
@@ -654,15 +713,15 @@
       updateAuthUI();
     }
 
-    // Auto sync polling every 3.5 seconds
+    // Auto sync every 3.5 seconds
     setInterval(fetchCloudData, 3500);
-
     window.addEventListener('focus', fetchCloudData);
+
+    // Visibility Listener for Background Audio Protection
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         fetchCloudData();
       } else if (document.visibilityState === 'hidden' && isPlaying && !userInitiatedPause) {
-        // Prevent background pause
         keepAudioAlive();
         setTimeout(() => {
           if (isPlaying && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING && !userInitiatedPause) {
@@ -673,63 +732,7 @@
     });
 
     /* ============================================================
-       5. PWA MANIFEST SCOPE
-       ============================================================ */
-    function initPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><path d="M150 368V148l212-44v220" fill="none" stroke="#38bdf8" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="368" r="44" fill="#38bdf8"/><circle cx="362" cy="324" r="44" fill="#818cf8"/></svg>`;
-      const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
-
-      const manifest = {
-        name: 'NumiMusic',
-        short_name: 'NumiMusic',
-        description: 'Live YouTube Audio & Video Player with Cloud Sync',
-        start_url: APP_CONFIG.appStartUrl,
-        scope: APP_CONFIG.appScope,
-        id: APP_CONFIG.appScope,
-        display: 'standalone',
-        background_color: '#0f172a',
-        theme_color: '#0f172a',
-        icons: [
-          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        const swCode = `
-          self.addEventListener('install', e => self.skipWaiting());
-          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-          self.addEventListener('fetch', e => {});
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob), { scope: APP_CONFIG.appScope }).catch(() => {});
-      }
-
-      let deferredPrompt = null;
-      const installBtn = document.getElementById('installBtn');
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBtn.classList.remove('hidden');
-        installBtn.classList.add('flex');
-      });
-      installBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installBtn.classList.add('hidden');
-      });
-    }
-
-    /* ============================================================
-       6. YOUTUBE API & MEDIASESSION (INSTANT STARTUP + LOCK SCREEN)
+       6. BULLETPROOF YOUTUBE API ENGINE (ZERO-DELAY STARTUP)
        ============================================================ */
     function initYTPlayer() {
       if (ytPlayer || !window.YT || !window.YT.Player) return;
@@ -752,7 +755,6 @@
             ytReady = true;
             ytPlayer.setVolume(currentVolume);
             updateNowPlayingUI();
-            // If user clicked any song while loading, immediately play without refresh!
             if (pendingPlayId) {
               const toPlay = pendingPlayId;
               pendingPlayId = null;
@@ -764,7 +766,7 @@
       });
     }
 
-    // Set callback FIRST to eliminate race condition
+    // Eliminate race condition by assigning callback first
     window.onYouTubeIframeAPIReady = initYTPlayer;
 
     if (window.YT && window.YT.Player) {
@@ -784,7 +786,7 @@
         updateMediaSession(true);
       } else if (event.data === YT.PlayerState.PAUSED) {
         if (document.hidden && isPlaying && !userInitiatedPause) {
-          // If browser forces pause when locked, resume audio!
+          // If browser forces background pause, auto-resume immediately!
           setTimeout(() => {
             if (isPlaying && ytPlayer && !userInitiatedPause) {
               ytPlayer.playVideo();
@@ -823,9 +825,7 @@
           userInitiatedPause = false;
           isPlaying = true;
           keepAudioAlive();
-          if (ytPlayer && ytPlayer.playVideo) {
-            ytPlayer.playVideo();
-          }
+          if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
           updateMediaSession(true);
           updatePlayPauseIcons();
         });
@@ -833,9 +833,7 @@
           userInitiatedPause = true;
           isPlaying = false;
           stopAudioAlive();
-          if (ytPlayer && ytPlayer.pauseVideo) {
-            ytPlayer.pauseVideo();
-          }
+          if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
           updateMediaSession(false);
           updatePlayPauseIcons();
         });
@@ -848,9 +846,7 @@
           nextTrack();
         });
         navigator.mediaSession.setActionHandler('seekto', (details) => {
-          if (ytPlayer && details.seekTime != null) {
-            ytPlayer.seekTo(details.seekTime, true);
-          }
+          if (ytPlayer && details.seekTime != null) ytPlayer.seekTo(details.seekTime, true);
         });
       } catch (e) {}
     }
@@ -1139,7 +1135,7 @@
       const vBtn = document.getElementById('modeVideoBtn');
 
       if (mode === 'audio') {
-        // Show only vinyl audio stage, video offscreen
+        // Show vinyl disc stage, hide video 100% off-screen
         audioStage.classList.remove('hidden');
         videoWrapper.className = 'yt-audio-offscreen';
         aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm';
@@ -1412,7 +1408,7 @@
     /* ============================================================
        11. INITIALIZATION
        ============================================================ */
-    initPWA();
+    injectInlinePWA();
     updateAuthUI();
     updateActiveFolderHeader();
     updateNowPlayingUI();
