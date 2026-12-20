@@ -118,7 +118,7 @@
     ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.2); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.4); }
 
-    /* Audio Mode: Stays inside viewport bounds but micro-scaled so browser doesn't sleep it */
+    /* Audio Mode: Scaled micro to prevent browser suspension while being zero-size on layout */
     .yt-audio-offscreen {
       position: fixed !important;
       top: 0 !important;
@@ -133,19 +133,19 @@
       overflow: hidden !important;
     }
 
-    /* Clean Tree Branch Guides */
+    /* Tree Branch Guides */
     .tree-branch-line {
       position: relative;
     }
     .tree-branch-line::before {
       content: '';
       position: absolute;
-      left: -9px;
+      left: -10px;
       top: 0;
       bottom: 50%;
-      width: 9px;
-      border-left: 1px solid rgba(56, 189, 248, 0.22);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      width: 10px;
+      border-left: 1px solid rgba(56, 189, 248, 0.3);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
       border-bottom-left-radius: 6px;
     }
   </style>
@@ -220,7 +220,7 @@
       <!-- Top Title Bar -->
       <div class="px-4 py-3 border-b border-slate-200/60 dark:border-white/5 flex items-center justify-between">
         <div>
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400">লাইব্রেরি</h2>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">লাইব্রেরি ও ফোল্ডার</h2>
           <p class="text-[11px] text-slate-500 font-medium">সংগ্রহ: <span id="totalTracksBn" class="font-semibold text-slate-200">০</span> টি গান</p>
         </div>
         <button id="addRootFolderBtn" class="admin-only hidden px-2 py-1 rounded bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/20 text-[11px] font-medium transition">
@@ -261,14 +261,14 @@
         </button>
       </div>
 
-      <!-- Folder Tree Label -->
+      <!-- Distinct Folder Tree Structure -->
       <div class="px-3.5 pt-3 pb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-        <span>ফোল্ডার ট্রি</span>
+        <span>মেইন ও সাব-ফোল্ডার</span>
         <span class="text-[9px] font-normal normal-case text-slate-500">সিলেক্ট করে শুনুন</span>
       </div>
 
-      <!-- Dynamic Folder Tree -->
-      <div id="folderTree" class="flex-1 overflow-y-auto px-3 py-1 space-y-0.5"></div>
+      <!-- Dynamic Tree View -->
+      <div id="folderTree" class="flex-1 overflow-y-auto px-3 py-1 space-y-1"></div>
 
       <!-- Drawer Footer: ADMIN LOGIN -->
       <div class="p-3 border-t border-slate-200/60 dark:border-white/5 space-y-2">
@@ -426,7 +426,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODALS: REFINED STUDIO POPUPS                                          -->
+  <!-- MODALS                                                                 -->
   <!-- ===================================================================== -->
   <!-- Admin Login Modal -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
@@ -454,7 +454,7 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT TRACK MODAL (WITH HIERARCHICAL FOLDER SELECTOR) -->
+  <!-- ADD / EDIT TRACK MODAL (WITH STEP-BY-STEP CASCADING FOLDER SELECTOR) -->
   <div id="trackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
     <div class="studio-panel w-full max-w-md rounded-xl p-5 shadow-2xl border border-white/10">
       <div class="flex items-center justify-between mb-3.5">
@@ -479,20 +479,22 @@
           <input id="trackUrlInput" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
         </div>
 
-        <!-- HIERARCHICAL FOLDER TREE SELECTOR -->
-        <div>
-          <label class="text-[11px] font-medium text-slate-400 flex items-center justify-between">
-            <span>ফোল্ডার ট্রি নির্ধারণ করুন *</span>
-            <span class="text-[9px] text-sky-400 font-mono">ট্রি বিন্যাস</span>
-          </label>
-          
-          <select id="trackFolderSelect" class="mt-1 w-full px-3 py-2 rounded-lg text-xs font-mono bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500">
-            <!-- Populated via hierarchical tree renderer -->
-          </select>
-          
-          <!-- Live Breadcrumb Preview to show exact folder parentage -->
-          <div id="selectedFolderBreadcrumb" class="mt-1.5 px-2.5 py-1 rounded bg-sky-500/10 border border-sky-500/20 text-[10px] text-sky-300 truncate font-mono">
-            পাথ: নির্বাচন করুন
+        <!-- CASCADING STEP-BY-STEP FOLDER SELECTOR -->
+        <div class="space-y-2 pt-1 border-t border-slate-200/50 dark:border-white/5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-medium text-slate-300">ফোল্ডার নির্বাচন করুন</label>
+            <span class="text-[9px] text-sky-400 font-mono">ধাপে ধাপে নির্বাচন</span>
+          </div>
+
+          <!-- Dynamic Container for Level 1, Level 2, etc. -->
+          <div id="trackCascadeContainer" class="space-y-2">
+            <!-- Injected by JavaScript dynamically -->
+          </div>
+
+          <!-- Live Breadcrumb Path -->
+          <div id="selectedFolderBreadcrumb" class="px-2.5 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/20 text-[10px] text-sky-300 font-mono flex items-center gap-1.5 truncate">
+            <span>পাথ:</span>
+            <span id="breadcrumbPathText" class="font-medium">নির্বাচন করা হয়নি</span>
           </div>
         </div>
 
@@ -503,20 +505,42 @@
     </div>
   </div>
 
-  <!-- ADD / RENAME FOLDER MODAL -->
+  <!-- ADD / EDIT FOLDER MODAL (WITH ROOT VS SUB-FOLDER OPTION) -->
   <div id="folderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
     <div class="studio-panel w-full max-w-sm rounded-xl p-5 shadow-2xl border border-white/10">
       <div class="flex items-center justify-between mb-3.5">
-        <h3 id="folderModalTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-200">ফোল্ডার তৈরি</h3>
+        <h3 id="folderModalTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-200">ফোল্ডার ম্যানেজমেন্ট</h3>
         <button onclick="closeModal('folderModal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
       <form id="folderForm" class="space-y-3">
         <input type="hidden" id="editFolderId" />
-        <input type="hidden" id="parentFolderId" />
+        
+        <!-- Folder Type Segmented Switch -->
+        <div id="folderTypeSwitchGroup" class="space-y-1">
+          <label class="text-[11px] font-medium text-slate-400">ফোল্ডারের ধরন</label>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-200/80 dark:bg-surface-900 border border-slate-300/40 dark:border-white/5">
+            <button type="button" id="typeRootBtn" class="py-1 rounded text-xs font-medium transition text-center bg-sky-500 text-white">
+              📁 মূল ফোল্ডার
+            </button>
+            <button type="button" id="typeSubBtn" class="py-1 rounded text-xs font-medium transition text-center text-slate-400 hover:text-white">
+              📂 সাব-ফোল্ডার
+            </button>
+          </div>
+        </div>
+
+        <!-- Parent Folder Cascading Selector (Visible when Sub-folder is selected) -->
+        <div id="parentFolderCascadeArea" class="hidden space-y-2 pt-1 border-t border-slate-200/50 dark:border-white/5">
+          <label class="text-[11px] font-medium text-slate-400">প্যারেন্ট ফোল্ডার বেছে নিন</label>
+          <div id="parentFolderCascadeContainer" class="space-y-2">
+            <!-- Injected by JavaScript dynamically -->
+          </div>
+        </div>
+
         <div>
           <label class="text-[11px] font-medium text-slate-400">ফোল্ডারের নাম *</label>
-          <input id="folderNameInput" type="text" required placeholder="যেমন: রবীন্দ্রসংগীত" class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
+          <input id="folderNameInput" type="text" required placeholder="যেমন: বাংলা গান / রবীন্দ্রসংগীত" class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
         </div>
+
         <button type="submit" class="w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition">
           সেভ করুন
         </button>
@@ -552,7 +576,7 @@
       else ctx.rect(0, 0, size, size);
       ctx.fill();
 
-      // Modern studio wave gradient
+      // Modern wave gradient
       const grad = ctx.createLinearGradient(0, 0, size, size);
       grad.addColorStop(0, '#38bdf8');
       grad.addColorStop(1, '#6366f1');
@@ -608,7 +632,6 @@
       manifestLink.href = URL.createObjectURL(manifestBlob);
       document.head.appendChild(manifestLink);
 
-      // Embedded Blob Service Worker
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swScript = `
           self.addEventListener('install', e => self.skipWaiting());
@@ -619,7 +642,6 @@
         navigator.serviceWorker.register(URL.createObjectURL(swBlob), { scope: APP_CONFIG.appScope }).catch(() => {});
       }
 
-      // Standalone Install Handler
       let deferredPrompt = null;
       const installBtn = document.getElementById('installBtn');
 
@@ -741,7 +763,7 @@
     let state = loadLocalState();
     let savedAdminPass = sessionStorage.getItem('numimusic_admin_pass') || '';
     let isAdmin = !!savedAdminPass;
-    let selectedFolderId = 'ALL'; // 'ALL' | 'FAVORITES' | folderId
+    let selectedFolderId = 'ALL';
     let currentTrackId = state.tracks[0]?.id || null;
     let playbackMode = 'audio';
     let isPlaying = false;
@@ -753,6 +775,11 @@
     let pendingPlayId = null;
     let progressTimer = null;
     let lastCloudHash = '';
+
+    // Folder modal creation mode: 'root' or 'sub'
+    let currentFolderModalType = 'root';
+    let currentTrackSelectedFolderId = null;
+    let currentNewFolderParentId = null;
 
     function loadLocalState() {
       try {
@@ -851,7 +878,6 @@
       updateAuthUI();
     }
 
-    // Auto polling every 3.5s
     setInterval(fetchCloudData, 3500);
     window.addEventListener('focus', fetchCloudData);
 
@@ -1142,7 +1168,7 @@
     }
 
     /* ============================================================
-       8. UNIQUE CYBER-TREE RENDERING & FOLDER ENGINE
+       8. UNIQUE SEPARATED FOLDER TREE IN SIDEBAR
        ============================================================ */
     function isTrackInFolderBranch(trackFolderId, targetFolderId) {
       if (trackFolderId === targetFolderId) return true;
@@ -1158,6 +1184,16 @@
       return state.tracks.filter(t => isTrackInFolderBranch(t.folderId, folderId)).length;
     }
 
+    function getFolderAncestors(folderId) {
+      const path = [];
+      let cur = state.folders.find(f => f.id === folderId);
+      while (cur) {
+        path.unshift(cur);
+        cur = cur.parentId ? state.folders.find(f => f.id === cur.parentId) : null;
+      }
+      return path;
+    }
+
     function renderFolderTree() {
       const container = document.getElementById('folderTree');
       container.innerHTML = '';
@@ -1168,16 +1204,21 @@
           const hasSubs = state.folders.some(f => f.parentId === folder.id);
           const count = countTracksInFolder(folder.id);
           const active = selectedFolderId === folder.id;
+          const isRoot = !folder.parentId;
 
           const rowWrapper = document.createElement('div');
-          rowWrapper.className = depth > 0 ? 'tree-branch-line' : '';
-          rowWrapper.style.marginLeft = `${depth * 12}px`;
+          rowWrapper.className = depth > 0 ? 'tree-branch-line' : (depth === 0 ? 'mb-1' : '');
+          rowWrapper.style.marginLeft = `${depth * 14}px`;
 
           const row = document.createElement('div');
-          row.className = `group flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-xs transition cursor-pointer mb-0.5 ${
+          row.className = `group flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+            isRoot ? 'font-semibold' : 'font-normal'
+          } ${
             active 
-              ? 'bg-sky-500/15 text-sky-400 font-semibold border border-sky-500/30' 
-              : 'hover:bg-slate-200/50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'
+              ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' 
+              : isRoot
+                ? 'bg-slate-200/50 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200'
+                : 'hover:bg-slate-200/40 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'
           }`;
 
           row.innerHTML = `
@@ -1189,10 +1230,10 @@
               ` : `
                 <span class="w-4 text-center text-slate-500 opacity-30 font-mono text-xs">•</span>
               `}
-              <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5 ${isRoot ? 'text-sky-400' : 'text-indigo-400'} shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/>
               </svg>
-              <span class="truncate font-medium">${escapeHtml(folder.name)}</span>
+              <span class="truncate">${escapeHtml(folder.name)}</span>
             </div>
             
             <div class="flex items-center gap-1 shrink-0">
@@ -1270,8 +1311,9 @@
         heading.textContent = "পছন্দের সংগ্রহ (Favorites)";
         desc.textContent = "শুধুমাত্র ফেভারিট করা গানগুলো প্লেলিস্ট আকারে চলছে";
       } else {
-        const f = state.folders.find(x => x.id === selectedFolderId);
-        heading.textContent = f ? f.name : 'ফোল্ডার প্লেলিস্ট';
+        const ancestors = getFolderAncestors(selectedFolderId);
+        const folderName = ancestors.length ? ancestors.map(a => a.name).join(' ❯ ') : 'ফোল্ডার প্লেলিস্ট';
+        heading.textContent = folderName;
         desc.textContent = `এই ফোল্ডারের গানগুলো শুধুমাত্র ধারাবাহিকভাবে চলছে`;
       }
 
@@ -1372,7 +1414,114 @@
     }
 
     /* ============================================================
-       10. ADMIN & MODALS (HIERARCHICAL TREE SELECTOR)
+       10. CASCADING STEP-BY-STEP FOLDER SELECTOR ENGINE
+       ============================================================ */
+    // Builds and renders separate dropdowns: Main Folder -> Sub-folder -> Sub-sub-folder
+    function setupFolderCascade(containerId, initialFolderId, onSelectedCallback) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      const ancestors = initialFolderId ? getFolderAncestors(initialFolderId) : [];
+      let selectedChain = ancestors.map(a => a.id);
+
+      function renderLevel(levelIndex, parentId) {
+        // Remove dropdowns deeper than current level
+        const existingSelects = container.querySelectorAll('.cascade-select-group');
+        for (let i = levelIndex; i < existingSelects.length; i++) {
+          existingSelects[i].remove();
+        }
+
+        const foldersAtThisLevel = state.folders.filter(f => (f.parentId || null) === (parentId || null));
+        if (!foldersAtThisLevel.length && levelIndex > 0) {
+          // No more subfolders, invoke callback with current deepest folder
+          const finalId = selectedChain[levelIndex - 1] || null;
+          onSelectedCallback(finalId);
+          return;
+        }
+
+        const isRoot = levelIndex === 0;
+        const group = document.createElement('div');
+        group.className = 'cascade-select-group space-y-1';
+
+        const label = document.createElement('label');
+        label.className = 'text-[10px] text-slate-400 font-medium flex items-center gap-1';
+        label.innerHTML = isRoot 
+          ? '<span>📁 ১. মেইন ফোল্ডার বাছুন *</span>' 
+          : `<span>↳ 📂 ${toBn(levelIndex + 1)}. সাব-ফোল্ডার (ঐচ্ছিক)</span>`;
+
+        const select = document.createElement('select');
+        select.className = 'w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500';
+
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = isRoot 
+          ? '-- মেইন ফোল্ডার নির্বাচন করুন --' 
+          : '-- এই ফোল্ডারেই রাখুন (সাব-ফোল্ডারে নিতে চাইলে বাছুন) --';
+        select.appendChild(defaultOption);
+
+        foldersAtThisLevel.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.textContent = (isRoot ? '📁 ' : '📂 ') + f.name;
+          select.appendChild(opt);
+        });
+
+        // Set value if pre-selected in chain
+        const preselectedId = selectedChain[levelIndex];
+        if (preselectedId && foldersAtThisLevel.some(f => f.id === preselectedId)) {
+          select.value = preselectedId;
+        }
+
+        select.addEventListener('change', () => {
+          const val = select.value;
+          if (val) {
+            selectedChain[levelIndex] = val;
+            selectedChain = selectedChain.slice(0, levelIndex + 1);
+            onSelectedCallback(val);
+            renderLevel(levelIndex + 1, val);
+          } else {
+            selectedChain = selectedChain.slice(0, levelIndex);
+            const parentFallback = levelIndex > 0 ? selectedChain[levelIndex - 1] : null;
+            onSelectedCallback(parentFallback);
+            // Clear deeper dropdowns
+            const allGroups = container.querySelectorAll('.cascade-select-group');
+            for (let i = levelIndex + 1; i < allGroups.length; i++) {
+              allGroups[i].remove();
+            }
+          }
+        });
+
+        group.appendChild(label);
+        group.appendChild(select);
+        container.appendChild(group);
+
+        // If there's next ancestor, automatically render next level
+        if (preselectedId) {
+          renderLevel(levelIndex + 1, preselectedId);
+        }
+      }
+
+      // Initial root render
+      renderLevel(0, null);
+      onSelectedCallback(initialFolderId || (state.folders[0]?.id || null));
+    }
+
+    function updateTrackBreadcrumbUI(folderId) {
+      const textEl = document.getElementById('breadcrumbPathText');
+      if (!folderId) {
+        textEl.textContent = 'কোনো ফোল্ডার নির্বাচন করা হয়নি';
+        return;
+      }
+      const ancestors = getFolderAncestors(folderId);
+      if (ancestors.length) {
+        textEl.textContent = ancestors.map(a => a.name).join(' ❯ ');
+      } else {
+        textEl.textContent = 'মূল ডিরেক্টরি';
+      }
+    }
+
+    /* ============================================================
+       11. ADMIN & MODALS
        ============================================================ */
     function updateAuthUI() {
       document.getElementById('authBtnLabel').textContent = isAdmin ? 'লগআউট' : 'এডমিন প্যানেল';
@@ -1395,44 +1544,10 @@
       m.classList.remove('flex');
     }
 
-    /* Builds visual tree options with tree guides: ├──, └── and breadcrumb paths */
-    function buildFolderTreeOptions(parentId = null, depth = 0, pathPrefix = '') {
-      const children = state.folders.filter(f => (f.parentId || null) === parentId);
-      let optionsHtml = '';
-      children.forEach((f, idx) => {
-        const isLast = idx === children.length - 1;
-        let prefix = '';
-        if (depth === 0) {
-          prefix = '📁 ';
-        } else {
-          prefix = '  '.repeat(depth) + (isLast ? '└── ' : '├── ') + '📂 ';
-        }
-        const currentPath = pathPrefix ? `${pathPrefix} ❯ ${f.name}` : f.name;
-        optionsHtml += `<option value="${f.id}" data-path="${escapeHtml(currentPath)}">${prefix}${escapeHtml(f.name)}</option>`;
-        optionsHtml += buildFolderTreeOptions(f.id, depth + 1, currentPath);
-      });
-      return optionsHtml;
-    }
-
-    function updateFolderSelectBreadcrumb() {
-      const sel = document.getElementById('trackFolderSelect');
-      const opt = sel.options[sel.selectedIndex];
-      const preview = document.getElementById('selectedFolderBreadcrumb');
-      if (opt && opt.getAttribute('data-path')) {
-        preview.textContent = `পাথ: ${opt.getAttribute('data-path')}`;
-      } else {
-        preview.textContent = 'পাথ: রুট ফোল্ডার';
-      }
-    }
-
     function openTrackModal(trackId = null) {
       if (!isAdmin) return openModal('loginModal');
-      const sel = document.getElementById('trackFolderSelect');
       
-      // Populate hierarchical tree selector
-      sel.innerHTML = buildFolderTreeOptions(null, 0, '');
-      sel.onchange = updateFolderSelectBreadcrumb;
-
+      let initialFolder = null;
       if (trackId) {
         const t = state.tracks.find(x => x.id === trackId);
         if (!t) return;
@@ -1441,16 +1556,27 @@
         document.getElementById('trackTitleInput').value = t.title;
         document.getElementById('trackArtistInput').value = t.artist || '';
         document.getElementById('trackUrlInput').value = t.url;
-        sel.value = t.folderId;
+        initialFolder = t.folderId;
       } else {
         document.getElementById('trackModalTitle').textContent = 'নতুন গান যোগ';
         document.getElementById('trackForm').reset();
         document.getElementById('editTrackId').value = '';
         if (selectedFolderId !== 'ALL' && selectedFolderId !== 'FAVORITES') {
-          sel.value = selectedFolderId;
+          initialFolder = selectedFolderId;
+        } else {
+          initialFolder = state.folders[0]?.id || null;
         }
       }
-      updateFolderSelectBreadcrumb();
+
+      currentTrackSelectedFolderId = initialFolder;
+
+      // Initialize step-by-step cascading dropdowns
+      setupFolderCascade('trackCascadeContainer', initialFolder, (chosenFolderId) => {
+        currentTrackSelectedFolderId = chosenFolderId;
+        updateTrackBreadcrumbUI(chosenFolderId);
+      });
+
+      updateTrackBreadcrumbUI(initialFolder);
       openModal('trackModal');
     }
 
@@ -1464,23 +1590,56 @@
       updateNowPlayingUI();
     }
 
+    function setFolderModalType(type) {
+      currentFolderModalType = type;
+      const rootBtn = document.getElementById('typeRootBtn');
+      const subBtn = document.getElementById('typeSubBtn');
+      const cascadeArea = document.getElementById('parentFolderCascadeArea');
+
+      if (type === 'root') {
+        rootBtn.className = "py-1 rounded text-xs font-medium transition text-center bg-sky-500 text-white shadow-xs";
+        subBtn.className = "py-1 rounded text-xs font-medium transition text-center text-slate-400 hover:text-white";
+        cascadeArea.classList.add('hidden');
+        currentNewFolderParentId = null;
+      } else {
+        subBtn.className = "py-1 rounded text-xs font-medium transition text-center bg-sky-500 text-white shadow-xs";
+        rootBtn.className = "py-1 rounded text-xs font-medium transition text-center text-slate-400 hover:text-white";
+        cascadeArea.classList.remove('hidden');
+
+        // Setup cascading selector for parent folder
+        setupFolderCascade('parentFolderCascadeContainer', currentNewFolderParentId || state.folders[0]?.id, (selectedParentId) => {
+          currentNewFolderParentId = selectedParentId;
+        });
+      }
+    }
+
     function openFolderModal(folderId = null, parentId = null) {
       if (!isAdmin) return openModal('loginModal');
       document.getElementById('editFolderId').value = folderId || '';
-      document.getElementById('parentFolderId').value = parentId || '';
+      
+      const typeSwitchGroup = document.getElementById('folderTypeSwitchGroup');
+
       if (folderId) {
+        // Renaming existing folder
         const f = state.folders.find(x => x.id === folderId);
         document.getElementById('folderModalTitle').textContent = 'ফোল্ডার রিনেম';
         document.getElementById('folderNameInput').value = f?.name || '';
+        typeSwitchGroup.classList.add('hidden');
+        document.getElementById('parentFolderCascadeArea').classList.add('hidden');
       } else {
-        document.getElementById('folderModalTitle').textContent = parentId ? 'নতুন সাব-ফোল্ডার' : 'নতুন ফোল্ডার';
+        // Adding new folder
+        document.getElementById('folderModalTitle').textContent = 'নতুন ফোল্ডার তৈরি';
         document.getElementById('folderNameInput').value = '';
+        typeSwitchGroup.classList.remove('hidden');
+
+        currentNewFolderParentId = parentId || null;
+        setFolderModalType(parentId ? 'sub' : 'root');
       }
       openModal('folderModal');
     }
 
     function deleteFolder(folderId) {
-      if (!isAdmin || !confirm('এই ফোল্ডারটি ডিলিট করতে চান? ভেতরের গানগুলো থাকবে।')) return;
+      if (!isAdmin || !confirm('এই ফোল্ডারটি ডিলিট করতে চান? ভেতরের গানগুলো মূল ফোল্ডারে চলে যাবে।')) return;
       const toRemove = new Set([folderId]);
       let changed = true;
       while (changed) {
@@ -1505,7 +1664,7 @@
     }
 
     /* ============================================================
-       11. EVENT LISTENERS
+       12. EVENT LISTENERS
        ============================================================ */
     function closeMobileDrawer() {
       document.getElementById('sidebar').classList.add('-translate-x-full');
@@ -1562,6 +1721,7 @@
 
     document.getElementById('addRootFolderBtn').addEventListener('click', () => openFolderModal(null, null));
 
+    // Admin login inside drawer
     document.getElementById('authBtn').addEventListener('click', () => {
       if (isAdmin) {
         logoutAdmin();
@@ -1579,6 +1739,10 @@
       document.getElementById('eyeClosedIcon').classList.toggle('hidden', !isHidden);
     });
 
+    document.getElementById('typeRootBtn').addEventListener('click', () => setFolderModalType('root'));
+    document.getElementById('typeSubBtn').addEventListener('click', () => setFolderModalType('sub'));
+
+    // Admin Login Verification
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const p = document.getElementById('loginPass').value;
@@ -1622,6 +1786,7 @@
       }
     });
 
+    // Save Track
     document.getElementById('trackForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const url = document.getElementById('trackUrlInput').value.trim();
@@ -1630,6 +1795,11 @@
         alert('সঠিক YouTube লিংক দিন!');
         return;
       }
+      if (!currentTrackSelectedFolderId) {
+        alert('অনুগ্রহ করে একটি ফোল্ডার নির্বাচন করুন!');
+        return;
+      }
+
       const editId = document.getElementById('editTrackId').value;
       const trackData = {
         id: editId || uid(),
@@ -1637,7 +1807,7 @@
         artist: document.getElementById('trackArtistInput').value.trim(),
         url,
         youtubeId: ytId,
-        folderId: document.getElementById('trackFolderSelect').value || state.folders[0]?.id || null,
+        folderId: currentTrackSelectedFolderId,
         isFavorite: false
       };
 
@@ -1658,16 +1828,25 @@
       updateNowPlayingUI();
     });
 
+    // Save Folder
     document.getElementById('folderForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('folderNameInput').value.trim();
       const editId = document.getElementById('editFolderId').value;
-      const parentId = document.getElementById('parentFolderId').value || null;
+      
       if (editId) {
+        // Edit existing folder name
         const f = state.folders.find(x => x.id === editId);
         if (f) f.name = name;
       } else {
-        state.folders.push({ id: uid(), name, parentId, expanded: true });
+        // Create new folder (root or sub based on currentFolderModalType)
+        const parentId = (currentFolderModalType === 'sub') ? currentNewFolderParentId : null;
+        state.folders.push({
+          id: uid(),
+          name,
+          parentId,
+          expanded: true
+        });
       }
       saveState();
       closeModal('folderModal');
@@ -1676,7 +1855,7 @@
     });
 
     /* ============================================================
-       12. INITIALIZATION
+       13. INITIALIZATION
        ============================================================ */
     initRealPWA();
     updateAuthUI();
