@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" id="theme-color-meta" />
+  <meta name="theme-color" content="#090d16" id="theme-color-meta" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NumiMusic" />
   <link rel="canonical" href="https://shikdernumi.pro.bd/music/" />
-  <title>NumiMusic — YouTube Audio & Video Hub</title>
+  <title>NumiMusic — Studio Stream & Music Hub</title>
 
   <!-- Preconnect to YouTube for Ultra-Fast Instant Playback -->
   <link rel="preconnect" href="https://www.youtube.com" crossorigin />
@@ -26,7 +26,14 @@
       theme: {
         extend: {
           colors: {
-            brand: {
+            surface: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              800: '#0f172a',
+              900: '#0b0f19',
+              950: '#060911',
+            },
+            accent: {
               400: '#38bdf8',
               500: '#0ea5e9',
               600: '#0284c7',
@@ -40,16 +47,16 @@
     };
   </script>
 
-  <!-- Google Fonts -->
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- SVG Favicon -->
-  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='%230f172a'/%3E%3Cpath d='M36 92V36l56-12v56' fill='none' stroke='url(%23g)' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='36' cy='92' r='12' fill='%2338bdf8'/%3E%3Ccircle cx='92' cy='80' r='12' fill='%23818cf8'/%3E%3C/svg%3E" />
+  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='%230b0f19'/%3E%3Cpath d='M38 90V38l52-12v52' fill='none' stroke='url(%23g)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='38' cy='90' r='12' fill='%2338bdf8'/%3E%3Ccircle cx='90' cy='78' r='12' fill='%23818cf8'/%3E%3C/svg%3E" />
 
   <style>
-    /* Prevent mobile screen from shifting/sliding horizontally */
+    /* Strict Mobile Viewport Stabilization: Prevents horizontal shift/wobble */
     html {
       overflow-x: hidden !important;
       max-width: 100vw !important;
@@ -63,28 +70,36 @@
       width: 100% !important;
       position: relative !important;
       overscroll-behavior-x: none !important;
+      background-color: #090d16;
     }
 
-    .glass {
-      background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(15, 23, 42, 0.08);
+    /* Refined Studio Glass Surfaces */
+    .studio-panel {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
     }
-    .dark .glass {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .dark .studio-panel {
+      background: rgba(13, 19, 33, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .glass-card {
-      background: rgba(255, 255, 255, 0.65);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(15, 23, 42, 0.06);
+    .studio-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.6);
     }
-    .dark .glass-card {
-      background: rgba(30, 41, 59, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+    .dark .studio-card {
+      background: rgba(18, 26, 44, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Vinyl Grooves Texture */
+    .vinyl-grooves {
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 35%, #020617 70%, #000000 100%);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.05), inset 0 0 0 8px rgba(0,0,0,0.4), inset 0 0 0 16px rgba(255,255,255,0.02), inset 0 0 0 24px rgba(0,0,0,0.6);
     }
 
     @keyframes spinSlow {
@@ -92,18 +107,18 @@
       to { transform: rotate(360deg); }
     }
     .vinyl-spin {
-      animation: spinSlow 10s linear infinite;
+      animation: spinSlow 12s linear infinite;
     }
     .vinyl-paused {
       animation-play-state: paused;
     }
 
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.25); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.2); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.4); }
 
-    /* Audio Mode: Zero horizontal leakage, stays inside layout bounds but alive for background playback */
+    /* Audio Mode: Stays inside viewport bounds but micro-scaled so browser doesn't sleep it */
     .yt-audio-offscreen {
       position: fixed !important;
       top: 0 !important;
@@ -118,80 +133,73 @@
       overflow: hidden !important;
     }
 
-    /* Unique Tree Branch Connector Lines */
+    /* Clean Tree Branch Guides */
     .tree-branch-line {
       position: relative;
     }
     .tree-branch-line::before {
       content: '';
       position: absolute;
-      left: -10px;
+      left: -9px;
       top: 0;
       bottom: 50%;
-      width: 10px;
-      border-left: 2px solid rgba(56, 189, 248, 0.25);
-      border-bottom: 2px solid rgba(56, 189, 248, 0.25);
-      border-bottom-left-radius: 8px;
+      width: 9px;
+      border-left: 1px solid rgba(56, 189, 248, 0.22);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      border-bottom-left-radius: 6px;
     }
   </style>
 </head>
-<body class="bg-gradient-to-br from-slate-100 via-sky-50 to-indigo-100 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+<body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
 
   <!-- ===================================================================== -->
-  <!-- TOP HEADER                                                             -->
+  <!-- TOP STUDIO NAVIGATION BAR                                              -->
   <!-- ===================================================================== -->
-  <header class="glass sticky top-0 z-40 px-4 py-3 flex items-center justify-between gap-3 w-full max-w-full">
+  <header class="studio-panel sticky top-0 z-40 px-4 py-2.5 flex items-center justify-between gap-3 w-full max-w-full">
     <div class="flex items-center gap-3 min-w-0">
-      <!-- Mobile Drawer Button (Hamburger) -->
-      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl glass-card hover:bg-sky-500/10 transition" aria-label="Toggle Folders">
-        <svg class="w-5 h-5 text-sky-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      <!-- Drawer Toggle (Mobile) -->
+      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg studio-card hover:border-sky-500/30 transition text-slate-400 hover:text-sky-400" aria-label="Toggle Navigation">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
         </svg>
       </button>
 
-      <!-- Brand Logo -->
+      <!-- Clean Minimal Brand -->
       <div class="flex items-center gap-2.5">
-        <div class="relative w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 shadow-lg shadow-sky-500/20 flex items-center justify-center border border-sky-400/30">
-          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="logoGrad" x1="0" y1="0" x2="64" y2="64">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#818cf8"/>
-              </linearGradient>
-            </defs>
-            <path d="M18 46V18l28-6v28" stroke="url(#logoGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="18" cy="46" r="6" fill="#38bdf8"/>
-            <circle cx="46" cy="40" r="6" fill="#818cf8"/>
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a.75.75 0 00.573-.728V6.657M9 9v11.25m0 0a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66A.75.75 0 009 17.25z"/>
           </svg>
         </div>
         <div class="leading-tight truncate">
-          <h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-sky-500 to-indigo-500 dark:from-sky-300 dark:to-indigo-300 bg-clip-text text-transparent">
-            NumiMusic
-          </h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate flex items-center gap-1.5">
-            <span>Live Music Cloud</span>
-            <span id="syncIndicator" class="inline-block w-2 h-2 rounded-full bg-emerald-500" title="অটো লাইভ সিঙ্ক চালু"></span>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">NumiMusic</h1>
+            <span class="text-[9px] uppercase tracking-wider font-mono font-medium px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">Studio</span>
+          </div>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate flex items-center gap-1.5 mt-0.5">
+            <span id="syncIndicator" class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" title="ক্লাউড সিঙ্ক সক্রিয়"></span>
+            <span id="syncStatusText">ক্লাউড কানেক্টেড</span>
           </p>
         </div>
       </div>
     </div>
 
-    <!-- Header Actions -->
+    <!-- Actions -->
     <div class="flex items-center gap-2 shrink-0">
-      <!-- Direct Standalone App Install Button -->
-      <button id="installBtn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-xs font-semibold shadow-md shadow-sky-500/25 hover:opacity-90 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+      <!-- PWA Install Button -->
+      <button id="installBtn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-medium shadow-sm transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
         </svg>
-        <span class="inline">অ্যাপ ইনস্টল</span>
+        <span>ইনস্টল অ্যাপ</span>
       </button>
 
-      <!-- Theme Toggle -->
-      <button id="themeToggle" class="p-2 rounded-xl glass-card hover:bg-sky-500/10 transition" title="Theme Toggle">
-        <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <!-- Theme Switcher -->
+      <button id="themeToggle" class="p-2 rounded-lg studio-card hover:border-slate-400/30 transition text-slate-400 hover:text-slate-200" title="থিম পরিবর্তন">
+        <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
         </svg>
-        <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
         </svg>
       </button>
@@ -199,148 +207,157 @@
   </header>
 
   <!-- ===================================================================== -->
-  <!-- MAIN LAYOUT                                                            -->
+  <!-- MAIN WORKSPACE                                                         -->
   <!-- ===================================================================== -->
-  <div class="flex-1 flex relative max-w-[1600px] w-full mx-auto overflow-x-hidden">
+  <div class="flex-1 flex relative max-w-[1550px] w-full mx-auto overflow-x-hidden">
 
-    <!-- Mobile Drawer Backdrop -->
-    <div id="drawerBackdrop" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+    <!-- Mobile Drawer Overlay -->
+    <div id="drawerBackdrop" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-xs"></div>
 
-    <!-- LEFT SIDEBAR: UNIQUE CYBER-TREE & FAVORITES -->
-    <aside id="sidebar" class="glass fixed lg:static inset-y-0 left-0 z-50 w-72 lg:w-80 shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col lg:m-4 lg:rounded-2xl lg:max-h-[calc(100vh-140px)]">
+    <!-- LEFT SIDEBAR: CLEAN FOLDER TREE & PLAYLIST QUEUE -->
+    <aside id="sidebar" class="studio-panel fixed lg:static inset-y-0 left-0 z-50 w-72 lg:w-76 shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col lg:my-3 lg:ml-3 lg:rounded-xl lg:max-h-[calc(100vh-100px)]">
       
-      <!-- Top Title -->
-      <div class="p-4 border-b border-slate-200/60 dark:border-white/10 flex items-center justify-between">
+      <!-- Top Title Bar -->
+      <div class="px-4 py-3 border-b border-slate-200/60 dark:border-white/5 flex items-center justify-between">
         <div>
-          <h2 class="text-sm font-bold flex items-center gap-2">
-            <span>🗂️</span> লাইব্রেরি ও প্লেলিস্ট
-          </h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">মোট গান: <span id="totalTracksBn" class="font-semibold text-sky-500">০</span> টি</p>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400">লাইব্রেরি</h2>
+          <p class="text-[11px] text-slate-500 font-medium">সংগ্রহ: <span id="totalTracksBn" class="font-semibold text-slate-200">০</span> টি গান</p>
         </div>
-        <button id="addRootFolderBtn" class="admin-only hidden px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-300 text-xs font-semibold hover:bg-sky-500/30 transition">
+        <button id="addRootFolderBtn" class="admin-only hidden px-2 py-1 rounded bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/20 text-[11px] font-medium transition">
           + ফোল্ডার
         </button>
       </div>
 
-      <!-- Quick Search -->
+      <!-- Search Input -->
       <div class="px-3 pt-3">
         <div class="relative">
-          <input id="searchInput" type="text" placeholder="গান বা ফোল্ডার খুঁজুন..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
-          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          <input id="searchInput" type="text" placeholder="গান বা ফোল্ডার খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-surface-900 border border-slate-200 dark:border-white/5 text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500/50" />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
           </svg>
         </div>
       </div>
 
-      <!-- Main Playlists Shortcuts: ALL TRACKS & FAVORITES -->
-      <div class="px-3 pt-3 space-y-1.5">
-        <!-- All Tracks -->
-        <button id="allTracksBtn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition bg-sky-500/15 text-sky-600 dark:text-sky-300 shadow-sm border border-sky-500/20">
-          <span class="flex items-center gap-2"><span>🎵</span> সকল গান (All)</span>
-          <span id="allTracksCount" class="px-1.5 py-0.5 rounded-md bg-sky-500/20 text-[10px]">০</span>
+      <!-- Quick Playlists: All & Favorites -->
+      <div class="px-3 pt-2.5 space-y-1">
+        <button id="allTracksBtn" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left">
+          <div class="flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/>
+            </svg>
+            <span>সকল গান</span>
+          </div>
+          <span id="allTracksCount" class="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-slate-200 dark:bg-white/5 text-slate-500 dark:text-slate-400">০</span>
         </button>
 
-        <!-- Dedicated Favorites Playlist -->
-        <button id="favTracksBtn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition hover:bg-rose-500/15 text-slate-700 dark:text-slate-200 border border-transparent hover:border-rose-500/20">
-          <span class="flex items-center gap-2"><span class="text-rose-500">❤️</span> পছন্দের গান (Favorites)</span>
-          <span id="favTracksCount" class="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-500 text-[10px] font-bold">০</span>
+        <button id="favTracksBtn" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5">
+          <div class="flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-rose-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/>
+            </svg>
+            <span>পছন্দের সংগ্রহ (Favorites)</span>
+          </div>
+          <span id="favTracksCount" class="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-rose-500/10 text-rose-400">০</span>
         </button>
       </div>
 
-      <!-- Section Divider -->
-      <div class="px-4 pt-3 pb-1 flex items-center justify-between text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+      <!-- Folder Tree Label -->
+      <div class="px-3.5 pt-3 pb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
         <span>ফোল্ডার ট্রি</span>
-        <span class="text-[9px] opacity-75">ট্যাপ করে প্লে করুন</span>
+        <span class="text-[9px] font-normal normal-case text-slate-500">সিলেক্ট করে শুনুন</span>
       </div>
 
-      <!-- Dynamic Unique Tree Container -->
-      <div id="folderTree" class="flex-1 overflow-y-auto px-3 py-1 space-y-1"></div>
+      <!-- Dynamic Folder Tree -->
+      <div id="folderTree" class="flex-1 overflow-y-auto px-3 py-1 space-y-0.5"></div>
 
       <!-- Drawer Footer: ADMIN LOGIN -->
-      <div class="p-3 border-t border-slate-200/60 dark:border-white/10 flex flex-col gap-2">
-        <button id="authBtn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl glass-card hover:bg-sky-500/15 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
-          <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+      <div class="p-3 border-t border-slate-200/60 dark:border-white/5 space-y-2">
+        <button id="authBtn" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg studio-card text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-sky-400 transition">
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
           </svg>
-          <span id="authBtnLabel">এডমিন লগইন</span>
+          <span id="authBtnLabel">এডমিন প্যানেল</span>
         </button>
 
-        <div id="adminBadge" class="hidden p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 text-[11px] font-medium flex items-center justify-between">
-          <span>✅ এডমিন মোড সক্রিয়</span>
-          <button onclick="openTrackModal()" class="underline font-bold">+ গান যোগ</button>
+        <div id="adminBadge" class="hidden p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-medium flex items-center justify-between">
+          <span>এডমিন মোড সক্রিয়</span>
+          <button onclick="openTrackModal()" class="text-xs underline font-semibold text-emerald-300 hover:text-emerald-200">+ গান যোগ</button>
         </div>
       </div>
     </aside>
 
-    <!-- MAIN PLAYER & LIST -->
-    <main class="flex-1 min-w-0 p-4 lg:pl-0 pb-36 space-y-4 max-w-full">
+    <!-- MAIN PLAYER & LIST CONTENT -->
+    <main class="flex-1 min-w-0 p-3 lg:p-3.5 pb-32 space-y-3.5 max-w-full">
 
-      <!-- PLAYER CARD -->
-      <section class="glass rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-900/5 relative overflow-hidden w-full max-w-full">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <!-- MASTER PLAYER CARD -->
+      <section class="studio-panel rounded-xl p-4 sm:p-5 shadow-lg relative overflow-hidden w-full max-w-full">
+        <!-- Header Info & Video Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
           <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-500" id="nowPlayingFolder">প্লেলিস্ট প্রস্তুত</p>
-            <h2 class="text-base sm:text-xl font-bold truncate" id="nowPlayingTitle">একটি গান নির্বাচন করুন</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="nowPlayingArtist">NumiMusic লাইভ প্লেয়ার</p>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-sky-400 font-semibold" id="nowPlayingFolder">প্লেলিস্ট প্রস্তুত</span>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate" id="nowPlayingTitle">একটি গান নির্বাচন করুন</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5" id="nowPlayingArtist">NumiMusic Studio Player</p>
           </div>
 
-          <!-- Mode Toggle -->
-          <div class="flex items-center p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/50 dark:border-white/10 shrink-0">
-            <button id="modeAudioBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm">
-              🎧 অডিও
+          <!-- Audio / Video Mode Toggle -->
+          <div class="flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-surface-900 border border-slate-300/40 dark:border-white/5 shrink-0 text-xs">
+            <button id="modeAudioBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.757 3.63 8.25 4.51 8.25H6.75z"/></svg>
+              <span>অডিও</span>
             </button>
-            <button id="modeVideoBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300">
-              🎬 ভিডিও
+            <button id="modeVideoBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-200">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25zM15 12l-5.25-3v6l5.25-3z"/></svg>
+              <span>ভিডিও</span>
             </button>
           </div>
         </div>
 
-        <!-- AUDIO STAGE (Only visible in Audio Mode) -->
-        <div id="audioStage" class="flex flex-col sm:flex-row items-center gap-5 py-3 w-full">
-          <div class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0">
-            <div id="vinylDisc" class="w-full h-full rounded-full overflow-hidden border-4 border-slate-900 dark:border-slate-700 shadow-xl vinyl-spin vinyl-paused bg-slate-900 flex items-center justify-center">
-              <img id="audioCover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%230f172a'/%3E%3Ccircle cx='100' cy='100' r='55' fill='%231e293b'/%3E%3Ccircle cx='100' cy='100' r='16' fill='%2338bdf8'/%3E%3C/svg%3E" alt="Cover" class="w-full h-full object-cover opacity-90" />
+        <!-- AUDIO STAGE -->
+        <div id="audioStage" class="flex flex-col sm:flex-row items-center gap-4 py-2 w-full">
+          <!-- Vinyl Disc Visualizer -->
+          <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
+            <div id="vinylDisc" class="w-full h-full rounded-full overflow-hidden border-2 border-slate-700/60 shadow-xl vinyl-spin vinyl-paused vinyl-grooves flex items-center justify-center">
+              <img id="audioCover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%230f172a'/%3E%3Ccircle cx='100' cy='100' r='55' fill='%231e293b'/%3E%3Ccircle cx='100' cy='100' r='16' fill='%2338bdf8'/%3E%3C/svg%3E" alt="Cover" class="w-12 h-12 rounded-full object-cover shadow-inner" />
             </div>
-            <div class="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-900 border-2 border-sky-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+            <div class="w-3 h-3 rounded-full bg-slate-900 border border-sky-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-xs"></div>
           </div>
 
           <div class="flex-1 w-full space-y-3 min-w-0">
-            <!-- Controls & Volume -->
+            <!-- Controls & Volume Bar -->
             <div class="flex flex-wrap items-center justify-between gap-3">
               <!-- Play / Prev / Next -->
-              <div class="flex items-center gap-3">
-                <button id="prevBtn" class="p-2.5 rounded-xl glass-card hover:bg-sky-500/15 transition" title="পূর্ববর্তী গান">
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              <div class="flex items-center gap-2 sm:gap-2.5">
+                <button id="prevBtn" class="p-2 rounded-lg studio-card hover:border-slate-400/30 transition text-slate-300 hover:text-white" title="পূর্ববর্তী">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                 </button>
-                <button id="playPauseBtn" class="p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg shadow-sky-500/30 hover:opacity-95 transition" title="প্লে / পজ">
-                  <svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                  <svg id="pauseIcon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                <button id="playPauseBtn" class="p-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white shadow-md shadow-sky-500/25 transition" title="প্লে / পজ">
+                  <svg id="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                 </button>
-                <button id="nextBtn" class="p-2.5 rounded-xl glass-card hover:bg-sky-500/15 transition" title="পরবর্তী গান">
-                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                <button id="nextBtn" class="p-2 rounded-lg studio-card hover:border-slate-400/30 transition text-slate-300 hover:text-white" title="পরবর্তী">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                 </button>
               </div>
 
-              <!-- Volume Control -->
-              <div class="flex items-center gap-2 p-1.5 px-3 rounded-xl glass-card">
-                <button id="muteBtn" class="text-slate-600 dark:text-slate-300 hover:text-sky-500 transition" title="মিউট / আনমিউট">
-                  <svg id="volHighIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+              <!-- Compact Volume System -->
+              <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg studio-card">
+                <button id="muteBtn" class="text-slate-400 hover:text-slate-200 transition" title="মিউট">
+                  <svg id="volHighIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.757 3.63 8.25 4.51 8.25H6.75z"/>
                   </svg>
-                  <svg id="volMuteIcon" class="w-4 h-4 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                  <svg id="volMuteIcon" class="w-3.5 h-3.5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-2.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
                   </svg>
                 </button>
-                <input id="volumeBar" type="range" min="0" max="100" value="100" class="w-16 sm:w-20 accent-sky-500 cursor-pointer h-1.5 rounded-lg" title="ভলিউম" />
-                <span id="volLevelLabel" class="text-[10px] font-mono text-slate-500 w-6 text-right">100%</span>
+                <input id="volumeBar" type="range" min="0" max="100" value="100" class="w-16 accent-sky-500 cursor-pointer h-1 rounded" />
+                <span id="volLevelLabel" class="text-[9px] font-mono text-slate-500 w-5 text-right">100</span>
               </div>
             </div>
 
-            <!-- Progress / Seek Bar -->
+            <!-- Seek Slider -->
             <div class="space-y-1">
-              <input id="seekBar" type="range" min="0" max="100" value="0" class="w-full accent-sky-500 cursor-pointer h-1.5 rounded-lg" />
-              <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <input id="seekBar" type="range" min="0" max="100" value="0" class="w-full accent-sky-500 cursor-pointer h-1 rounded-lg" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-400">
                 <span id="currentTimeLabel">০:০০</span>
                 <span id="durationLabel">০:০০</span>
               </div>
@@ -348,145 +365,159 @@
           </div>
         </div>
 
-        <!-- VIDEO STAGE (Completely hidden off-screen during audio mode, zero overflow) -->
+        <!-- VIDEO STAGE (Offscreen in audio mode, 16:9 on video mode) -->
         <div id="videoStageWrapper" class="yt-audio-offscreen">
-          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner">
+          <div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black shadow-inner">
             <div id="ytPlayer"></div>
           </div>
         </div>
       </section>
 
-      <!-- ACTIVE PLAYLIST & TRACK LIST HEADER -->
-      <section class="glass rounded-2xl p-4 sm:p-5 w-full max-w-full">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200/50 dark:border-white/10">
+      <!-- ACTIVE PLAYLIST & TRACK LISTING -->
+      <section class="studio-panel rounded-xl p-3.5 sm:p-4.5 w-full max-w-full">
+        <!-- Section Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-200/60 dark:border-white/5">
           <div>
             <div class="flex items-center gap-2">
-              <h3 class="text-sm sm:text-base font-bold" id="currentFolderHeading">সকল গান</h3>
-              <span id="activePlaylistCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-500 font-bold">০ টি গান</span>
+              <h3 class="text-xs sm:text-sm font-semibold tracking-tight text-slate-900 dark:text-white" id="currentFolderHeading">সকল গান</h3>
+              <span id="activePlaylistCountBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/5 text-slate-500 dark:text-slate-400">০ টি গান</span>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" id="activePlaylistDesc">এই প্লেলিস্টের গানগুলো ধারাবাহিকভাবে চলছে</p>
+            <p class="text-[10px] text-slate-500 mt-0.5" id="activePlaylistDesc">এই প্লেলিস্টের গানগুলো ধারাবাহিকভাবে চলছে</p>
           </div>
+
           <div class="flex items-center gap-2">
-            <!-- Play Entire Playlist Button -->
-            <button id="playAllBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 text-xs font-semibold transition border border-sky-500/30">
-              <span>▶️</span> সব চালু করুন
+            <button id="playAllBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg studio-card text-xs font-medium text-sky-400 hover:border-sky-500/40 transition">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>সব চালু করুন</span>
             </button>
-            <button onclick="openTrackModal()" class="admin-only hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-xs font-semibold shadow-md shadow-sky-500/20 hover:opacity-90 transition">
-              + নতুন গান
+            <button onclick="openTrackModal()" class="admin-only hidden flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-medium transition">
+              <span>+ গান যোগ</span>
             </button>
           </div>
         </div>
 
-        <!-- Track List Container -->
-        <div id="trackList" class="space-y-2"></div>
+        <!-- Track List -->
+        <div id="trackList" class="space-y-1.5"></div>
       </section>
     </main>
   </div>
 
-  <!-- MINI PLAYER (Sticky Bottom) -->
-  <div class="fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-200/70 dark:border-white/10 px-4 py-2.5 flex items-center justify-between gap-3 max-w-full">
-    <div class="flex items-center gap-3 min-w-0">
-      <img id="miniThumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='12' fill='%230f172a'/%3E%3Ccircle cx='40' cy='40' r='14' fill='%2338bdf8'/%3E%3C/svg%3E" class="w-10 h-10 rounded-lg object-cover shrink-0 bg-slate-800" alt="Thumb" />
+  <!-- STICKY MINI BAR -->
+  <div class="fixed bottom-0 inset-x-0 z-30 studio-panel border-t border-slate-200/60 dark:border-white/5 px-4 py-2 flex items-center justify-between gap-3 max-w-full">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <img id="miniThumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='8' fill='%230f172a'/%3E%3Ccircle cx='40' cy='40' r='14' fill='%2338bdf8'/%3E%3C/svg%3E" class="w-9 h-9 rounded-md object-cover shrink-0 bg-slate-900 border border-white/5" alt="Thumb" />
       <div class="min-w-0">
-        <p id="miniTitle" class="text-xs font-bold truncate">কোনো গান চলছে না</p>
-        <p id="miniSubtitle" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">NumiMusic</p>
+        <p id="miniTitle" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">কোনো গান চলছে না</p>
+        <p id="miniSubtitle" class="text-[10px] text-slate-500 truncate">NumiMusic Studio</p>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <button onclick="prevTrack()" class="p-2 rounded-lg hover:bg-sky-500/15">
+      <button onclick="prevTrack()" class="p-1.5 rounded-md hover:bg-white/5 text-slate-400 hover:text-white transition">
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
       </button>
-      <button onclick="togglePlayPause()" class="p-2.5 rounded-xl bg-sky-500 text-white shadow">
-        <svg id="miniPlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        <svg id="miniPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      <button onclick="togglePlayPause()" class="p-2 rounded-lg bg-sky-500 text-white hover:bg-sky-400 transition">
+        <svg id="miniPlayIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="miniPauseIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
       </button>
-      <button onclick="nextTrack()" class="p-2 rounded-lg hover:bg-sky-500/15">
+      <button onclick="nextTrack()" class="p-1.5 rounded-md hover:bg-white/5 text-slate-400 hover:text-white transition">
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
       </button>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODALS                                                                 -->
+  <!-- MODALS: REFINED STUDIO POPUPS                                          -->
   <!-- ===================================================================== -->
   <!-- Admin Login Modal -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-    <div class="glass w-full max-w-sm rounded-2xl p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold">🔐 এডমিন লগইন</h3>
-        <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+    <div class="studio-panel w-full max-w-sm rounded-xl p-5 shadow-2xl border border-white/10">
+      <div class="flex items-center justify-between mb-3.5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-200">এডমিন অনুমোদন</h3>
+        <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
       <form id="loginForm" class="space-y-3">
         <div>
-          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">এডমিন পাসওয়ার্ড *</label>
+          <label class="text-[11px] font-medium text-slate-400">মাস্টার সিক্রেট কি (ADMIN_PASS)</label>
           <div class="relative mt-1">
-            <input id="loginPass" type="password" required placeholder="Worker-এর ADMIN_PASS দিন" class="w-full px-3 py-2 pr-10 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            <button type="button" id="togglePasswordBtn" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-sky-400" title="পাসওয়ার্ড দেখুন / লুকান">
-              <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-              </svg>
-              <svg id="eyeClosedIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-              </svg>
+            <input id="loginPass" type="password" required placeholder="পাসওয়ার্ড লিখুন" class="w-full px-3 py-2 pr-9 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
+            <button type="button" id="togglePasswordBtn" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-sky-400" title="দেখান">
+              <svg id="eyeOpenIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg id="eyeClosedIcon" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
             </button>
           </div>
         </div>
-        <p id="loginError" class="text-xs text-rose-500 hidden">পাসওয়ার্ড ভুল হয়েছে অথবা ক্লাউডে কানেক্ট করা যাচ্ছে না।</p>
-        <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/25 hover:opacity-95 transition">
-          লগইন করুন
+        <p id="loginError" class="text-[11px] text-rose-400 hidden">ভুল সিক্রেট পাসওয়ার্ড।</p>
+        <button type="submit" id="loginSubmitBtn" class="w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition">
+          লগইন
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Track Modal -->
-  <div id="trackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-    <div class="glass w-full max-w-md rounded-2xl p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="trackModalTitle" class="text-base font-bold">নতুন গান যোগ করুন</h3>
-        <button onclick="closeModal('trackModal')" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+  <!-- ADD / EDIT TRACK MODAL (WITH HIERARCHICAL FOLDER SELECTOR) -->
+  <div id="trackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+    <div class="studio-panel w-full max-w-md rounded-xl p-5 shadow-2xl border border-white/10">
+      <div class="flex items-center justify-between mb-3.5">
+        <h3 id="trackModalTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-200">নতুন গান যোগ</h3>
+        <button onclick="closeModal('trackModal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
       <form id="trackForm" class="space-y-3">
         <input type="hidden" id="editTrackId" />
+        
         <div>
-          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">গানের নাম *</label>
-          <input id="trackTitleInput" type="text" required placeholder="যেমন: বাহির বলে দূরে থাকুক" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <label class="text-[11px] font-medium text-slate-400">গানের নাম *</label>
+          <input id="trackTitleInput" type="text" required placeholder="যেমন: বাহির বলে দূরে থাকুক" class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
         </div>
+
         <div>
-          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">শিল্পী / নোট</label>
-          <input id="trackArtistInput" type="text" placeholder="যেমন: অঞ্জন দত্ত / ফেভারিট" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <label class="text-[11px] font-medium text-slate-400">শিল্পী / নোট</label>
+          <input id="trackArtistInput" type="text" placeholder="যেমন: অঞ্জন দত্ত" class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
         </div>
+
         <div>
-          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">YouTube লিংক *</label>
-          <input id="trackUrlInput" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <label class="text-[11px] font-medium text-slate-400">YouTube লিংক *</label>
+          <input id="trackUrlInput" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
         </div>
+
+        <!-- HIERARCHICAL FOLDER TREE SELECTOR -->
         <div>
-          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">ফোল্ডার নির্বাচন করুন</label>
-          <select id="trackFolderSelect" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
+          <label class="text-[11px] font-medium text-slate-400 flex items-center justify-between">
+            <span>ফোল্ডার ট্রি নির্ধারণ করুন *</span>
+            <span class="text-[9px] text-sky-400 font-mono">ট্রি বিন্যাস</span>
+          </label>
+          
+          <select id="trackFolderSelect" class="mt-1 w-full px-3 py-2 rounded-lg text-xs font-mono bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500">
+            <!-- Populated via hierarchical tree renderer -->
+          </select>
+          
+          <!-- Live Breadcrumb Preview to show exact folder parentage -->
+          <div id="selectedFolderBreadcrumb" class="mt-1.5 px-2.5 py-1 rounded bg-sky-500/10 border border-sky-500/20 text-[10px] text-sky-300 truncate font-mono">
+            পাথ: নির্বাচন করুন
+          </div>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/25 hover:opacity-95 transition">
-          সেভ করুন
+
+        <button type="submit" class="w-full mt-2 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition">
+          সংরক্ষণ করুন
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Folder Modal -->
-  <div id="folderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-    <div class="glass w-full max-w-sm rounded-2xl p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="folderModalTitle" class="text-base font-bold">নতুন ফোল্ডার</h3>
-        <button onclick="closeModal('folderModal')" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+  <!-- ADD / RENAME FOLDER MODAL -->
+  <div id="folderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+    <div class="studio-panel w-full max-w-sm rounded-xl p-5 shadow-2xl border border-white/10">
+      <div class="flex items-center justify-between mb-3.5">
+        <h3 id="folderModalTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-200">ফোল্ডার তৈরি</h3>
+        <button onclick="closeModal('folderModal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
       </div>
       <form id="folderForm" class="space-y-3">
         <input type="hidden" id="editFolderId" />
         <input type="hidden" id="parentFolderId" />
         <div>
-          <label class="text-xs font-medium text-slate-500 dark:text-slate-300">ফোল্ডারের নাম *</label>
-          <input id="folderNameInput" type="text" required placeholder="যেমন: বাংলা গান / হিন্দি" class="mt-1 w-full px-3 py-2 rounded-xl text-sm bg-white/80 dark:bg-slate-800/80 border border-slate-300 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <label class="text-[11px] font-medium text-slate-400">ফোল্ডারের নাম *</label>
+          <input id="folderNameInput" type="text" required placeholder="যেমন: রবীন্দ্রসংগীত" class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold">
+        <button type="submit" class="w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition">
           সেভ করুন
         </button>
       </form>
@@ -494,7 +525,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT LOGIC                                                      -->
+  <!-- JAVASCRIPT LOGIC CORE                                                 -->
   <!-- ===================================================================== -->
   <script>
     /* ============================================================
@@ -514,18 +545,19 @@
       c.width = size;
       c.height = size;
       const ctx = c.getContext('2d');
-      const r = size * 0.22;
-      ctx.fillStyle = '#0f172a';
+      const r = size * 0.24;
+      ctx.fillStyle = '#090d16';
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(0, 0, size, size, r);
       else ctx.rect(0, 0, size, size);
       ctx.fill();
 
+      // Modern studio wave gradient
       const grad = ctx.createLinearGradient(0, 0, size, size);
       grad.addColorStop(0, '#38bdf8');
-      grad.addColorStop(1, '#818cf8');
+      grad.addColorStop(1, '#6366f1');
       ctx.strokeStyle = grad;
-      ctx.lineWidth = size * 0.08;
+      ctx.lineWidth = size * 0.085;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
@@ -541,7 +573,7 @@
       ctx.arc(size * 0.28, size * 0.72, size * 0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#818cf8';
+      ctx.fillStyle = '#6366f1';
       ctx.beginPath();
       ctx.arc(size * 0.72, size * 0.62, size * 0.1, 0, Math.PI * 2);
       ctx.fill();
@@ -554,15 +586,15 @@
       const icon512 = generateCanvasPng(512);
 
       const manifestObj = {
-        name: 'NumiMusic',
+        name: 'NumiMusic Studio',
         short_name: 'NumiMusic',
-        description: 'Live YouTube Audio & Video Player Hub',
+        description: 'Live YouTube Audio & Video Stream Hub',
         start_url: APP_CONFIG.appStartUrl,
         scope: APP_CONFIG.appScope,
         id: '/music/',
         display: 'standalone',
-        background_color: '#0f172a',
-        theme_color: '#0f172a',
+        background_color: '#090d16',
+        theme_color: '#090d16',
         orientation: 'portrait',
         icons: [
           { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
@@ -576,6 +608,7 @@
       manifestLink.href = URL.createObjectURL(manifestBlob);
       document.head.appendChild(manifestLink);
 
+      // Embedded Blob Service Worker
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swScript = `
           self.addEventListener('install', e => self.skipWaiting());
@@ -586,6 +619,7 @@
         navigator.serviceWorker.register(URL.createObjectURL(swBlob), { scope: APP_CONFIG.appScope }).catch(() => {});
       }
 
+      // Standalone Install Handler
       let deferredPrompt = null;
       const installBtn = document.getElementById('installBtn');
 
@@ -606,7 +640,7 @@
     }
 
     /* ============================================================
-       3. BACKGROUND AUDIO ENGINE (KEEP ALIVE BRIDGE)
+       3. BACKGROUND AUDIO ENGINE
        ============================================================ */
     let audioCtx = null;
     let wakeLock = null;
@@ -693,12 +727,13 @@
     }
 
     /* ============================================================
-       5. STATE & CLOUD SYNC
+       5. STATE & REAL-TIME SYNC
        ============================================================ */
     const STORAGE_KEY = 'numimusic_state_v1';
     const DEFAULT_STATE = {
       folders: [
-        { id: 'f_bn', name: 'বাংলা গান', parentId: null, expanded: true }
+        { id: 'f_bn', name: 'বাংলা গান', parentId: null, expanded: true },
+        { id: 'f_bn_fav', name: 'প্রিয় সংগ্রহ', parentId: 'f_bn', expanded: true }
       ],
       tracks: []
     };
@@ -729,13 +764,17 @@
 
     function updateSyncIndicator(status) {
       const el = document.getElementById('syncIndicator');
+      const text = document.getElementById('syncStatusText');
       if (!el) return;
       if (status === 'syncing') {
-        el.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        el.className = 'inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
+        if (text) text.textContent = 'সিঙ্ক হচ্ছে...';
       } else if (status === true) {
-        el.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500 shadow-sm';
+        el.className = 'inline-block w-1.5 h-1.5 rounded-full bg-emerald-500';
+        if (text) text.textContent = 'ক্লাউড সিঙ্কড';
       } else {
-        el.className = 'inline-block w-2 h-2 rounded-full bg-rose-500';
+        el.className = 'inline-block w-1.5 h-1.5 rounded-full bg-rose-500';
+        if (text) text.textContent = 'অফলাইন মেমোরি';
       }
     }
 
@@ -812,7 +851,7 @@
       updateAuthUI();
     }
 
-    // Auto background poll every 3.5s
+    // Auto polling every 3.5s
     setInterval(fetchCloudData, 3500);
     window.addEventListener('focus', fetchCloudData);
 
@@ -910,8 +949,8 @@
 
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title,
-        artist: track.artist || 'NumiMusic Live',
-        album: folder ? folder.name : 'NumiMusic Collection',
+        artist: track.artist || 'NumiMusic Studio',
+        album: folder ? folder.name : 'NumiMusic Library',
         artwork: [{ src: thumb, sizes: '480x360', type: 'image/jpeg' }]
       });
       navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
@@ -1017,11 +1056,10 @@
       updatePlayPauseIcons();
     }
 
-    // Volume Controls
     function setAppVolume(val) {
       currentVolume = Math.max(0, Math.min(100, val));
       document.getElementById('volumeBar').value = currentVolume;
-      document.getElementById('volLevelLabel').textContent = `${currentVolume}%`;
+      document.getElementById('volLevelLabel').textContent = `${currentVolume}`;
       if (ytReady && ytPlayer) {
         if (isMuted) toggleMute();
         ytPlayer.setVolume(currentVolume);
@@ -1047,7 +1085,6 @@
       document.getElementById('volHighIcon').classList.toggle('hidden', isM);
     }
 
-    // Toggle Favorite on Track
     function toggleFavorite(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
@@ -1134,40 +1171,43 @@
 
           const rowWrapper = document.createElement('div');
           rowWrapper.className = depth > 0 ? 'tree-branch-line' : '';
-          rowWrapper.style.marginLeft = `${depth * 14}px`;
+          rowWrapper.style.marginLeft = `${depth * 12}px`;
 
           const row = document.createElement('div');
-          row.className = `group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl text-xs transition cursor-pointer mb-1 ${
+          row.className = `group flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-xs transition cursor-pointer mb-0.5 ${
             active 
-              ? 'bg-gradient-to-r from-sky-500/25 to-indigo-500/20 text-sky-600 dark:text-sky-300 font-bold border border-sky-500/30 shadow-sm' 
-              : 'hover:bg-slate-200/70 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'
+              ? 'bg-sky-500/15 text-sky-400 font-semibold border border-sky-500/30' 
+              : 'hover:bg-slate-200/50 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'
           }`;
 
           row.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
               ${hasSubs ? `
-                <button class="expand-btn w-5 h-5 flex items-center justify-center rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-500 text-[10px] font-bold transition">
+                <button class="expand-btn w-4 h-4 flex items-center justify-center rounded text-slate-400 hover:text-sky-400 text-[9px] transition">
                   ${folder.expanded ? '▼' : '▶'}
                 </button>
               ` : `
-                <span class="w-5 text-center text-slate-400 opacity-40 font-mono text-sm">•</span>
+                <span class="w-4 text-center text-slate-500 opacity-30 font-mono text-xs">•</span>
               `}
-              <span class="text-sm">${folder.expanded ? '📂' : '📁'}</span>
+              <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/>
+              </svg>
               <span class="truncate font-medium">${escapeHtml(folder.name)}</span>
             </div>
             
             <div class="flex items-center gap-1 shrink-0">
-              <span class="text-[10px] px-1.5 py-0.5 rounded-md font-mono ${
-                count > 0 ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold' : 'bg-slate-500/10 text-slate-400'
+              <span class="text-[9px] px-1 rounded font-mono ${
+                count > 0 ? 'bg-sky-500/10 text-sky-400 font-medium' : 'text-slate-500'
               }">${toBn(count)}</span>
               
-              <!-- Quick Play Folder Button -->
-              <button class="play-folder-btn p-1 rounded-lg hover:bg-sky-500/20 text-sky-500 opacity-0 group-hover:opacity-100 transition" title="এই ফোল্ডার প্লে করুন">▶</button>
+              <button class="play-folder-btn p-1 rounded hover:bg-sky-500/20 text-sky-400 opacity-0 group-hover:opacity-100 transition" title="প্লে">
+                <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
 
               ${isAdmin ? `
-                <button class="sub-btn p-1 rounded hover:bg-sky-500/20 text-sky-500 font-bold" title="সাব-ফোল্ডার">+</button>
-                <button class="ren-btn p-1 rounded hover:bg-amber-500/20 text-amber-500" title="রিনেম">✎</button>
-                <button class="del-btn p-1 rounded hover:bg-rose-500/20 text-rose-400 font-bold" title="ডিলিট">×</button>
+                <button class="sub-btn p-0.5 rounded text-sky-400 hover:bg-sky-500/20 text-[10px]" title="সাব-ফোল্ডার">+</button>
+                <button class="ren-btn p-0.5 rounded text-amber-400 hover:bg-amber-500/20 text-[10px]" title="রিনেম">✎</button>
+                <button class="del-btn p-0.5 rounded text-rose-400 hover:bg-rose-500/20 text-[10px]" title="ডিলিট">×</button>
               ` : ''}
             </div>
           `;
@@ -1218,24 +1258,20 @@
       const desc = document.getElementById('activePlaylistDesc');
       const badge = document.getElementById('activePlaylistCountBadge');
 
-      allBtn.className = "w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition border";
-      favBtn.className = "w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition border";
+      allBtn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5";
+      favBtn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5";
 
       if (selectedFolderId === 'ALL') {
-        allBtn.classList.add('bg-sky-500/15', 'text-sky-600', 'dark:text-sky-300', 'border-sky-500/30', 'shadow-sm');
-        favBtn.classList.add('border-transparent', 'hover:bg-rose-500/15', 'text-slate-700', 'dark:text-slate-200');
-        heading.innerHTML = `<span>🎵</span> সকল গান (All Tracks)`;
-        desc.textContent = "আপনার কালেকশনের সব গান ধারাবাহিকভাবে চলছে";
+        allBtn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left bg-sky-500/15 text-sky-400 border border-sky-500/20";
+        heading.textContent = "সকল গান (All Tracks)";
+        desc.textContent = "আপনার লাইব্রেরির সব গান ধারাবাহিকভাবে চলছে";
       } else if (selectedFolderId === 'FAVORITES') {
-        favBtn.classList.add('bg-rose-500/20', 'text-rose-600', 'dark:text-rose-400', 'border-rose-500/30', 'shadow-sm');
-        allBtn.classList.add('border-transparent', 'hover:bg-sky-500/15', 'text-slate-700', 'dark:text-slate-200');
-        heading.innerHTML = `<span class="text-rose-500">❤️</span> পছন্দের গান (Favorites)`;
-        desc.textContent = "শুধুমাত্র আপনার ফেভারিট করা গানগুলো প্লেলিস্ট আকারে চলছে";
+        favBtn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left bg-rose-500/15 text-rose-400 border border-rose-500/20";
+        heading.textContent = "পছন্দের সংগ্রহ (Favorites)";
+        desc.textContent = "শুধুমাত্র ফেভারিট করা গানগুলো প্লেলিস্ট আকারে চলছে";
       } else {
-        allBtn.classList.add('border-transparent', 'hover:bg-sky-500/15', 'text-slate-700', 'dark:text-slate-200');
-        favBtn.classList.add('border-transparent', 'hover:bg-rose-500/15', 'text-slate-700', 'dark:text-slate-200');
         const f = state.folders.find(x => x.id === selectedFolderId);
-        heading.innerHTML = `<span>📁</span> ${escapeHtml(f ? f.name : 'ফোল্ডার')}`;
+        heading.textContent = f ? f.name : 'ফোল্ডার প্লেলিস্ট';
         desc.textContent = `এই ফোল্ডারের গানগুলো শুধুমাত্র ধারাবাহিকভাবে চলছে`;
       }
 
@@ -1247,7 +1283,7 @@
       const container = document.getElementById('trackList');
       const list = getVisibleTracks();
       if (!list.length) {
-        container.innerHTML = `<div class="text-center py-12 text-xs text-slate-500 dark:text-slate-400 font-medium">এই প্লেলিস্টে এখনো কোনো গান নেই।</div>`;
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-500 font-medium">এই প্লেলিস্টে কোনো গান নেই।</div>`;
         return;
       }
 
@@ -1258,27 +1294,28 @@
         const isFav = !!t.isFavorite;
 
         return `
-          <div class="group flex items-center justify-between gap-3 p-2.5 rounded-xl transition cursor-pointer ${
-            active ? 'bg-sky-500/15 border border-sky-500/30 shadow-sm' : 'glass-card hover:bg-sky-500/10'
+          <div class="group flex items-center justify-between gap-3 p-2 rounded-lg transition cursor-pointer ${
+            active ? 'bg-sky-500/15 border border-sky-500/30' : 'studio-card hover:border-slate-400/25'
           }" onclick="playTrack('${t.id}')">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="text-[11px] font-mono font-bold opacity-50 w-5 text-center">${toBn(idx + 1)}</span>
-              <img src="${thumb}" class="w-12 h-9 rounded-lg object-cover shrink-0 bg-slate-800 shadow" alt="" />
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[10px] font-mono text-slate-500 w-4 text-center shrink-0">${toBn(idx + 1)}</span>
+              <img src="${thumb}" class="w-10 h-7 rounded object-cover shrink-0 bg-slate-900 border border-white/5" alt="" />
               <div class="min-w-0">
-                <p class="text-xs sm:text-sm font-semibold truncate ${active ? 'text-sky-600 dark:text-sky-300' : ''}">${escapeHtml(t.title)}</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(t.artist || 'YouTube')} • ${escapeHtml(folder?.name || 'General')}</p>
+                <p class="text-xs font-medium truncate ${active ? 'text-sky-400 font-semibold' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(t.title)}</p>
+                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(t.artist || 'YouTube')} • ${escapeHtml(folder?.name || 'সাধারণ')}</p>
               </div>
             </div>
             
-            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
-              <!-- Favorite Heart Button -->
-              <button onclick="toggleFavorite('${t.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-sm transition" title="${isFav ? 'ফেভারিট থেকে সরান' : 'ফেভারিটে যোগ করুন'}">
-                ${isFav ? '<span class="text-rose-500">❤️</span>' : '<span class="text-slate-400 hover:text-rose-500">🤍</span>'}
+            <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="toggleFavorite('${t.id}')" class="p-1 rounded hover:bg-rose-500/10 text-xs transition" title="${isFav ? 'ফেভারিট থেকে সরান' : 'ফেভারিট করুন'}">
+                <svg class="w-3.5 h-3.5 ${isFav ? 'text-rose-500 fill-current' : 'text-slate-500 hover:text-rose-400'}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
+                </svg>
               </button>
 
               ${isAdmin ? `
-                <button onclick="openTrackModal('${t.id}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] hover:bg-amber-500/25">এডিট</button>
-                <button onclick="deleteTrack('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-[11px] hover:bg-rose-500/25">ডিলিট</button>
+                <button onclick="openTrackModal('${t.id}')" class="px-1.5 py-0.5 rounded text-[10px] text-slate-400 hover:text-sky-400 hover:bg-sky-500/10">এডিট</button>
+                <button onclick="deleteTrack('${t.id}')" class="px-1.5 py-0.5 rounded text-[10px] text-slate-400 hover:text-rose-400 hover:bg-rose-500/10">মুছুন</button>
               ` : ''}
             </div>
           </div>
@@ -1293,7 +1330,7 @@
       const thumb = `https://img.youtube.com/vi/${t.youtubeId}/hqdefault.jpg`;
 
       document.getElementById('nowPlayingTitle').textContent = t.title;
-      document.getElementById('nowPlayingArtist').textContent = t.artist || 'YouTube Live Stream';
+      document.getElementById('nowPlayingArtist').textContent = t.artist || 'YouTube Stream';
       document.getElementById('nowPlayingFolder').textContent = f ? f.name : 'NumiMusic';
       document.getElementById('audioCover').src = thumb;
 
@@ -1312,7 +1349,7 @@
     }
 
     /* ============================================================
-       9. PLAYBACK MODE (AUDIO / VIDEO)
+       9. PLAYBACK MODE
        ============================================================ */
     function setPlaybackMode(mode) {
       playbackMode = mode;
@@ -1324,21 +1361,21 @@
       if (mode === 'audio') {
         audioStage.classList.remove('hidden');
         videoWrapper.className = 'yt-audio-offscreen';
-        aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm';
-        vBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
+        aBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-xs';
+        vBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-200';
       } else {
         audioStage.classList.add('hidden');
-        videoWrapper.className = 'relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner my-2';
-        vBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-sm';
-        aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-300';
+        videoWrapper.className = 'relative w-full aspect-video rounded-lg overflow-hidden bg-black shadow-inner my-2';
+        vBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-xs';
+        aBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-200';
       }
     }
 
     /* ============================================================
-       10. ADMIN & MODALS
+       10. ADMIN & MODALS (HIERARCHICAL TREE SELECTOR)
        ============================================================ */
     function updateAuthUI() {
-      document.getElementById('authBtnLabel').textContent = isAdmin ? 'লগআউট' : 'এডমিন লগইন';
+      document.getElementById('authBtnLabel').textContent = isAdmin ? 'লগআউট' : 'এডমিন প্যানেল';
       document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
       document.querySelectorAll('.admin-only').forEach(el => {
         el.classList.toggle('hidden', !isAdmin);
@@ -1358,28 +1395,62 @@
       m.classList.remove('flex');
     }
 
+    /* Builds visual tree options with tree guides: ├──, └── and breadcrumb paths */
+    function buildFolderTreeOptions(parentId = null, depth = 0, pathPrefix = '') {
+      const children = state.folders.filter(f => (f.parentId || null) === parentId);
+      let optionsHtml = '';
+      children.forEach((f, idx) => {
+        const isLast = idx === children.length - 1;
+        let prefix = '';
+        if (depth === 0) {
+          prefix = '📁 ';
+        } else {
+          prefix = '  '.repeat(depth) + (isLast ? '└── ' : '├── ') + '📂 ';
+        }
+        const currentPath = pathPrefix ? `${pathPrefix} ❯ ${f.name}` : f.name;
+        optionsHtml += `<option value="${f.id}" data-path="${escapeHtml(currentPath)}">${prefix}${escapeHtml(f.name)}</option>`;
+        optionsHtml += buildFolderTreeOptions(f.id, depth + 1, currentPath);
+      });
+      return optionsHtml;
+    }
+
+    function updateFolderSelectBreadcrumb() {
+      const sel = document.getElementById('trackFolderSelect');
+      const opt = sel.options[sel.selectedIndex];
+      const preview = document.getElementById('selectedFolderBreadcrumb');
+      if (opt && opt.getAttribute('data-path')) {
+        preview.textContent = `পাথ: ${opt.getAttribute('data-path')}`;
+      } else {
+        preview.textContent = 'পাথ: রুট ফোল্ডার';
+      }
+    }
+
     function openTrackModal(trackId = null) {
       if (!isAdmin) return openModal('loginModal');
       const sel = document.getElementById('trackFolderSelect');
-      sel.innerHTML = state.folders.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('');
+      
+      // Populate hierarchical tree selector
+      sel.innerHTML = buildFolderTreeOptions(null, 0, '');
+      sel.onchange = updateFolderSelectBreadcrumb;
 
       if (trackId) {
         const t = state.tracks.find(x => x.id === trackId);
         if (!t) return;
-        document.getElementById('trackModalTitle').textContent = 'গান এডিট করুন';
+        document.getElementById('trackModalTitle').textContent = 'গান এডিট';
         document.getElementById('editTrackId').value = t.id;
         document.getElementById('trackTitleInput').value = t.title;
         document.getElementById('trackArtistInput').value = t.artist || '';
         document.getElementById('trackUrlInput').value = t.url;
         sel.value = t.folderId;
       } else {
-        document.getElementById('trackModalTitle').textContent = 'নতুন গান যোগ করুন';
+        document.getElementById('trackModalTitle').textContent = 'নতুন গান যোগ';
         document.getElementById('trackForm').reset();
         document.getElementById('editTrackId').value = '';
         if (selectedFolderId !== 'ALL' && selectedFolderId !== 'FAVORITES') {
           sel.value = selectedFolderId;
         }
       }
+      updateFolderSelectBreadcrumb();
       openModal('trackModal');
     }
 
@@ -1399,7 +1470,7 @@
       document.getElementById('parentFolderId').value = parentId || '';
       if (folderId) {
         const f = state.folders.find(x => x.id === folderId);
-        document.getElementById('folderModalTitle').textContent = 'ফোল্ডার রিনেম করুন';
+        document.getElementById('folderModalTitle').textContent = 'ফোল্ডার রিনেম';
         document.getElementById('folderNameInput').value = f?.name || '';
       } else {
         document.getElementById('folderModalTitle').textContent = parentId ? 'নতুন সাব-ফোল্ডার' : 'নতুন ফোল্ডার';
@@ -1409,7 +1480,7 @@
     }
 
     function deleteFolder(folderId) {
-      if (!isAdmin || !confirm('এই ফোল্ডারটি ডিলিট করতে চান?')) return;
+      if (!isAdmin || !confirm('এই ফোল্ডারটি ডিলিট করতে চান? ভেতরের গানগুলো থাকবে।')) return;
       const toRemove = new Set([folderId]);
       let changed = true;
       while (changed) {
@@ -1451,7 +1522,7 @@
       const html = document.documentElement;
       html.classList.toggle('dark');
       const isDark = html.classList.contains('dark');
-      document.getElementById('theme-color-meta').content = isDark ? '#0f172a' : '#f1f5f9';
+      document.getElementById('theme-color-meta').content = isDark ? '#090d16' : '#f8fafc';
     });
 
     document.getElementById('modeAudioBtn').addEventListener('click', () => setPlaybackMode('audio'));
@@ -1471,11 +1542,8 @@
     });
 
     document.getElementById('searchInput').addEventListener('input', renderTracks);
-
-    // Play All in Active Playlist
     document.getElementById('playAllBtn').addEventListener('click', playActivePlaylist);
 
-    // All Tracks Playlist Button
     document.getElementById('allTracksBtn').addEventListener('click', () => {
       selectedFolderId = 'ALL';
       updateActiveFolderHeader();
@@ -1484,7 +1552,6 @@
       closeMobileDrawer();
     });
 
-    // Favorites Playlist Button
     document.getElementById('favTracksBtn').addEventListener('click', () => {
       selectedFolderId = 'FAVORITES';
       updateActiveFolderHeader();
@@ -1495,7 +1562,6 @@
 
     document.getElementById('addRootFolderBtn').addEventListener('click', () => openFolderModal(null, null));
 
-    // Admin login inside drawer
     document.getElementById('authBtn').addEventListener('click', () => {
       if (isAdmin) {
         logoutAdmin();
@@ -1513,7 +1579,6 @@
       document.getElementById('eyeClosedIcon').classList.toggle('hidden', !isHidden);
     });
 
-    // Login Form: Verify directly with Cloudflare Worker
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const p = document.getElementById('loginPass').value;
@@ -1521,7 +1586,7 @@
       const errorEl = document.getElementById('loginError');
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'যাচাই করা হচ্ছে...';
+      submitBtn.textContent = 'যাচাই হচ্ছে...';
       errorEl.classList.add('hidden');
 
       try {
@@ -1553,7 +1618,7 @@
         errorEl.classList.remove('hidden');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'লগইন করুন';
+        submitBtn.textContent = 'লগইন';
       }
     });
 
