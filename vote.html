@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ভোটার তালিকা থেকে এক্সেল</title>
+<meta name="claude:search" content="বাংলাদেশ নির্বাচন কমিশনের ভোটার তালিকা পিডিএফ থেকে এক্সেল বানানোর টুল। পিডিএফ বেছে নিলে তথ্য যাচাই করে টেবিল দেখায় ও ডাউনলোড দেয়। Voter list PDF to Excel converter.">
+<style>:root{--b:#fff;--f:#132a1f;--a:#006a4e;--w:#b3261e;--l:#cfdcd5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--b:#0f1a15;--f:#e4efe9;--a:#3fbf95;--w:#ff8a80;--l:#2c4237;color-scheme:dark}}
+:root[data-theme=dark]{--b:#0f1a15;--f:#e4efe9;--a:#3fbf95;--w:#ff8a80;--l:#2c4237;color-scheme:dark}
+body{margin:0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 24px;background:var(--b);color:var(--f);font:15px/1.6 "Hind Siliguri",sans-serif}
+h1{font-size:1.5rem;border-bottom:4px solid var(--a);padding-bottom:6px}
+label.d{display:block;border:2px dashed var(--a);padding:24px;text-align:center}
+button{background:var(--a);color:var(--b);border:0;padding:10px 20px;font:inherit;font-weight:600;margin:8px 0}
+.w{color:var(--w)}.s{overflow:auto;max-height:65vh}table{border-collapse:collapse;white-space:nowrap}
+td,th{border:1px solid var(--l);padding:2px 8px}th{position:sticky;top:0;background:var(--a);color:var(--b)}input[type=text]{width:6em}</style>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<h1>ভোটার তালিকা থেকে এক্সেল</h1>
+<label class="d">পিডিএফ বেছে নিন<br><input type="file" id="f" accept=".pdf"></label>
+<p>ফাইল আপনার ডিভাইসেই পড়া হয়, কোথাও আপলোড হয় না।</p>
+<div id="r"></div><div id="u"></div><button id="x" hidden>এক্সেল ডাউনলোড করুন</button><div class="s"><table id="t"></table></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/*CORE*/
+const M={"2":"\r","25":"।","26":"॥","27":"ঁ","28":"ং","29":"ঃ","30":"অ","31":"আ","32":"ই","33":"ঈ","34":"উ","35":"ঊ","36":"ঋ","37":"ঌ","38":"এ","39":"ঐ","40":"ও","41":"ঔ","42":"ক","43":"খ","44":"গ","45":"ঘ","46":"ঙ","47":"চ","48":"ছ","49":"জ","50":"ঝ","51":"ঞ","52":"ট","53":"ঠ","54":"ড","55":"ঢ","56":"ণ","57":"ত","58":"থ","59":"দ","60":"ধ","61":"ন","62":"প","63":"ফ","64":"ব","65":"ভ","66":"ম","67":"য","68":"র","69":"ল","70":"শ","71":"ষ","72":"স","73":"হ","74":"়","75":"া","76":"ি","77":"ী","78":"ু","79":"ূ","80":"ৃ","81":"ৄ","82":"ে","83":"ৈ","84":"ো","85":"ৌ","86":"্","87":"ৎ","88":"ৗ","89":"ড়","90":"ঢ়","91":"য়","92":"ৠ","93":"ৡ","94":"ৢ","95":"ৣ","96":"০","97":"১","98":"২","99":"৩","100":"৪","101":"৫","102":"৬","103":"৭","104":"৮","105":"৯","106":"ৰ","107":"ৱ","108":"৲","109":"৳","110":"৴","111":"৵","112":"৶","113":"৷","114":"৸","115":"৹","116":"৺","117":"ৼ","118":"‌","119":"‍","120":"◌","3":" ","11":"(","12":")","15":",","16":"-","17":".","18":"/","19":":","140":"ন্","203":"্য","205":"্ব","206":"র্","207":"ে","208":"ৈ","215":"ক্ত","217":"ক্ষ","218":"ক্ষ্ম","229":"গ্র","232":"ঙ্ক","234":"ঙ্গ","245":"জ্জ","248":"জ্ঞ","249":"জ্জ্ব","251":"ঞ্চ","253":"ঞ্জ","263":"ণ্ড","270":"ত্ব","275":"ত্ত","276":"ত্র","279":"দ্দ","281":"দ্র","282":"দ্ম","284":"দ্ধ","290":"ন্ত","292":"ন্দ","293":"ন্ম","294":"ন্ধ","295":"ন্দ্র","296":"ন্ন","297":"ন্স","303":"ন্য","304":"প্ত","305":"প্ল","308":"প্র","314":"ব্দ","317":"ব্র","320":"ভ্র","322":"ম্প","324":"ম্ব","327":"ম্ম","332":"ল্ল","333":"ল্ক","336":"ল্প","344":"শ্র","345":"শ্য","347":"শ্ব","349":"ষ্ণ","350":"ষ্ট","354":"ষ্ট্র","366":"স্ব","367":"স্ম","368":"স্র","369":"স্ত্র","381":"গু","382":"ন্তু","383":"নু","384":"সু","385":"রু","386":"রূ","387":"দু","388":"শু","389":"হৃ","390":"হু","399":"ন্দু","404":"ধ্রু","419":"কু"};
+const H=['ভোটার ক্রমিক নং','ভোটার আইডি নং','ভোটারের নাম','পিতা/স্বামীর নাম','সম্পর্ক','মাতার নাম','জন্ম তারিখ','ওয়ার্ড','ঠিকানা','লিঙ্গ','পেশা'];
+const num=s=>+String(s).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
+function fix(g,extra,unk){
+ const t=g.map(i=>extra[i]||M[i]||(unk.add(i),'⟦'+i+'⟧')),o=[];
+ const cluster=i=>{let s=t[i++]||'';while(i<t.length&&(s.endsWith('্')||(t[i].startsWith('্'))))s+=t[i++];return[s,i]};
+ for(let i=0;i<t.length;){
+  const c=t[i];
+  if(c==='ি'||c==='ে'||c==='ৈ'){const[s,j]=cluster(i+1);o.push(s+c);i=j}
+  else if(c==='র্'&&g[i]===206){let k=o.length-1;while(k>0&&/^[ািীুূৃেৈোৌঁংঃৗ]+$/.test(o[k]))k--;if(k>=0)o[k]='র্'+o[k];i++}
+  else{const[s,j]=cluster(i);o.push(s);i=j}
+ }
+ return o.join('').normalize('NFC');
+}
+async function parse(buf,extra){
+ const L=PDFLib,doc=await L.PDFDocument.load(buf,{ignoreEncryption:true}),unk=new Set(),rows=[],head=[];
+ for(const page of doc.getPages()){
+  let c=page.node.Contents();if(!c)continue;
+  const parts=c instanceof L.PDFArray?c.asArray().map(r=>doc.context.lookup(r)):[c];
+  const src=parts.map(p=>{const b=L.decodePDFRawStream(p).decode();let s='';for(const x of b)s+=String.fromCharCode(x);return s}).join('\n');
+  const lines=[];
+  for(const bt of src.matchAll(/\bBT\b([\s\S]*?)\bET\b/g)){
+   let x=0,y=0,cur=null;
+   for(const m of bt[1].matchAll(/([-\d.]+) ([-\d.]+) Td|<([0-9a-fA-F]+)>\s*Tj/g)){
+    if(m[1]){x+=+m[1];y+=+m[2];cur=null}
+    else{const g=m[3].match(/..../g).map(h=>parseInt(h,16));if(cur)cur.g.push(...g);else lines.push(cur={x,y,g})}
+   }
+  }
+  lines.forEach(l=>l.s=fix(l.g,extra,unk).trim());
+  head.push(...lines.map(l=>l.s));
+  const starts=lines.filter(l=>/^[০-৯]{3,}\./.test(l.s));
+  for(const col of [...new Set(starts.map(l=>Math.round(l.x)))]){
+   let r=null,last='';
+   for(const l of lines.filter(l=>Math.abs(l.x-col)<3).sort((a,b)=>b.y-a.y)){
+    const s=l.s;let m;
+    if(m=s.match(/^([০-৯]{3,})\.\s*(?:নাম:\s*)?(.*)/)){rows.push(r={n:m[1],name:m[2],y:l.y,mig:!m[2]});last='name'}
+    else if(!r||!s||r.y-l.y>75)continue;
+    else if(s.includes('মাইগ্রেট'))r.mig=1;
+    else if(m=s.match(/^ভোটার নং:\s*(.*)/))r.id=m[1],last='id';
+    else if(m=s.match(/^(পিতা|স্বামী):\s*(.*)/))r.rel=m[1],r.father=m[2],last='father';
+    else if(m=s.match(/^মাতা:\s*(.*)/))r.mother=m[1],last='mother';
+    else if(m=s.match(/^পেশা:\s*(.*?),?\s*জন্ম তারিখ:\s*(.*)/))r.job=m[1],r.dob=m[2],last='dob';
+    else if(m=s.match(/^ঠিকানা:\s*(.*)/))r.addr=m[1],last='addr';
+    else r[last]+=' '+s;
+   }
+  }
+ }
+ rows.sort((a,b)=>num(a.n)-num(b.n));
+ const all=head.join('\n'),ward=(all.match(/ওয়ার্ড নম্বর[^:\n]*:\s*([০-৯]+)/)||[])[1]||'';
+ const female=/\(মহিলা\)|^মহিলা$/m.test(all),total=(all.match(/মোট (?:পুরুষ|মহিলা) ভোটার সংখ্যা\s*([০-৯]+)/)||[])[1];
+ const issues=[],ids=new Set();
+ rows.forEach((r,i)=>{
+  const bad=w=>issues.push('ক্রমিক '+r.n+': '+w);
+  if(num(r.n)!==i+1&&(!i||num(r.n)!==num(rows[i-1].n)+1))bad('আগে ক্রমিক বাদ পড়েছে');
+  if(r.mig)return;
+  if(!/^[০-৯]{12}$/.test(r.id))bad('আইডি ১২ অঙ্কের নয়');else if(ids.has(r.id))bad('একই আইডি দুবার');ids.add(r.id);
+  if(!/^\d\d\/\d\d\/\d{4}$/.test(String(r.dob).replace(/[০-৯]/g,num)))bad('জন্ম তারিখ দেখুন');
+  if(!r.name||!r.father||!r.mother)bad('কোনো নাম খালি');
+ });
+ const live=rows.filter(r=>!r.mig).length;
+ const data=rows.map(r=>r.mig?[r.n,'—','মাইগ্রেট হয়েছে']:[r.n,r.id,r.name,r.father,r.rel,r.mother,String(r.dob).replace(/\//g,'.'),ward,r.addr,female?'মহিলা':'পুরুষ',r.job]);
+ return{data,issues,unk:[...unk],live,total:total&&num(total),lines:head};
+}
+/*END*/
+if(typeof document!=='undefined'){
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let buf,res,name,extra={};try{extra=JSON.parse(localStorage.glyphs||'{}')}catch(e){}
+async function run(){
+ $('r').textContent='পড়া হচ্ছে…';$('x').hidden=true;$('t').innerHTML=$('u').innerHTML='';
+ try{res=await parse(buf,extra);if(!res.data.length)throw 0}catch(e){$('r').innerHTML='<p class="w">এই পিডিএফ থেকে কোনো ভোটার পাওয়া যায়নি। নির্বাচন কমিশনের মূল (স্ক্যান নয়) পিডিএফ দিন।</p>';return}
+ const{data,issues,unk,live,total}=res,ok=!issues.length&&!unk.length&&total===live;
+ $('r').innerHTML=`<p class="${ok?'':'w'}"><b>মোট সারি ${data.length}, ভোটার ${live}, মাইগ্রেট ${data.length-live}।</b> কভার পাতার সংখ্যা: ${total??'পাওয়া যায়নি'}। ${ok?'স্বয়ংক্রিয় যাচাইয়ে গরমিল নেই।':'নিচের বিষয়গুলো মূল পিডিএফের সাথে মিলিয়ে দেখুন।'}</p>`+issues.map(i=>'<div class="w">'+esc(i)+'</div>').join('');
+ if(unk.length){$('u').innerHTML='<p class="w">কিছু নতুন যুক্তাক্ষর চেনা যায়নি। উদাহরণটি পিডিএফে দেখে ⟦ ⟧ চিহ্নের জায়গার অক্ষরটি লিখুন।</p>'+unk.map(g=>`<div>⟦${g}⟧ <input type="text" data-g="${g}"> ${esc(res.lines.find(s=>s.includes('⟦'+g+'⟧')))}</div>`).join('')+'<button id="k">অক্ষর বসান</button>';
+  $('k').onclick=()=>{document.querySelectorAll('[data-g]').forEach(i=>{if(i.value)extra[i.dataset.g]=i.value.trim()});try{localStorage.glyphs=JSON.stringify(extra)}catch(e){}run()}}
+ $('t').innerHTML='<tr>'+H.map(h=>'<th>'+h).join('')+'</tr>'+data.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)).join('')).join('');
+ $('x').hidden=false;
+}
+$('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;name=f.name.replace(/\.pdf$/i,'');buf=await f.arrayBuffer();run()};
+$('x').onclick=async()=>{
+ const ws=XLSX.utils.aoa_to_sheet([H,...res.data]);ws['!cols']=[12,18,22,24,8,22,12,6,50,8,18].map(wch=>({wch}));ws['!autofilter']={ref:ws['!ref']};
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ভোটার তালিকা');
+ const blob=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})]),fn=name+'.xlsx';
+ const d=window.claude&&claude.use?await claude.use('downloads'):null;
+ if(d){try{await d.save({filename:fn,data:blob})}catch(e){$('r').insertAdjacentHTML('beforeend','<p class="w">ডাউনলোড হয়নি। আবার বোতামটি চাপুন।</p>')}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click()}
+};
+}
+</script>
