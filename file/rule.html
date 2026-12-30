@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>আইন খোঁজ — আইন, বিধি ও এসআরও অনুসন্ধান</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap">
 <style>
 :root{--bg:#f5f7f6;--card:#fff;--ink:#0f1f19;--mut:#566a61;--line:#dfe7e3;--acc:#00694b;--acc2:#e6f4ee;--red:#c4243a;--mark:#ffe58a;--shadow:0 1px 2px #0b2a1d0d,0 8px 24px #0b2a1d0d}
 [data-theme=dark]{--bg:#0c1210;--card:#151e1a;--ink:#e9f1ed;--mut:#9cb0a6;--line:#27342e;--acc:#3cc096;--acc2:#143329;--red:#ff6b7d;--mark:#6e5600;--shadow:none}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:1rem/1.85 "Hind Siliguri","Noto Sans Bengali","SolaimanLipi","Nirmala UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body{font:1rem/1.85 "Noto Sans Bengali","SolaimanLipi","Nirmala UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 14px}
 button:hover{border-color:var(--acc)}button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}[data-theme=dark] button.p{color:#06140f}
@@ -53,12 +53,20 @@ mark{background:var(--mark);color:inherit;border-radius:3px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0d2a21;color:#fff;padding:8px 18px;border-radius:12px;z-index:20;display:none;width:max-content;max-width:92vw}
 @media(max-width:850px){header{position:static}header small{display:none}nav{margin:0}.app{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}.fl{display:flex;flex-wrap:wrap;gap:2px}.fl h3{width:100%}.fl button{width:auto}.card{padding:14px}.vb{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.sb{flex-wrap:wrap}.sb input{flex-basis:100%}.hero .sb button{width:100%}}
 @media print{header,aside,.hero,.noprint,#toast{display:none!important}.app{display:block;padding:0}body{background:#fff;color:#000}.card{box-shadow:none}}
+[data-face=serif] body{font-family:"Noto Serif Bengali","Noto Sans Bengali",serif}
+#login{position:fixed;inset:0;z-index:15;background:#0008;display:none;place-items:center;padding:16px}#login.on{display:grid}
+#login form{width:min(380px,100%);margin:0}#login input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink)}
+[hidden]{display:none!important}.viewer-only [data-a=save]{display:none}
+.card{min-width:0;overflow-wrap:anywhere}main{min-width:0}.doc .row>*{min-width:0;max-width:100%}button{overflow-wrap:normal}
+th,td{overflow-wrap:normal}th{white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}.stat b{display:block;font-size:1.6rem;color:var(--acc)}.stat span{color:var(--mut);font-size:.9rem}
 </style></head><body>
 <header><h1><i></i><span data-t="brand"></span></h1><small data-t="sub"></small>
-<nav><button data-a="nav" data-v="home">🔍 <span data-t="nsearch"></span></button><button data-a="nav" data-v="lib">📚 <span data-t="ndocs"></span></button><button data-a="nav" data-v="saved">⭐ <span data-t="nsaved"></span></button><button data-a="nav" data-v="help">ℹ️ <span data-t="nhelp"></span></button><button data-a="lang">🌐 <span data-t="nlang"></span></button><button data-a="font" data-i="-1" aria-label="ছোট লেখা">A−</button><button data-a="font" data-i="1" aria-label="বড় লেখা">A+</button><button data-a="theme" aria-label="theme">🌓</button></nav></header>
+<nav><button data-a="nav" data-v="home">🔍 <span data-t="nsearch"></span></button><button data-a="nav" data-v="lib">📚 <span data-t="ndocs"></span></button><button data-a="nav" data-v="saved">⭐ <span data-t="nsaved"></span></button><button data-a="nav" data-v="help">ℹ️ <span data-t="nhelp"></span></button><button data-a="lang">🌐 <span data-t="nlang"></span></button><button data-a="font" data-i="-1" aria-label="ছোট লেখা">A−</button><button data-a="font" data-i="1" aria-label="বড় লেখা">A+</button><button data-a="digits" data-t="digitsb"></button><button data-a="face" data-t="faceb"></button><button data-a="theme" aria-label="theme">🌓</button><button data-a="admin" id="adm" hidden></button></nav></header>
 <div class="app"><aside><small id="status" role="status"></small><div class="fl" id="filters"></div></aside><main id="main">…</main></div>
 <div id="viewer"><div class="vh row"><button data-a="close">✕ <span data-t="close"></span></button><b id="vt" class="sp"></b><span id="vbadge"></span><button data-a="prev">‹ <span data-t="prev"></span></button><button data-a="next"><span data-t="next"></span> ›</button><button data-a="zout" aria-label="zoom out">−</button><button data-a="zin" aria-label="zoom in">＋</button><button class="p" data-a="save" data-t="savefix"></button></div>
 <div class="vb"><div id="vimg"></div><div><textarea id="vtext" aria-label="text"></textarea></div></div></div>
+<div id="login"><form id="lf" class="card"><h3 id="lt" data-t="pass"></h3><div class="row" style="margin:12px 0;flex-wrap:nowrap"><input id="pw" type="password" autocomplete="current-password" required><button type="button" data-a="eye" data-t="showpw" aria-pressed="false"></button></div><div class="row"><button class="p" data-t="enter"></button><button type="button" data-a="lclose" data-t="close"></button></div></form></div>
 <div id="toast" role="alert"></div>
 <script>
 /* ===== বিজয় → ইউনিকোড ===== */
@@ -377,7 +385,9 @@ function searchUnits(units,q){
   return {res:res.filter(r=>r.score>best*0.12),all:groups.flat(),missing:terms.filter((_,i)=>!df[i]&&!rows.some(r=>r.tf[i].h))};
 }
 const L={
-bn:{brand:'আইন খোঁজ',sub:'আইন, বিধি ও এসআরও সহায়ক',nsearch:'অনুসন্ধান',ndocs:'নথিপত্র',nsaved:'সংরক্ষিত',nhelp:'সাহায্য ও ব্যাকআপ',ntheme:'আলো / অন্ধকার',nlang:'English',close:'বন্ধ',prev:'আগের',next:'পরের',savefix:'সংশোধন রাখুন',
+bn:{panel:'অ্যাডমিন প্যানেল',firstpw:'প্রথমবার একটি পাসওয়ার্ড ঠিক করুন (কমপক্ষে ৬ অক্ষর)। এরপর নথি যোগ, সম্পাদনা ও মুছতে এই পাসওয়ার্ড লাগবে।',needlogin:'নথি যোগ, সম্পাদনা, আপডেট ও মুছতে পাসওয়ার্ড দিয়ে প্রবেশ করুন।',setpw:'নতুন পাসওয়ার্ড ঠিক করুন',chpw:'পাসওয়ার্ড বদলান',newpw:'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',shortpw:'কমপক্ষে ৬ অক্ষর দিন',sdocs:'নথি',spages:'মোট পাতা',sleft:'পড়া বাকি',sunpub:'লাইভ হয়নি',localnote:'ফাইলটি সরাসরি খোলা আছে: তথ্য শুধু এই ডিভাইসে থাকছে। এই পাসওয়ার্ড শুধু সাধারণ সুরক্ষা, শক্ত নিরাপত্তা নয়।',noserver:'অ্যাডমিন লগইন চালু হয় সাইটটি প্রকাশ করার পর। এখন ফাইলটি সরাসরি খোলা আছে, তাই সব তথ্য শুধু এই ডিভাইসে থাকছে।',login:'অ্যাডমিন',logout:'লগআউট',pass:'অ্যাডমিন পাসওয়ার্ড',showpw:'পাসওয়ার্ড দেখুন',enter:'প্রবেশ',wrongpass:'ভুল পাসওয়ার্ড বা সংযোগ সমস্যা',publishing:'সার্ভারে পাঠানো হচ্ছে',published:'লাইভ হয়েছে: ',pubfail:'সার্ভারে পাঠানো যায়নি: ',replace:'আপডেট ভার্সন দিন',replaced:'নতুন ভার্সন বসানো হয়েছে।',unpublished:'এখনো লাইভ হয়নি',live:'✓ লাইভ',localonly:'শুধু এই ডিভাইসে',publishnow:'অসম্পূর্ণ অবস্থায়ই লাইভ করুন',dl:'PDF নামান',deleted:'মুছে ফেলা হয়েছে।',translate:'বাংলায় অনুবাদ দেখুন',translating:'অনুবাদ হচ্ছে',mt:'যান্ত্রিক অনুবাদ (ভুল থাকতে পারে; ইংরেজি মূল লেখাই চূড়ান্ত)',notrans:'এই ব্রাউজারে অনুবাদ নেই। সার্ভার চালু করলে বা নতুন Chrome ব্যবহার করলে পাবেন।',nodocs:'এখনো কোনো নথি প্রকাশ করা হয়নি।',digitsb:'১২৩ ⇄ 123',faceb:'অক্ষর',
+h_server:'<b>গোপনীয়তা</b><p>অ্যাডমিন প্রকাশিত PDF ও লেখা সার্ভারে থাকে এবং এই সাইটের যে কোনো দর্শক তা দেখতে পারেন। আপনার নোট, সংরক্ষিত অংশ ও সার্চ ইতিহাস শুধু এই ব্রাউজারে থাকে। অনুবাদ চাইলে সেই অংশ অনুবাদের জন্য সার্ভারে যেতে পারে।</p>',
+brand:'আইন খোঁজ',sub:'আইন, বিধি ও এসআরও সহায়ক',nsearch:'অনুসন্ধান',ndocs:'নথিপত্র',nsaved:'সংরক্ষিত',nhelp:'সাহায্য ও ব্যাকআপ',ntheme:'আলো / অন্ধকার',nlang:'English',close:'বন্ধ',prev:'আগের',next:'পরের',savefix:'সংশোধন রাখুন',
 ask:'কী জানতে চান?',ph:'যেমন: বেতন কর্তন, ছুটি, ধারা ৪১',find:'খুঁজুন',start:'শুরু করতে PDF যোগ করুন',add:'নতুন PDF যোগ করুন',drophelp:'আইন, বিধি, এসআরও — একসাথে অনেকগুলো বেছে নিন বা টেনে ছাড়ুন',
 report:'অনুসন্ধান প্রতিবেদন',copy:'কপি',print:'প্রিন্ট / PDF',ai:'AI-এর জন্য কপি',aihelp:'প্রশ্ন ও ধারাগুলো কপি হবে; যেকোনো AI-তে পেস্ট করে সহজ ব্যাখ্যা নিতে পারেন',aiprompt:'নিচের ধারাগুলোর ভিত্তিতে "%q" বিষয়টি সহজ বাংলায় বুঝিয়ে দিন। আইনের নাম ও ধারা নম্বর উল্লেখ করুন। দেওয়া লেখার বাইরে কিছু যোগ করবেন না।',aidone:'কপি হয়েছে। AI-তে পেস্ট করলে লেখাটি সেই সেবার কাছে যাবে।',
 law:'আইন / নথি',sec:'ধারা',subject:'বিষয়',pdfpage:'পিডিএফ পাতা',page:'পাতা',original:'মূল পাতা দেখুন',save:'রাখুন',facts:'সংখ্যা ও সময়সীমা আছে এমন বাক্য',full:'সম্পূর্ণ ধারা পড়ুন',more:'আরও দেখুন',general:'এটি সাধারণ ধারণা, আপনার নথির লেখা নয়। বিধান জানতে নিচের ধারাগুলো পড়ুন।',
@@ -390,7 +400,9 @@ savedok:'সংরক্ষণ হয়েছে।',copied:'সূত্রস
 h_use:'<b>ব্যবহার</b><p>১) নথিপত্রে PDF যোগ করুন। ২) বিষয় লিখে খুঁজুন: “বেতন কর্তন”, “ছুটি”, “ধারা ৪১”। ৩) সারণির সারিতে চাপলে সেই ধারায় যাবেন। ৪) “মূল পাতা দেখুন” দিয়ে মিলিয়ে নিন; ভুল থাকলে শুধরে রাখুন।</p>',
 h_priv:'<b>গোপনীয়তা</b><p>PDF, লেখা ও নোট এই ব্রাউজারেই থাকে। PDF/OCR পড়ার কোড ও অক্ষরের ফন্ট ইন্টারনেট থেকে নামে। “AI-এর জন্য কপি” করে বাইরে পেস্ট করলে সেই লেখা বাইরে যাবে।</p>',
 h_limit:'<b>সীমাবদ্ধতা</b><p>ফন্ট রূপান্তর ও OCR-এ ভুল থাকতে পারে, ধারা ভাগেও গরমিল হতে পারে। মূল পাতার ছবিই চূড়ান্ত। যে সংশোধনী যোগ করা হয়নি, টুল তা জানে না।</p>'},
-en:{brand:'Ain Khoj',sub:'Acts, rules & SRO assistant',nsearch:'Search',ndocs:'Documents',nsaved:'Saved',nhelp:'Help & backup',ntheme:'Light / dark',nlang:'বাংলা',close:'Close',prev:'Previous',next:'Next',savefix:'Save correction',
+en:{panel:'Admin panel',firstpw:'First time: choose a password (at least 6 characters). You will need it to add, edit or delete documents.',needlogin:'Sign in with the password to add, edit, update or delete documents.',setpw:'Choose a new password',chpw:'Change password',newpw:'New password (at least 6 characters)',shortpw:'Use at least 6 characters',sdocs:'Documents',spages:'Total pages',sleft:'Left to read',sunpub:'Not live',localnote:'This file is opened directly: data stays on this device. This password is basic protection, not strong security.',noserver:'Admin sign-in works once the site is published on Cloudflare. This file is opened directly, so everything stays on this device.',login:'Admin',logout:'Log out',pass:'Admin password',showpw:'Show password',enter:'Sign in',wrongpass:'Wrong password or connection problem',publishing:'Uploading',published:'Now live: ',pubfail:'Upload failed: ',replace:'Upload new version',replaced:'New version in place.',unpublished:'Not live yet',live:'✓ Live',localonly:'This device only',publishnow:'Publish incomplete',dl:'Download PDF',deleted:'Deleted.',translate:'Show Bangla translation',translating:'Translating',mt:'Machine translation (may be wrong; the English original prevails)',notrans:'No translator in this browser. Set up the server or use a recent Chrome.',nodocs:'No documents published yet.',digitsb:'১২৩ ⇄ 123',faceb:'Font',
+h_server:'<b>Privacy</b><p>Published PDFs and their text are stored on the server and any visitor can read them. Notes, saved passages and search history stay in this browser. A passage you translate may be sent to the server.</p>',
+brand:'Ain Khoj',sub:'Acts, rules & SRO assistant',nsearch:'Search',ndocs:'Documents',nsaved:'Saved',nhelp:'Help & backup',ntheme:'Light / dark',nlang:'বাংলা',close:'Close',prev:'Previous',next:'Next',savefix:'Save correction',
 ask:'What do you want to know?',ph:'e.g. leave, wage deduction, section 41',find:'Search',start:'Add PDFs to begin',add:'Add PDFs',drophelp:'Acts, rules, SROs: choose several at once or drop them here',
 report:'Search report',copy:'Copy',print:'Print / PDF',ai:'Copy for AI',aihelp:'Copies your question and the sections so you can paste them into any AI for a plain explanation',aiprompt:'Using only the sections below, explain "%q" in simple English. Cite the law and section numbers. Add nothing that is not in the text.',aidone:'Copied. Pasting it into an AI sends the text to that service.',
 law:'Law / document',sec:'Section',subject:'Subject',pdfpage:'PDF page',page:'Page',original:'View original page',save:'Save',facts:'Sentences with figures and time limits',full:'Read the full section',more:'Show more',general:'General background, not text from your documents. Read the sections below for the actual provisions.',
@@ -406,6 +418,159 @@ h_limit:'<b>Limits</b><p>Font conversion, OCR and section splitting can be wrong
 let lang='bn';
 const t=k=>L[lang][k]??k;
 const num=n=>lang==='bn'?en2bn(n):String(n);
+/* ===== সার্ভার সিঙ্ক, অ্যাডমিন, অনুবাদ ===== */
+const API=location.pathname.replace(/[^/]*$/,'')+'api/rule';
+let SERVER=false,pass='',publishing=false,replaceId=null;
+try{pass=sessionStorage.getItem('ak_p')||''}catch{}
+const isAdmin=()=>!!pass;
+const PART=750*1024;
+let setupNote='';
+const toB64=async blob=>(await b64(blob)).split(',')[1]||'';
+const fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const newKey=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function api(action,{params='',body,type='application/json',admin=false}={}){
+  const r=await fetch(`${API}?action=${action}${params}`,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'content-type':type}),...(admin?{'x-admin-pass':encodeURIComponent(pass)}:{})},body});
+  if(!r.ok){
+    let why='HTTP '+r.status;try{why=(await r.json()).error||why}catch{}
+    if(r.status===401&&admin)logout();
+    throw new Error(why);
+  }
+  return r;
+}
+async function download_(key,parts){
+  const out=[];
+  for(let i=0;i<parts;i++)out.push(fromB64(await (await api('chunk',{params:`&key=${key}&n=${i}`})).text()));
+  return new Blob(out,{type:'application/pdf'});
+}
+async function upload(blob){
+  const key=newKey(),parts=Math.max(1,Math.ceil(blob.size/PART));
+  for(let i=0;i<parts;i++){
+    await api('put',{params:`&key=${key}&n=${i}`,body:await toB64(blob.slice(i*PART,(i+1)*PART)),type:'text/plain',admin:true});
+    $('#status').textContent=`${t('publishing')} ${num(i+1)}/${num(parts)}`;
+  }
+  return {key,parts};
+}
+/* ফাইল: আগে এই ডিভাইস থেকে, না থাকলে সার্ভার থেকে */
+async function getFile(d){
+  const k=d.fk||d.id;
+  let b=await tx('files','readonly',s=>s.get(k));
+  if(!b&&d.pk){b=await download_(d.pk,d.pp);await tx('files','readwrite',s=>s.put(b,d.pk));d.fk=d.pk;await saveDoc(d)}
+  return b;
+}
+const META=['title','type','dept','sro','lawNo','file','size','added'];
+async function publishDirty(){
+  if(!SERVER||!pass||publishing)return;publishing=true;
+  try{
+    for(const d of docs.filter(d=>d.dirty)){
+      if(d.pages.some(p=>p.method==='pending')&&!d.force)continue;
+      const stamp=d.stamp;
+      let pk=d.pk,pp=d.pp;
+      if(!pk){const u=await upload(await getFile(d));pk=u.key;pp=u.parts}
+      const g=await upload(new Blob([JSON.stringify(d.pages)]));
+      await api('commit',{body:JSON.stringify({id:d.id,meta:Object.fromEntries(META.map(k=>[k,d[k]])),pk,pp,gk:g.key,gp:g.parts}),admin:true});
+      Object.assign(d,{pk,pp,gk:g.key,gp:g.parts,force:false});
+      if(d.stamp===stamp)d.dirty=false;
+      await saveDoc(d);toast(t('published')+d.title);
+    }
+  }catch(e){console.error(e);toast(t('pubfail')+e.message)}
+  publishing=false;status();render();
+}
+let publishTimer;
+async function changed(d){
+  d.dirty=true;d.stamp=Date.now();chunks=null;await saveDoc(d);
+  clearTimeout(publishTimer);publishTimer=setTimeout(publishDirty,800);
+}
+let syncing=false;
+async function sync(){
+  if(syncing)return;syncing=true;
+  try{
+    const r=await fetch(API+'?action=list',{cache:'no-store'});
+    const j=r.ok?await r.json():null;
+    if(!Array.isArray(j?.docs))throw new Error('no api');
+    const first=!SERVER;SERVER=true;let any=first;
+    if(j.setup&&setupNote!==j.setup){setupNote=j.setup;any=true;toast(j.setup)}else if(!j.setup)setupNote='';
+    for(const s of j.docs){
+      const d=docs.find(x=>x.id===s.id);
+      if(d?.dirty)continue;
+      if(!d||d.gk!==s.gk){
+        const pages=JSON.parse(await (await download_(s.gk,s.gp)).text());
+        const n={...s,pages,v:2,fk:s.pk};
+        if(d&&(d.fk||d.id)!==s.pk)await tx('files','readwrite',x=>x.delete(d.fk||d.id));
+        await saveDoc(n);if(d)docs[docs.indexOf(d)]=n;else docs.push(n);any=true;
+      }else if(META.some(k=>d[k]!==s[k])){Object.assign(d,Object.fromEntries(META.map(k=>[k,s[k]])));await saveDoc(d);any=true}
+    }
+    for(const d of docs.filter(d=>d.gk&&!d.dirty&&!j.docs.some(s=>s.id===d.id))){
+      docs.splice(docs.indexOf(d),1);await tx('docs','readwrite',x=>x.delete(d.id));await tx('files','readwrite',x=>x.delete(d.fk||d.id));any=true;
+    }
+    if(any){chunks=null;if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&!V)render()}
+  }catch(e){console.info('local mode',e.message)}
+  syncing=false;
+}
+async function removeDoc(d){
+  if(SERVER&&d.gk)await api('delete',{body:JSON.stringify({id:d.id}),admin:true});
+  docs=docs.filter(x=>x!==d);chunks=null;
+  await tx('docs','readwrite',s=>s.delete(d.id));await tx('files','readwrite',s=>s.delete(d.fk||d.id));
+}
+/* নতুন ভার্সন দিয়ে পুরোনোটি বদল */
+async function replaceDoc(d,f){
+  try{
+    const head=new TextDecoder('latin1').decode(await f.slice(0,1024).arrayBuffer());
+    if(!head.includes('%PDF'))throw new Error(t('notpdf'));
+    const pdf=await openPdf(f),pages=await readPages(pdf,f.name),g=guessMeta(f.name,pages),info=lawInfo(pages),fk=newKey();
+    await tx('files','readwrite',s=>s.put(new Blob([f],{type:'application/pdf'}),fk));
+    await tx('files','readwrite',s=>s.delete(d.fk||d.id));
+    Object.assign(d,{pages,file:f.name,size:f.size,added:Date.now(),fk,pk:null,pp:null,sro:g.sro||d.sro,lawNo:info.no||d.lawNo,sroChecked:false});
+    await changed(d);render();toast(t('replaced'));runQueue();
+  }catch(e){console.error(e);failures.push({name:f.name,why:e.message});render()}
+}
+/* --- অ্যাডমিন লগইন --- */
+function loginBox(){$('#lt').dataset.t=!SERVER&&!ls.get('lp','')?'setpw':'pass';$('#lt').textContent=t($('#lt').dataset.t);const m=$('#login');m.classList.add('on');$('#pw').value='';$('#pw').type='password';$('#pw').focus()}
+async function login(){
+  pass=$('#pw').value;
+  try{
+    if(SERVER)await api('login',{body:'{}',admin:true});
+    else{
+      const saved=ls.get('lp','');
+      if(!saved){if(pass.length<6)throw new Error(t('shortpw'));ls.set('lp',await localHash(pass))}
+      else if(await localHash(pass)!==saved)throw new Error(t('wrongpass'));
+      pass='local';
+    }try{sessionStorage.setItem('ak_p',pass)}catch{}$('#login').classList.remove('on');view='admin';render();publishDirty();runQueue()}
+  catch(e){pass='';toast(e.message)}
+}
+function logout(){pass='';try{sessionStorage.removeItem('ak_p')}catch{}render()}
+/* --- অনুবাদ --- */
+const translations=new Map();
+const isEnglish=s=>(s.match(/[A-Za-z]/g)||[]).length>(s.match(/[\u0980-\u09FF]/g)||[]).length*2&&/[a-z]{4}/.test(s);
+function cut(s,max=900){
+  const out=[];let cur='';
+  for(const part of s.split(/(?<=[.;:])\s+|\n/)){
+    if((cur+' '+part).length>max&&cur){out.push(cur);cur=''}
+    cur=(cur+' '+part).trim();
+    while(cur.length>max){out.push(cur.slice(0,max));cur=cur.slice(max)}
+  }
+  if(cur)out.push(cur);return out;
+}
+async function translate(text){
+  let local=null;
+  try{if(!SERVER&&'Translator' in self){const o={sourceLanguage:'en',targetLanguage:'bn'};if(await Translator.availability(o)!=='unavailable')local=await Translator.create(o)}}catch(e){console.warn(e)}
+  if(!local&&!SERVER)throw new Error(t('notrans'));
+  const out=[];
+  for(const c of cut(text)){
+    out.push(local?await local.translate(c):(await (await api('translate',{body:JSON.stringify({text:c})})).json()).text);
+    toast(`${t('translating')} ${num(out.length)}`);
+  }
+  return out.join('\n');
+}
+/* ===== অ্যাডমিন প্যানেল ===== */
+const localHash=async p=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ainkhoj:'+p)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function adminView(){
+  if(!pass)return `<h2>🛠 ${t('panel')}</h2><div class="card"><p>${t(!SERVER&&!ls.get('lp','')?'firstpw':'needlogin')}</p><p style="margin-top:12px"><button class="p" data-a="signin">🔐 ${t(!SERVER&&!ls.get('lp','')?'setpw':'enter')}</button></p></div>`;
+  const pages=docs.reduce((a,d)=>a+d.pages.length,0),left=docs.reduce((a,d)=>a+d.pages.filter(p=>p.method==='pending').length,0);
+  const stat=(n,k)=>`<div class="stat"><b>${num(n)}</b><span>${t(k)}</span></div>`;
+  return `<div class="row"><h2 class="sp">🛠 ${t('panel')}</h2><button data-a="export">${t('export')}</button><button data-a="import">${t('import')}</button><input id="imp" type="file" accept=".json" hidden>${SERVER?'':`<button data-a="chpw">${t('chpw')}</button>`}<button data-a="logout">🔓 ${t('logout')}</button></div>
+  <div class="stats">${stat(docs.length,'sdocs')}${stat(pages,'spages')}${stat(left,'sleft')}${SERVER?stat(docs.filter(d=>d.dirty||!d.gk).length,'sunpub'):''}</div>
+  ${SERVER?'':`<p class="mut" style="margin-top:8px">${t('localnote')}</p>`}${libView(true)}`;
+}
 
 const CDN='https://cdn.jsdelivr.net/npm/';
 let PDF_BASE=CDN+'pdfjs-dist@6.2.108/';
@@ -419,7 +584,6 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('ainKhoj',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs',{keyPath:'id'});r.result.createObjectStore('files')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(store,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)});
 const saveDoc=d=>tx('docs','readwrite',s=>s.put(d));
-const getFile=id=>tx('files','readonly',s=>s.get(id));
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('ak_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ak_'+k,JSON.stringify(v))}catch{}}};
 /* --- PDF পড়া --- */
 async function lib(){
@@ -457,35 +621,55 @@ async function ocrWorker(){
   if(!ocrW){
     if(!window.Tesseract)await loadScript(CDN+'tesseract.js@5.1.1/dist/tesseract.min.js');
     ocrW=await Tesseract.createWorker(['ben','eng']);
-    await ocrW.setParameters({preserve_interword_spaces:'1'});
+    await ocrW.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'});
   }
   return ocrW;
 }
+/* OCR: বড় আকারে ছবি, সাদা-কালো করে পড়া; আস্থা কম হলে ধূসর ছবিতে আবার */
+function cleanImage(c,binary){
+  const x=c.getContext('2d'),im=x.getImageData(0,0,c.width,c.height),p=im.data,h=new Array(256).fill(0),n=p.length/4,g=new Uint8Array(n);
+  for(let i=0;i<n;i++){g[i]=(p[i*4]*299+p[i*4+1]*587+p[i*4+2]*114)/1000;h[g[i]]++}
+  let sum=h.reduce((a,v,i)=>a+v*i,0),sb=0,wb=0,best=0,th=160;
+  for(let i=0;i<256;i++){wb+=h[i];if(!wb||wb===n)continue;sb+=h[i]*i;const d=sb/wb-(sum-sb)/(n-wb),v=wb*(n-wb)*d*d;if(v>best){best=v;th=i}}
+  for(let i=0;i<n;i++){const v=binary?(g[i]>th?255:0):g[i];p[i*4]=p[i*4+1]=p[i*4+2]=v}
+  x.putImageData(im,0,0);
+}
+async function ocrPage(w,pdf,n){
+  const scale=Math.min(4.2,2500/(await pdf.getPage(n)).getViewport({scale:1}).width);
+  let best=null;
+  for(const binary of [true,false]){
+    const c=await renderPage(pdf,n,scale);cleanImage(c,binary);
+    const {data}=await w.recognize(c);c.width=c.height=0;
+    if(!best||data.confidence>best.confidence)best=data;
+    if(best.confidence>=82)break;
+  }
+  return best;
+}
 async function runQueue(){
-  if(queueRunning)return;queueRunning=true;
+  if(queueRunning||!isAdmin())return;queueRunning=true;
   let failed=false;
   for(const d of [...docs]){
     if(!d.pages.some(p=>p.method==='pending'))continue;
     try{
-      const pdf=await openPdf(await getFile(d.id)),w=await ocrWorker();
+      const pdf=await openPdf(await getFile(d)),w=await ocrWorker(),pages=d.pages;
       for(let i=0;i<d.pages.length;i++){
         const p=d.pages[i];
-        if(p.method!=='pending'||!docs.includes(d))continue;
+        if(p.method!=='pending'||!docs.includes(d)||d.pages!==pages||!isAdmin())continue;
         progress={id:d.id,page:i+1,total:d.pages.length};status();
-        const c=await renderPage(pdf,i+1,2.6),{data}=await w.recognize(c);
-        c.width=c.height=0;
-        if(!docs.includes(d))break;
+        const data=await ocrPage(w,pdf,i+1);
+        if(!docs.includes(d)||d.pages!==pages)break;
         if(p.method!=='pending')continue;
         p.text=data.text.normalize('NFC').trim();p.method='ocr';p.conf=Math.round(data.confidence);
         if(!d.sroChecked&&i<2){const g=guessMeta(d.file,d.pages);if(g.sro&&!d.sro)d.sro=g.sro;if(!d.userMeta){if(g.type!=='অন্যান্য')d.type=g.type;if(g.dept!=='অন্যান্য')d.dept=g.dept}}
         chunks=null;Object.assign(d,{lawNo:d.lawNo||lawInfo(d.pages).no});await saveDoc(d);
+        if(d.gk||SERVER)await changed(d);
       }
       await pdf.destroy?.();
     }catch(e){console.error(e);failed=true;break}
   }
-  queueRunning=false;progress={};status();
+  queueRunning=false;progress={};status();publishDirty();
   if(failed)toast(t('noocr'));
-  else if(docs.some(d=>d.pages.some(p=>p.method==='pending')))runQueue();
+  else if(isAdmin()&&docs.some(d=>d.pages.some(p=>p.method==='pending')))runQueue();
   if(view==='lib')render();
 }
 function status(){
@@ -505,20 +689,20 @@ async function addNow(list){
       toast(t('reading')+' '+f.name);
       const pdf=await openPdf(f),pages=await readPages(pdf,f.name);
       const g=guessMeta(f.name,pages),info=lawInfo(pages);
-      const d={v:2,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),file:f.name,size:f.size,added:Date.now(),pages,...g,title:info.name||g.title,lawNo:info.no};
+      const d={v:2,dirty:true,stamp:Date.now(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),file:f.name,size:f.size,added:Date.now(),pages,...g,title:info.name||g.title,lawNo:info.no};
       await tx('files','readwrite',s=>s.put(new Blob([f],{type:'application/pdf'}),d.id));
       await saveDoc(d);docs.push(d);chunks=null;ok++;render();
     }catch(e){console.error(e);failures.push({name:f.name,why:e.name==='QuotaExceededError'?t('quota'):e.message||String(e)});view='lib';render()}
   }
   if(ok)toast(t('added')+num(ok));
   navigator.storage?.persist?.();
-  runQueue();
+  runQueue();publishDirty();
 }
 /* পুরোনো সংস্করণে পড়া নথি নতুন পদ্ধতিতে আবার পড়া */
 async function upgrade(){
   for(const d of docs.filter(d=>d.v!==2)){
     try{
-      const pdf=await openPdf(await getFile(d.id)),pages=await readPages(pdf,d.file),info=lawInfo(pages);
+      const pdf=await openPdf(await getFile(d)),pages=await readPages(pdf,d.file),info=lawInfo(pages);
       d.pages=pages.map((p,i)=>d.pages[i]?.method==='fixed'?d.pages[i]:p);d.v=2;d.lawNo=info.no;
       if(!d.userMeta&&info.name)d.title=info.name;
       chunks=null;await saveDoc(d);
@@ -569,7 +753,8 @@ function report(){
     <div class="row">${badge(u.method)}<span class="tag">${esc(d.dept)}</span><span class="mut">${t('pdfpage')} ${pageSpan(u)}</span><span class="sp"></span><span class="noprint row"><button data-a="open" data-i="${i}">${t('original')}</button><button data-a="star" data-i="${i}">☆ ${t('save')}</button></span></div>
     ${ch.length?`<div class="card warn"><b>${t('changed')}</b>${ch.map(c=>`<p>${esc(c.o.title)}: ${esc(c.l)}</p>`).join('')}</div>`:''}
     ${facts.length&&long?`<div class="facts"><b>${t('facts')}</b><ul>${facts.map(f=>`<li>${highlight(f,r.all)}</li>`).join('')}</ul></div>`:''}
-    ${long?`<details ${i===0?'open':''}><summary>${t('full')}</summary><div class="ex">${highlight(body,r.all)}</div></details>`:`<div class="ex">${highlight(body,r.all)}</div>`}</article>`;
+    ${long?`<details ${i===0?'open':''}><summary>${t('full')}</summary><div class="ex">${highlight(body,r.all)}</div></details>`:`<div class="ex">${highlight(body,r.all)}</div>`}
+    ${isEnglish(u.text)?translations.has(u.text)?`<div class="facts"><b>${t('mt')}</b><div class="ex">${esc(translations.get(u.text))}</div></div>`:`<p class="noprint" style="margin-top:10px"><button data-a="tr" data-i="${i}">${t('translate')}</button></p>`:''}</article>`;
   });
   if(lastHits.length>shown)html+=`<p style="text-align:center;margin-top:14px" class="noprint"><button class="p" data-a="more">${t('more')} (${num(lastHits.length-shown)})</button></p>`;
   return html;
@@ -579,27 +764,32 @@ function homeView(){
   const hist=ls.get('hist',[]),sug=hist.length?hist:lang==='bn'?['বেতন কর্তন','ছুটি','ন্যূনতম মজুরি','প্রসূতি কল্যাণ','শুল্ক অব্যাহতি','ড্রাইভিং লাইসেন্স']:['leave','wage deduction','minimum wage','maternity','duty exemption','licence'];
   return `<div class="hero"><h2>${t('ask')}</h2><form class="sb" id="sf"><input id="q" placeholder="${t('ph')}" value="${esc(lastQ)}" autocomplete="off" aria-label="${t('ask')}"><button>${t('find')}</button></form>
   <div class="chips">${sug.map(h=>`<button data-a="q" data-q="${esc(h)}">${esc(h)}</button>`).join('')}</div></div>
-  ${docs.length?report():drop(t('start'))}`;
+  ${docs.length?report():isAdmin()?drop(t('start')):`<div class="card"><p>${t('nodocs')}</p><p style="margin-top:10px"><button class="p" data-a="admin">🛠 ${t('panel')}</button></p></div>`}`;
 }
 const drop=title=>`<label class="drop"><h2>${title}</h2>${t('drophelp')}<input type="file" accept="application/pdf,.pdf" multiple hidden></label>`;
 const opts=(a,v)=>[...new Set([...a,v])].map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
-function libView(){
-  return `<h2>${t('docs')} (${num(docs.length)})</h2>${drop('＋ '+t('add'))}
-  ${failures.length?`<div class="card warn"><b>${t('failed')}</b>${failures.map(f=>`<p>${esc(f.name)} — ${esc(f.why)}</p>`).join('')}</div>`:''}
-  ${docs.filter(d=>(!fDept||d.dept===fDept)&&(!fType||d.type===fType)).map(d=>{const done=d.pages.filter(p=>p.method!=='pending').length;return `<div class="card doc" data-id="${d.id}">
+function libView(adm=false){
+  return `<h2 style="margin-top:16px">${t('docs')} (${num(docs.length)})</h2>${adm?drop('＋ '+t('add')):''}
+  ${adm&&failures.length?`<div class="card warn"><b>${t('failed')}</b>${failures.map(f=>`<p>${esc(f.name)} — ${esc(f.why)}</p>`).join('')}</div>`:''}
+  <input id="rep-file" type="file" accept="application/pdf,.pdf" hidden>
+  ${docs.filter(d=>(!fDept||d.dept===fDept)&&(!fType||d.type===fType)).map(d=>{const done=d.pages.filter(p=>p.method!=='pending').length;
+  const state=!SERVER?'':d.dirty?`<span class="tag w">${t('unpublished')}</span>`:d.gk?`<span class="tag">${t('live')}</span>`:`<span class="tag w">${t('localonly')}</span>`;
+  const common=`<button class="p" data-a="view">${t('viewpages')}</button><button data-a="dl">${t('dl')}</button>`;
+  if(!adm)return `<div class="card doc" data-id="${d.id}"><h3>${esc(d.title)}</h3><div class="row"><span class="tag">${esc(d.type)}</span><span class="tag">${esc(d.dept)}</span><span class="mut">${esc(d.sro||d.lawNo||'')} · ${num(d.pages.length)} ${t('page')}</span></div><div class="row" style="margin-top:10px">${common}</div></div>`;
+  return `<div class="card doc" data-id="${d.id}">
   <label>${t('name')}<input class="t" data-f="title" value="${esc(d.title)}"></label>
   <div class="row"><label>${t('type')}<select data-f="type">${opts(TYPES,d.type)}</select></label><label>${t('dept')}<select data-f="dept">${opts(DEPTS,d.dept)}</select></label><button data-a="dept">＋ ${t('newdept')}</button><label>${t('lawno')}<input data-f="lawNo" value="${esc(d.lawNo)}"></label><label>${t('sro')}<input data-f="sro" value="${esc(d.sro)}"></label></div>
-  <div class="mut">${num(d.pages.length)} ${t('page')} · ${t('read')} ${num(done)} · ${esc(d.file)}</div><div class="bar"><i style="width:${done/d.pages.length*100}%"></i></div>
-  <div class="row" style="margin-top:10px"><button class="p" data-a="view">${t('viewpages')}</button><button data-a="reocr">${t('reocr')}</button><button data-a="del">${t('del')}</button></div></div>`}).join('')}
-  ${docs.some(d=>d.pages.some(p=>p.method==='pending'))?`<div class="card"><button class="p" data-a="resume">${t('resume')}</button></div>`:''}`;
+  <div class="row">${state}<span class="mut">${num(d.pages.length)} ${t('page')} · ${t('read')} ${num(done)} · ${esc(d.file)} · ${new Date(d.added).toLocaleDateString(lang==='bn'?'bn-BD':'en-GB')}</span></div><div class="bar"><i style="width:${done/d.pages.length*100}%"></i></div>
+  <div class="row" style="margin-top:10px">${common}<button data-a="replace">🔄 ${t('replace')}</button><button data-a="reocr">${t('reocr')}</button>${SERVER&&d.dirty&&done<d.pages.length?`<button data-a="force">${t('publishnow')}</button>`:''}<button data-a="del">🗑 ${t('del')}</button></div></div>`}).join('')}
+  ${adm&&docs.some(d=>d.pages.some(p=>p.method==='pending'))?`<div class="card"><button class="p" data-a="resume">${t('resume')}</button></div>`:''}`;
 }
 function savedView(){
   const s=ls.get('stars',[]);
   return `<h2>${t('saved')}</h2>${s.length?s.map((x,i)=>`<div class="card"><b>${esc(x.cite)}</b><div class="ex">${esc(x.text)}</div><textarea data-note="${i}" rows="2" style="width:100%" placeholder="${t('note')}">${esc(x.note||'')}</textarea><div class="row noprint"><button data-a="unstar" data-i="${i}">${t('remove')}</button></div></div>`).join(''):`<p class="mut">${t('nosaved')}</p>`}`;
 }
 function helpView(){
-  return `<h2>${t('help')}</h2>${['h_use','h_priv','h_limit'].map(k=>`<div class="card">${t(k)}</div>`).join('')}
-  <div class="card"><b>${t('backup')}</b><p class="mut">${t('backuphelp')}</p><div class="row"><button class="p" data-a="export">${t('export')}</button><button data-a="import">${t('import')}</button><input id="imp" type="file" accept=".json" hidden></div></div>`;
+  return `<h2>${t('help')}</h2>${['h_use',SERVER?'h_server':'h_priv','h_limit'].map(k=>`<div class="card">${t(k)}</div>`).join('')}
+  <div class="card"><b>${t('backup')}</b><p class="mut">${t('backuphelp')}</p><div class="row"><button class="p" data-a="export">${t('export')}</button></div></div>`;
 }
 function side(){
   const count=(k,v)=>docs.filter(d=>d[k]===v).length;
@@ -608,13 +798,22 @@ function side(){
   document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.documentElement.lang=lang;
+  const a=$('#adm');a.hidden=false;a.textContent=(pass?'🛠 ':'🔐 ')+t('panel');a.classList.toggle('on',view==='admin');
+  document.body.classList.toggle('viewer-only',!isAdmin());
+  $('#vtext').readOnly=!isAdmin();
 }
-function render(){side();$('#main').innerHTML={home:homeView,lib:libView,saved:savedView,help:helpView}[view]();status()}
+/* ইংরেজি অঙ্ক বেছে নিলে পর্দার সব বাংলা অঙ্ক 1 2 3 হয়ে দেখায় */
+function digits(){
+  if(!ls.get('en123',false))return;
+  for(const root of [$('#main'),$('#filters')]){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode())if(n.parentElement.tagName!=='TEXTAREA')n.nodeValue=bn2en(n.nodeValue);}
+}
+function render(){side();$('#main').innerHTML=(setupNote?`<div class="card warn"><b>${esc(setupNote)}</b></div>`:'')+{home:homeView,lib:libView,saved:savedView,help:helpView,admin:adminView}[view]();digits();status()}
 /* --- মূল পাতা দর্শক --- */
 let V=null,vSeq=0;
 async function openViewer(d,n){
   V={d,n,zoom:1,pdf:null};$('#viewer').classList.add('on');
-  try{V.pdf=await openPdf(await getFile(d.id))}catch(e){toast(t('nopdf'))}
+  try{V.pdf=await openPdf(await getFile(d))}catch(e){toast(t('nopdf'))}
   showPage();
 }
 async function showPage(){
@@ -635,7 +834,7 @@ const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.resu
 async function exportAll(){
   toast(t('wait'));
   const parts=['{"app":"ainKhoj","stars":',JSON.stringify(ls.get('stars',[])),',"docs":['];
-  for(let i=0;i<docs.length;i++)parts.push((i?',':'')+JSON.stringify({doc:docs[i],file:await b64(await getFile(docs[i].id))}));
+  for(let i=0;i<docs.length;i++)parts.push((i?',':'')+JSON.stringify({doc:docs[i],file:await b64(await getFile(docs[i]))}));
   parts.push(']}');download('ain-khoj-backup.json',new Blob(parts,{type:'application/json'}));
 }
 async function importAll(f){
@@ -643,17 +842,17 @@ async function importAll(f){
     const j=JSON.parse(await f.text());if(j.app!=='ainKhoj')throw 0;
     for(const x of j.docs){
       const d=x.doc;if(!/^[a-z0-9]+$/.test(d.id)||!x.file.startsWith('data:'))continue;
-      d.pages.forEach(p=>{p.conf=Number(p.conf)||0});
+      d.pages.forEach(p=>{p.conf=Number(p.conf)||0});Object.assign(d,{fk:d.id,pk:null,gk:null,dirty:true,stamp:Date.now()});
       const bin=atob(x.file.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
       await tx('files','readwrite',s=>s.put(new Blob([u],{type:'application/pdf'}),d.id));await saveDoc(d);
     }
     docs=await tx('docs','readonly',s=>s.getAll());chunks=null;
     const s=ls.get('stars',[]);ls.set('stars',[...s,...(j.stars||[]).filter(n=>!s.some(o=>o.text===n.text))]);
-    render();toast(t('restored'));runQueue();
+    render();toast(t('restored'));runQueue();publishDirty();
   }catch(e){toast(t('badbackup'))}
 }
 /* --- ইভেন্ট --- */
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf')doSearch($('#q').value)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf')doSearch($('#q').value);if(e.target.id==='lf')login()});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,i=+b.dataset.i,d=docs.find(x=>x.id===b.closest('[data-id]')?.dataset.id);
@@ -665,6 +864,18 @@ document.addEventListener('click',async e=>{
   else if(a==='ai'){try{await navigator.clipboard.writeText(t('aiprompt').replace('%q',lastQ)+'\n\n'+plain());toast(t('aidone'))}catch{toast(t('nocopy'))}}
   else if(a==='f'){if(b.dataset.k==='dept')fDept=b.dataset.v;else fType=b.dataset.v;render()}
   else if(a==='q')doSearch(b.dataset.q);
+  else if(a==='admin'){view='admin';render();if(!pass)loginBox()}
+  else if(a==='signin')loginBox();
+  else if(a==='logout')logout();
+  else if(a==='chpw'){const n=prompt(t('newpw'));if(n!==null){if(n.length<6)toast(t('shortpw'));else{ls.set('lp',await localHash(n));toast(t('savedok'))}}}
+  else if(a==='eye'){const p=$('#pw');p.type=p.type==='password'?'text':'password';b.setAttribute('aria-pressed',p.type==='text')}
+  else if(a==='lclose')$('#login').classList.remove('on');
+  else if(a==='digits'){ls.set('en123',!ls.get('en123',false));render()}
+  else if(a==='face'){const f=ls.get('face','sans')==='sans'?'serif':'sans';ls.set('face',f);document.documentElement.dataset.face=f}
+  else if(a==='tr'){const u=lastHits[i];b.disabled=true;try{translations.set(u.text,await translate(pretty(u.text)));const y=scrollY;render();scrollTo(0,y)}catch(e){b.disabled=false;toast(e.message)}}
+  else if(a==='replace'){replaceId=d.id;$('#rep-file').click()}
+  else if(a==='force'){d.force=true;publishDirty()}
+  else if(a==='dl'){try{download(d.file,await getFile(d))}catch{toast(t('nopdf'))}}
   else if(a==='open')openViewer(lastHits[i].doc,lastHits[i].p1);
   else if(a==='view')openViewer(d,1);
   else if(a==='star'){const h=lastHits[i],s=ls.get('stars',[]);if(!s.some(x=>x.text===pretty(h.text))){s.unshift({cite:cite(h),text:pretty(h.text)});ls.set('stars',s)}toast(t('savedok'))}
@@ -672,8 +883,8 @@ document.addEventListener('click',async e=>{
   else if(a==='copy'){try{await navigator.clipboard.writeText(plain());toast(t('copied'))}catch{toast(t('nocopy'))}}
   else if(a==='word')download('ain-protibedon.doc',new Blob([`\ufeff<html><meta charset="utf-8"><body>${esc(plain()).replace(/\n/g,'<br>')}</body></html>`],{type:'application/msword'}));
   else if(a==='print')print();
-  else if(a==='dept'){const n=prompt(t('newdept'))?.trim();if(n){d.dept=n;d.userMeta=true;await saveDoc(d);render()}}
-  else if(a==='del'){if(confirm(t('delq')+d.title)){docs=docs.filter(x=>x!==d);chunks=null;await tx('docs','readwrite',s=>s.delete(d.id));await tx('files','readwrite',s=>s.delete(d.id));render()}}
+  else if(a==='dept'){const n=prompt(t('newdept'))?.trim();if(n){d.dept=n;d.userMeta=true;await changed(d);render()}}
+  else if(a==='del'){if(confirm(t('delq')+d.title)){try{await removeDoc(d);toast(t('deleted'))}catch(e){toast(e.message)}render()}}
   else if(a==='reocr'){if(confirm(t('reocrq'))){d.pages.forEach(p=>{if(p.method!=='fixed')p.method='pending'});chunks=null;await saveDoc(d);render();runQueue()}}
   else if(a==='resume')runQueue();
   else if(a==='export')exportAll();
@@ -683,24 +894,26 @@ document.addEventListener('click',async e=>{
   else if(V&&a==='prev'&&V.n>1){V.n--;showPage()}
   else if(V&&a==='next'&&V.n<V.d.pages.length){V.n++;showPage()}
   else if(V&&(a==='zin'||a==='zout')){V.zoom=Math.min(3,Math.max(.5,V.zoom*(a==='zin'?1.25:.8)));showPage()}
-  else if(V&&a==='save'){const p=V.d.pages[V.n-1];p.text=$('#vtext').value;p.method='fixed';chunks=null;await saveDoc(V.d);showPage();toast(t('savedok'))}
+  else if(V&&a==='save'&&isAdmin()){const p=V.d.pages[V.n-1];p.text=$('#vtext').value;p.method='fixed';await changed(V.d);showPage();toast(t('savedok'))}
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
-  if(t.type==='file'){if(t.id==='imp'){if(t.files[0])await importAll(t.files[0])}else await addFiles([...t.files]);t.value=''}
-  else if(t.dataset.f){const d=docs.find(x=>x.id===t.closest('[data-id]').dataset.id);d[t.dataset.f]=t.value;d.userMeta=true;if(t.dataset.f==='sro')d.sroChecked=true;await saveDoc(d);side()}
+  if(t.type==='file'){if(t.id==='rep-file'){const d=docs.find(x=>x.id===replaceId);if(d&&t.files[0])await replaceDoc(d,t.files[0])}else if(t.id==='imp'){if(t.files[0])await importAll(t.files[0])}else await addFiles([...t.files]);t.value=''}
+  else if(t.dataset.f){const d=docs.find(x=>x.id===t.closest('[data-id]').dataset.id);d[t.dataset.f]=t.value;d.userMeta=true;if(t.dataset.f==='sro')d.sroChecked=true;await changed(d);side()}
   else if(t.dataset.note!==undefined){const s=ls.get('stars',[]);s[+t.dataset.note].note=t.value;ls.set('stars',s)}
 });
 addEventListener('dragover',e=>{e.preventDefault();e.target.closest?.('.drop')?.classList.add('over')});
 addEventListener('dragleave',e=>e.target.closest?.('.drop')?.classList.remove('over'));
-addEventListener('drop',e=>{e.preventDefault();e.target.closest?.('.drop')?.classList.remove('over');if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
+addEventListener('drop',e=>{e.preventDefault();e.target.closest?.('.drop')?.classList.remove('over');if(isAdmin()&&e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
 addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('tr[data-a]'))e.target.click();if(e.key==='Escape'&&V)$('[data-a=close]').click();else if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q')?.focus()}});
 (async()=>{
   lang=ls.get('lang','bn');
   document.documentElement.dataset.theme=ls.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
   try{db=await openDB();docs=await tx('docs','readonly',s=>s.getAll())}catch(e){$('#main').innerHTML='<div class="card warn"><b>ব্রাউজারের স্টোরেজ খোলা যাচ্ছে না।</b> প্রাইভেট/ইনকগনিটো মোড বন্ধ করে Chrome বা Edge-এ খুলুন।</div>';return}
   fs=ls.get('fs',16);document.documentElement.style.fontSize=fs+'px';
-  render();await upgrade();runQueue();
+  document.documentElement.dataset.face=ls.get('face','sans');
+  render();await sync();if(!SERVER||pass){await upgrade();runQueue();publishDirty()}
+  setInterval(()=>SERVER&&!document.hidden&&sync(),120000);addEventListener('focus',()=>SERVER&&sync());
 })();
 
 </script></body></html>
