@@ -24,7 +24,7 @@ h2{font-size:1.3rem;margin-bottom:8px;line-height:1.5}h3{font-size:1.1rem;line-h
 .hero h2{font-size:clamp(1.4rem,3vw,2rem)}
 .sb{display:flex;gap:8px;margin-top:12px}.sb input{flex:1;min-width:0;border:0;border-radius:14px;padding:12px 18px;background:#fff;color:#0f1f19;font-size:1.15rem}
 .hero .sb button{background:#e0314b;border-color:#e0314b;color:#fff;font-weight:700;padding:8px 26px;border-radius:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips button{font-size:.9rem;border-radius99px;background:#ffffff1a;border-color:#ffffff45;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips button{font-size:.9rem;border-radius:99px;background:#ffffff1a;border-color:#ffffff45;color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:16px;box-shadow:var(--shadow)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1;min-width:180px}
 .concept{border-left:6px solid var(--acc);background:var(--acc2)}
@@ -406,8 +406,8 @@ let lang='bn';
 const t=k=>L[lang][k]??k;
 const num=n=>lang==='bn'?en2bn(n):String(n);
 
-/* ===== ক্লাউডফ্লেয়ার ব্যাকএন্ড লিংক ===== */
-const API = 'https://ain-khoj.hanseng-mongla.workers.dev/api/rule';
+/* ===== ক্লাউডফ্লেয়ার ব্যাকএন্ড লিংক (আপনার স্ক্রিনশটের সঠিক ডোমেইন) ===== */
+const API = 'https://ain-khoj.numicloude.workers.dev/api/rule';
 
 let SERVER=false,pass='',publishing=false,replaceId=null;
 try{pass=sessionStorage.getItem('ak_p')||''}catch{}
