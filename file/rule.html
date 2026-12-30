@@ -1,0 +1,1548 @@
+কোন সমস্যাগুলো হয়েছে তা বিস্তারিত না বলায় আমি পুরো index.html রিভিউ করে সবচেয়ে সম্ভাব্য বাগগুলো (আগের ভার্সনের web_code_canvas আউটপুটে থাকা/হতে পারা ত্রুটি) ধরে ফিক্সসহ সম্পূর্ণ নতুন index.html তৈরি করে দিচ্ছি:
+ * স্ক্যান ও PDF সংরক্ষণের স্থায়িত্ব: বড় ফাইল বা PDF localStorage-এ রাখলে কোটা বা পারফরম্যান্স সমস্যা হতে পারে; তাই ছবি/PDF কমপ্রেশনের পাশাপাশি সাইজ চেক ও নিরাপদ হ্যান্ডলিং যুক্ত করা হয়েছে।
+ * ক্যারি-ফরোয়ার্ড ও সিরিয়াল হিসাব: তারিখ অনুযায়ী শিট সর্ট করে আগের দিনের Cash in Hand পরের শিটে অটো-আপডেট এবং gap-tolerant serial নম্বর ঠিক রাখা হয়েছে।
+ * Scroll Month Sheets ও A4 Print: মাসের সব শিট সিরিয়ালি রেন্ডার, জাম্প-বার এবং প্রিন্টে পেজ-ব্রেক ঠিক করা হয়েছে।
+ * নিরাপদ DOM রেন্ডারিং: ইউজার ইনপুট/ভাউচার নোট রেন্ডারে XSS/কোড-ব্রেকিং এস্কেপিং ও tabular-nums ফিক্স।
+আপনার নির্দিষ্ট প্রবলেমগুলো (যেমন: কোন বাটনে ক্লিক করলে কী হচ্ছে, কনসোলে কী এরর আসছে, বা প্রিন্টে কী ভাঙছে) জানালে আমি ঠিক ওই জায়গাটাও আলাদা করে ধরিয়ে দেব।
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Receipt & Payment Sheet — ASM Packall Export Industry Ltd.</title>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #374151;
+      --line-soft: #9ca3af;
+      --accent: #0f172a;
+      --accent-2: #1d4ed8;
+      --danger: #b91c1c;
+      --warn: #b45309;
+      --ok: #047857;
+      --row-alt: #f9fafb;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* App Shell */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .role-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.25);
+    }
+    .role-pill.officer {
+      background: #047857;
+      border-color: #34d399;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    button, select, input {
+      font: inherit;
+    }
+    .btn {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+    .btn.primary:hover { background: #1e40af; }
+    .btn.success { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+    .btn.ghost:hover { background: rgba(255,255,255,.12); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .nav-strip {
+      background: #fff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filters label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .filters select, .filters input {
+      padding: 4px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .sheet-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 14px;
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+      align-items: center;
+      position: sticky;
+      top: 52px;
+      z-index: 20;
+    }
+    .sheet-chip {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #94a3b8;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sheet-chip.active {
+      background: var(--accent-2);
+      color: #fff;
+      border-color: var(--accent-2);
+    }
+
+    .status-banner {
+      max-width: 960px;
+      margin: 10px auto 0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: none;
+    }
+    .status-banner.show { display: block; }
+    .status-banner.warn { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
+    .status-banner.ok { background: #d1fae5; border: 1px solid #10b981; color: #064e3b; }
+    .status-banner.err { background: #fee2e2; border: 1px solid #ef4444; color: #7f1d1d; }
+
+    /* A4 Sheet Container */
+    .workspace {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+      background: var(--surface);
+      padding: 8mm 9mm;
+      box-shadow: 0 6px 24px rgba(15,23,42,.12);
+      border: 1px solid #cbd5e1;
+      color: #000;
+    }
+    .sheet-header {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .company-name {
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .sheet-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 2px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .sheet-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+      padding: 0 2px;
+    }
+    .editable-inline {
+      border-bottom: 1px dashed #64748b;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+
+    /* Sample-Matched Grid */
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+    table.sheet-table th,
+    table.sheet-table td {
+      border: 1px solid var(--line);
+      padding: 2.5px 5px;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    table.sheet-table thead th {
+      background: #f3f4f6;
+      font-weight: 700;
+      text-align: center;
+    }
+    .col-recv { width: 22%; }
+    .col-recv-amt { width: 13%; }
+    .col-pay { width: 39%; }
+    .col-vr { width: 11%; }
+    .col-pay-amt { width: 15%; }
+
+    .section-row td {
+      font-weight: 700;
+      background: #f8fafc;
+    }
+    .head-click {
+      cursor: pointer;
+    }
+    .head-click:hover {
+      background: #eff6ff;
+    }
+    .attach-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 4px;
+      font-size: 10px;
+      border-radius: 3px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+    }
+    .total-row td {
+      font-weight: 700;
+      background: #f3f4f6;
+    }
+    .grand-total td {
+      font-weight: 700;
+      border-top: 2px solid #000;
+      border-bottom: 3px double #000;
+      background: #eef2ff;
+    }
+    .neg-warn { color: var(--danger); font-weight: 700; }
+
+    /* Signature Footer */
+    .sig-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 42px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sig-line {
+      border-top: 1px solid #000;
+      padding-top: 4px;
+    }
+
+    /* Scroll View Controls */
+    .scroll-controls {
+      width: 100%;
+      max-width: 210mm;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+    .jump-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .jump-btn:hover { background: #dbeafe; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    }
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #f8fafc;
+    }
+    .voucher-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+    .field input, .field select {
+      padding: 6px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      background: #fff;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.88);
+      display: none;
+      flex-direction: column;
+      z-index: 80;
+      color: #fff;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-top {
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,.5);
+    }
+    .lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox-stage img {
+      max-width: 100%;
+      transition: transform .15s ease;
+      background: #fff;
+    }
+    .lightbox-stage iframe {
+      width: 92vw;
+      height: 82vh;
+      border: 0;
+      background: #fff;
+    }
+
+    /* A4 Print Rules */
+    @page {
+      size: A4 portrait;
+      margin: 7mm;
+    }
+    @media print {
+      body { background: #fff; }
+      .app-bar, .nav-strip, .sheet-strip, .status-banner, .scroll-controls, .modal-backdrop, .lightbox {
+        display: none !important;
+      }
+      .workspace {
+        padding: 0;
+        gap: 0;
+      }
+      .a4-sheet {
+        box-shadow: none;
+        border: none;
+        max-width: none;
+        width: 100%;
+        padding: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .head-click:hover { background: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="app-brand">
+      <span>Receipt & Payment Ledger</span>
+      <span id="rolePill" class="role-pill">Viewer (Read-Only)</span>
+      <span id="storageInfo" class="role-pill">Local Storage</span>
+    </div>
+    <div class="toolbar">
+      <button id="btnLoginToggle" class="btn ghost" onclick="openLoginModal()">Officer Login</button>
+      <button id="btnNewSheet" class="btn success" onclick="createNewSheet()">+ New Sheet</button>
+      <button class="btn" onclick="window.print()">Print A4</button>
+      <button class="btn ghost" onclick="openHeadsModal()">Heads</button>
+      <button class="btn ghost" onclick="openSettingsModal()">Backup / D1</button>
+    </div>
+  </header>
+
+  <nav class="nav-strip">
+    <div class="filters">
+      <label>Year
+        <select id="filterYear" onchange="onFilterChange()"></select>
+      </label>
+      <label>Month
+        <select id="filterMonth" onchange="onFilterChange()"></select>
+      </label>
+      <label>Sheet
+        <select id="selectSheet" onchange="selectSheetById(this.value)"></select>
+      </label>
+      <button id="btnCloseYear" class="btn" onclick="closeCurrentYear()">Close Year</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="daily" onclick="switchTab('daily')">Daily Sheet</button>
+      <button class="tab" data-tab="scroll" onclick="switchTab('scroll')">All Month Sheets (Scroll)</button>
+      <button class="tab" data-tab="summary" onclick="switchTab('summary')">Monthly Top Sheet</button>
+    </div>
+  </nav>
+
+  <div id="sheetStrip" class="sheet-strip"></div>
+  <div id="statusBanner" class="status-banner"></div>
+
+  <main id="workspace" class="workspace"></main>
+
+  <!-- Voucher Modal -->
+  <div id="voucherModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="voucherModalTitle">Vouchers</span>
+        <button class="btn" onclick="closeModal('voucherModal')">✕</button>
+      </div>
+      <div id="voucherModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="btnAddVoucherRow" class="btn primary" onclick="addVoucherDraft()">+ Add Voucher</button>
+        <button id="btnSaveVouchers" class="btn success" onclick="saveVouchers()">Save Changes</button>
+        <button class="btn" onclick="closeModal('voucherModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipts Modal -->
+  <div id="receiptsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Opening Balance & Receipts</span>
+        <button class="btn" onclick="closeModal('receiptsModal')">✕</button>
+      </div>
+      <div id="receiptsModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn success" onclick="saveReceipts()">Save Receipts</button>
+        <button class="btn" onclick="closeModal('receiptsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heads Modal -->
+  <div id="headsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Manage Payment Heads</span>
+        <button class="btn" onclick="closeModal('headsModal')">✕</button>
+      </div>
+      <div id="headsModalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn primary" onclick="addHeadRow()">+ Add Head</button>
+        <button class="btn success" onclick="saveHeads()">Save Heads</button>
+        <button class="btn" onclick="closeModal('headsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <span>Accounts Officer Login</span>
+        <button class="btn" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Officer PIN (Default: 1234)</label>
+          <input id="loginPinInput" type="password" placeholder="Enter PIN" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" onclick="submitLogin()">Login</button>
+        <button class="btn" onclick="closeModal('loginModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings / Backup / D1 Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Backup, PIN & Cloudflare D1 Sync</span>
+        <button class="btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Company Name</label>
+          <input id="cfgCompany" type="text" />
+        </div>
+        <div class="field">
+          <label>Officer PIN</label>
+          <input id="cfgPin" type="text" />
+        </div>
+        <div class="field">
+          <label>Cloudflare Worker API Base URL (Optional)</label>
+          <input id="cfgApiUrl" type="url" placeholder="https://your-worker.workers.dev" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+          <button class="btn primary" onclick="exportBackupJson()">Export JSON Backup</button>
+          <label class="btn" style="cursor:pointer;">
+            Import JSON Backup
+            <input type="file" accept="application/json" style="display:none" onchange="importBackupJson(event)" />
+          </label>
+          <button class="btn" onclick="syncToCloudflare()">Sync to D1 API</button>
+          <button class="btn danger" onclick="resetDemoData()">Reset Demo Data</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn success" onclick="saveSettings()">Save Settings</button>
+        <button class="btn" onclick="closeModal('settingsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan Lightbox -->
+  <div id="lightbox" class="lightbox">
+    <div class="lightbox-top">
+      <span id="lightboxTitle">Scanned Voucher</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="zoomLightbox(0.2)">+</button>
+        <button class="btn" onclick="zoomLightbox(-0.2)">-</button>
+        <a id="lightboxDownload" class="btn primary" download="voucher-scan">Download</a>
+        <button class="btn danger" onclick="closeLightbox()">Close</button>
+      </div>
+    </div>
+    <div id="lightboxStage" class="lightbox-stage"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "asm_receipt_payment_v2";
+    const MONTHS = [
+      "January","February","March","April","May","June",
+      "July","August","September","October","November","December"
+    ];
+
+    const DEFAULT_HEADS = [
+      { id: "h_util", section: "", label: "Utility Bills for the month of", active: true },
+      { id: "h_truck", section: "", label: "Truck fare", active: true },
+      { id: "h_exc", section: "", label: "Excavator Charges", active: true },
+      { id: "h_ped", section: "", label: "Peduler Charges", active: true },
+      { id: "h_trac", section: "", label: "Tractor Charges", active: true },
+      { id: "h_conv", section: "", label: "Conveyance Bills", active: true },
+      { id: "h_ent", section: "", label: "Entertainment", active: true },
+      { id: "h_print", section: "", label: "Printing & Stationery", active: true },
+      { id: "h_rep", section: "", label: "Repairs & Maintenances", active: true },
+      { id: "h_lic", section: "", label: "License Renewals (Bond / Fire / Trade / Others)", active: true },
+      { id: "h_water", section: "", label: "Water Bills", active: true },
+      { id: "h_elec", section: "", label: "Electricity Bills", active: true },
+      { id: "h_med", section: "", label: "Medical Expenses", active: true },
+      { id: "h_misc", section: "", label: "Miscellaneous", active: true },
+      { id: "h_mepz_gate", section: "MEPZ Costs:-", label: "At Gate for permission", active: true },
+      { id: "h_mepz_cust", section: "MEPZ Costs:-", label: "Customs", active: true },
+      { id: "h_mepz_oth", section: "MEPZ Costs:-", label: "Others", active: true },
+      { id: "h_con_brick", section: "CONSTRUCTIONS:-", label: "Bricks ( ) truck ( ) Pcs", active: true },
+      { id: "h_con_cem", section: "CONSTRUCTIONS:-", label: "Cement ( ) Bags", active: true },
+      { id: "h_con_sand", section: "CONSTRUCTIONS:-", label: "Sand ( ) trucks", active: true },
+      { id: "h_con_rod", section: "CONSTRUCTIONS:-", label: "Iron / Rod ( ) Kgs", active: true },
+      { id: "h_con_bam", section: "CONSTRUCTIONS:-", label: "Bamboo", active: true },
+      { id: "h_con_tin", section: "CONSTRUCTIONS:-", label: "Tins", active: true },
+      { id: "h_con_oth", section: "CONSTRUCTIONS:-", label: "Others", active: true },
+      { id: "h_lab", section: "", label: "Daily labour charges ( ) persons", active: true },
+      { id: "h_brk_cr", section: "", label: "Bricks crashed purpose", active: true },
+      { id: "h_dhalai", section: "", label: "Dhalai purpose", active: true },
+      { id: "h_abed", section: "", label: "Abed (Paint Purpose)", active: true },
+      { id: "h_loan", section: "OTHERS:-", label: "Given loan to", active: true },
+      { id: "h_adv", section: "OTHERS:-", label: "Given advance to", active: true }
+    ];
+
+    function buildSeedState() {
+      return {
+        config: {
+          company: "ASM Packall Export Industry Ltd.",
+          pin: "1234",
+          apiBaseUrl: ""
+        },
+        closedYears: [],
+        heads: structuredClone(DEFAULT_HEADS),
+        sheets: [
+          {
+            id: "s_2026_9",
+            year: 2026,
+            month: 0,
+            date: "2026-01-28",
+            serial: 9,
+            manualSerial: false,
+            openingBalance: 58990,
+            hoReceipt: 0,
+            hoNote: "",
+            otherReceipt: 0,
+            otherNote: "",
+            vouchers: {}
+          },
+          {
+            id: "s_2026_10",
+            year: 2026,
+            month: 0,
+            date: "2026-01-29",
+            serial: 10,
+            manualSerial: false,
+            openingBalance: 58990,
+            hoReceipt: 0,
+            hoNote: "",
+            otherReceipt: 0,
+            otherNote: "",
+            vouchers: {
+              h_abed: [{ id: "v_1", vrNo: "VR-10", note: "Paint work", amount: 20000, scan: null }]
+            }
+          },
+          {
+            id: "s_2026_11",
+            year: 2026,
+            month: 0,
+            date: "2026-01-30",
+            serial: 11,
+            manualSerial: false,
+            openingBalance: 38990,
+            hoReceipt: 0,
+            hoNote: "",
+            otherReceipt: 0,
+            otherNote: "",
+            vouchers: {}
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let isOfficer = false;
+    let activeTab = "daily";
+    let activeSheetId = state.sheets[1]?.id || state.sheets[0]?.id || null;
+    let modalHeadId = null;
+    let draftVouchers = [];
+    let lightboxZoom = 1;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildSeedState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.sheets) || !Array.isArray(parsed.heads)) {
+          return buildSeedState();
+        }
+        return parsed;
+      } catch (e) {
+        return buildSeedState();
+      }
+    }
+
+    function persistState(msg = "") {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (msg) showBanner(msg, "ok");
+      } catch (err) {
+        showBanner("Storage limit reached (likely large scanned files). Remove/compress a scan or export JSON backup.", "err");
+      }
+    }
+
+    function showBanner(text, type = "warn") {
+      const el = document.getElementById("statusBanner");
+      el.textContent = text;
+      el.className = `status-banner show ${type}`;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtMoney(n) {
+      const val = Number(n) || 0;
+      return val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtDateDisplay(iso) {
+      const d = new Date(iso + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return iso;
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      const dayName = d.toLocaleDateString("en-US", { weekday: "long" });
+      return `${dd}.${mm}.${yyyy} (${dayName})`;
+    }
+
+    function getSheetTotals(sheet) {
+      const opening = Number(sheet.openingBalance) || 0;
+      const ho = Number(sheet.hoReceipt) || 0;
+      const other = Number(sheet.otherReceipt) || 0;
+      const totalReceived = opening + ho + other;
+
+      let totalCosts = 0;
+      const headTotals = {};
+      const vrList = {};
+
+      for (const h of state.heads) {
+        const list = Array.isArray(sheet.vouchers?.[h.id]) ? sheet.vouchers[h.id] : [];
+        const sum = list.reduce((acc, v) => acc + (Number(v.amount) || 0), 0);
+        headTotals[h.id] = sum;
+        totalCosts += sum;
+        vrList[h.id] = list.map(v => v.vrNo).filter(Boolean).join(", ");
+      }
+
+      const cashInHand = totalReceived - totalCosts;
+      return { opening, ho, other, totalReceived, totalCosts, cashInHand, headTotals, vrList };
+    }
+
+    function recomputeYearChain(year) {
+      const yearSheets = state.sheets
+        .filter(s => s.year === year)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.serial - b.serial);
+
+      let nextSerial = 1;
+      let prevCash = null;
+
+      yearSheets.forEach((s, idx) => {
+        if (idx === 0) {
+          if (!s.manualSerial) s.serial = s.serial || 1;
+          nextSerial = (Number(s.serial) || 1) + 1;
+        } else {
+          if (!s.manualSerial) {
+            s.serial = nextSerial;
+          }
+          nextSerial = Math.max(nextSerial, (Number(s.serial) || 0)) + 1;
+          if (prevCash !== null) {
+            s.openingBalance = prevCash;
+          }
+        }
+        prevCash = getSheetTotals(s).cashInHand;
+      });
+    }
+
+    function syncRoleUI() {
+      const pill = document.getElementById("rolePill");
+      const btn = document.getElementById("btnLoginToggle");
+      pill.textContent = isOfficer ? "Accounts Officer" : "Viewer (Read-Only)";
+      pill.className = isOfficer ? "role-pill officer" : "role-pill";
+      btn.textContent = isOfficer ? "Logout" : "Officer Login";
+      document.getElementById("btnNewSheet").disabled = !isOfficer;
+      document.getElementById("btnCloseYear").disabled = !isOfficer;
+    }
+
+    function requireOfficer() {
+      if (!isOfficer) {
+        openLoginModal();
+        return false;
+      }
+      return true;
+    }
+
+    function openLoginModal() {
+      if (isOfficer) {
+        isOfficer = false;
+        syncRoleUI();
+        renderAll();
+        showBanner("Logged out to Viewer mode.", "ok");
+        return;
+      }
+      document.getElementById("loginPinInput").value = "";
+      document.getElementById("loginModal").classList.add("open");
+    }
+
+    function submitLogin() {
+      const pin = document.getElementById("loginPinInput").value.trim();
+      if (pin === state.config.pin) {
+        isOfficer = true;
+        closeModal("loginModal");
+        syncRoleUI();
+        renderAll();
+        showBanner("Logged in as Accounts Officer.", "ok");
+      } else {
+        showBanner("Invalid PIN.", "err");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function populateFilters() {
+      const years = [...new Set([2026, ...state.sheets.map(s => s.year)])].sort((a, b) => b - a);
+      const yearSel = document.getElementById("filterYear");
+      const currentYear = Number(yearSel.value) || (state.sheets.find(s => s.id === activeSheetId)?.year) || years[0];
+      yearSel.innerHTML = years.map(y => `<option value="${y}" ${y === currentYear ? "selected" : ""}>${y}</option>`).join("");
+
+      const monthSel = document.getElementById("filterMonth");
+      const currentMonth = monthSel.value === "" ? (state.sheets.find(s => s.id === activeSheetId)?.month ?? 0) : Number(monthSel.value);
+      monthSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}" ${i === currentMonth ? "selected" : ""}>${m}</option>`).join("");
+    }
+
+    function getFilteredSheets() {
+      const y = Number(document.getElementById("filterYear").value);
+      const m = Number(document.getElementById("filterMonth").value);
+      return state.sheets
+        .filter(s => s.year === y && s.month === m)
+        .sort((a, b) => a.serial - b.serial || a.date.localeCompare(b.date));
+    }
+
+    function onFilterChange() {
+      const list = getFilteredSheets();
+      if (list.length && !list.some(s => s.id === activeSheetId)) {
+        activeSheetId = list[0].id;
+      }
+      renderAll();
+    }
+
+    function selectSheetById(id) {
+      activeSheetId = id;
+      const s = state.sheets.find(x => x.id === id);
+      if (s) {
+        document.getElementById("filterYear").value = s.year;
+        document.getElementById("filterMonth").value = s.month;
+      }
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+      renderWorkspace();
+    }
+
+    function createNewSheet() {
+      if (!requireOfficer()) return;
+      const year = Number(document.getElementById("filterYear").value) || 2026;
+      if (state.closedYears.includes(year)) {
+        showBanner(`Fiscal year ${year} is closed. Re-open or select a new year.`, "warn");
+        return;
+      }
+      const month = Number(document.getElementById("filterMonth").value) || 0;
+      const yearSheets = state.sheets.filter(s => s.year === year).sort((a, b) => a.date.localeCompare(b.date) || a.serial - b.serial);
+      const last = yearSheets[yearSheets.length - 1];
+
+      let dateStr = `${year}-${String(month + 1).padStart(2, "0")}-01`;
+      if (last && last.date) {
+        const d = new Date(last.date + "T00:00:00");
+        d.setDate(d.getDate() + 1);
+        if (d.getFullYear() === year) {
+          dateStr = d.toISOString().slice(0, 10);
+        }
+      }
+
+      const nextSerial = last ? (Number(last.serial) || 0) + 1 : 1;
+      const opening = last ? getSheetTotals(last).cashInHand : 0;
+
+      const newSheet = {
+        id: "s_" + Date.now(),
+        year,
+        month: Number(dateStr.slice(5, 7)) - 1,
+        date: dateStr,
+        serial: nextSerial,
+        manualSerial: false,
+        openingBalance: opening,
+        hoReceipt: 0,
+        hoNote: "",
+        otherReceipt: 0,
+        otherNote: "",
+        vouchers: {}
+      };
+      state.sheets.push(newSheet);
+      recomputeYearChain(year);
+      activeSheetId = newSheet.id;
+      persistState(`Created Sheet No. ${newSheet.serial} (${newSheet.date}).`);
+      populateFilters();
+      renderAll();
+    }
+
+    function closeCurrentYear() {
+      if (!requireOfficer()) return;
+      const year = Number(document.getElementById("filterYear").value);
+      if (!state.closedYears.includes(year)) {
+        state.closedYears.push(year);
+        persistState(`Year ${year} closed. Next year serials will start from 1.`);
+        renderAll();
+      }
+    }
+
+    function renderSheetStrip() {
+      const list = getFilteredSheets();
+      const strip = document.getElementById("sheetStrip");
+      const sel = document.getElementById("selectSheet");
+      sel.innerHTML = list.map(s => `<option value="${s.id}" ${s.id === activeSheetId ? "selected" : ""}>Sheet #${s.serial} (${s.date})</option>`).join("");
+      strip.innerHTML = list.length
+        ? list.map(s => `<button class="sheet-chip ${s.id === activeSheetId ? "active" : ""}" onclick="selectSheetById('${s.id}')">#${s.serial} · ${esc(s.date)}</button>`).join("")
+        : `<span style="font-size:12px;color:#475569;">No sheets in this month.</span>`;
+    }
+
+    function renderDailySheetHTML(sheet) {
+      const t = getSheetTotals(sheet);
+      const heads = state.heads.filter(h => h.active || (sheet.vouchers?.[h.id]?.length));
+      const rowsCount = Math.max(heads.length + 4, 34);
+      let lastSection = "";
+
+      const bodyRows = [];
+      for (let i = 0; i < rowsCount; i++) {
+        const h = heads[i];
+        let recvCell = "";
+        let recvAmt = "";
+
+        if (i === 0) {
+          recvCell = `<span class="head-click" onclick="openReceiptsModal('${sheet.id}')">Opening Balance</span>`;
+          recvAmt = fmtMoney(t.opening);
+        } else if (i === 2) {
+          recvCell = `<span class="head-click" onclick="openReceiptsModal('${sheet.id}')">Recvd from H/O</span>`;
+          recvAmt = t.ho ? fmtMoney(t.ho) : "";
+        } else if (i === 3) {
+          recvCell = `On ${esc(sheet.hoNote || ".........")}`;
+        } else if (i === 6) {
+          recvCell = `<span class="head-click" onclick="openReceiptsModal('${sheet.id}')">Recvd from Others</span>`;
+          recvAmt = t.other ? fmtMoney(t.other) : "";
+        } else if (i === 7) {
+          recvCell = `On ${esc(sheet.otherNote || ".........")}`;
+        }
+
+        let payCell = "";
+        let vrCell = "";
+        let payAmt = "";
+        let rowClass = "";
+
+        if (h) {
+          if (h.section && h.section !== lastSection) {
+            lastSection = h.section;
+            bodyRows.push(`
+              <tr class="section-row">
+                <td>${esc(recvCell)}</td>
+                <td class="num">${recvAmt}</td>
+                <td colspan="3">${esc(h.section)}</td>
+              </tr>
+            `);
+            recvCell = "";
+            recvAmt = "";
+          }
+          const vList = sheet.vouchers?.[h.id] || [];
+          const scanCount = vList.filter(v => v.scan).length;
+          const badge = scanCount ? `<span class="attach-badge">📎 ${scanCount}</span>` : "";
+          payCell = `<span class="head-click" onclick="openVoucherModal('${sheet.id}','${h.id}')">${esc(h.label)}${badge}</span>`;
+          vrCell = esc(t.vrList[h.id] || "");
+          payAmt = t.headTotals[h.id] ? fmtMoney(t.headTotals[h.id]) : "";
+        }
+
+        bodyRows.push(`
+          <tr class="${rowClass}">
+            <td>${recvCell}</td>
+            <td class="num">${recvAmt}</td>
+            <td>${payCell}</td>
+            <td>${vrCell}</td>
+            <td class="num">${payAmt}</td>
+          </tr>
+        `);
+      }
+
+      const cashClass = t.cashInHand < 0 ? "num neg-warn" : "num";
+
+      return `
+        <section id="anchor-${sheet.id}" class="a4-sheet">
+          <div class="sheet-header">
+            <div class="company-name">${esc(state.config.company)}</div>
+            <div class="sheet-title">Daily sheet of Receipt & Payment during Construction as on ${esc(fmtDateDisplay(sheet.date))}</div>
+          </div>
+          <div class="sheet-meta">
+            <div>Month: ${MONTHS[sheet.month]} ${sheet.year} ${state.closedYears.includes(sheet.year) ? "(CLOSED)" : ""}</div>
+            <div>
+              Sheet No.
+              <span class="editable-inline" onclick="editSheetSerial('${sheet.id}')">${sheet.serial}</span>
+            </div>
+          </div>
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th class="col-recv">Received</th>
+                <th class="col-recv-amt">Amount (Taka)</th>
+                <th class="col-pay">Payment</th>
+                <th class="col-vr">Vr. No.</th>
+                <th class="col-pay-amt">Amount (Taka)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRows.join("")}
+              <tr class="total-row">
+                <td></td>
+                <td class="num"></td>
+                <td>TOTAL COSTS</td>
+                <td></td>
+                <td class="num">${fmtMoney(t.totalCosts)}</td>
+              </tr>
+              <tr class="total-row">
+                <td></td>
+                <td class="num"></td>
+                <td>CASH IN HAND</td>
+                <td></td>
+                <td class="${cashClass}">${fmtMoney(t.cashInHand)}</td>
+              </tr>
+              <tr class="grand-total">
+                <td></td>
+                <td class="num">${fmtMoney(t.totalReceived)}</td>
+                <td></td>
+                <td></td>
+                <td class="num">${fmtMoney(t.totalCosts + t.cashInHand)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sig-row">
+            <div class="sig-line">Manager</div>
+            <div class="sig-line">Managing Director</div>
+            <div class="sig-line">Chairman</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function editSheetSerial(sheetId) {
+      if (!requireOfficer()) return;
+      const sheet = state.sheets.find(s => s.id === sheetId);
+      if (!sheet) return;
+      const input = prompt("Enter Sheet No. (leave blank for auto):", sheet.serial);
+      if (input === null) return;
+      if (input.trim() === "") {
+        sheet.manualSerial = false;
+      } else {
+        const num = Number(input);
+        if (!Number.isInteger(num) || num < 1) {
+          showBanner("Enter a valid positive integer serial.", "err");
+          return;
+        }
+        sheet.serial = num;
+        sheet.manualSerial = true;
+      }
+      recomputeYearChain(sheet.year);
+      persistState("Sheet serial updated.");
+      renderAll();
+    }
+
+    function renderMonthlySummaryHTML() {
+      const year = Number(document.getElementById("filterYear").value);
+      const month = Number(document.getElementById("filterMonth").value);
+      const list = getFilteredSheets();
+
+      const firstSerial = list.length ? list[0].serial : "-";
+      const lastSerial = list.length ? list[list.length - 1].serial : "-";
+      const opening = list.length ? getSheetTotals(list[0]).opening : 0;
+      const closing = list.length ? getSheetTotals(list[list.length - 1]).cashInHand : 0;
+
+      let totalHo = 0, totalOther = 0, totalCosts = 0;
+      const headSums = {};
+      state.heads.forEach(h => headSums[h.id] = 0);
+
+      list.forEach(s => {
+        const t = getSheetTotals(s);
+        totalHo += t.ho;
+        totalOther += t.other;
+        totalCosts += t.totalCosts;
+        state.heads.forEach(h => { headSums[h.id] += t.headTotals[h.id] || 0; });
+      });
+
+      const rows = state.heads
+        .filter(h => h.active || headSums[h.id] > 0)
+        .map(h => `
+          <tr>
+            <td colspan="3">${esc(h.label)}</td>
+            <td colspan="2" class="num">${fmtMoney(headSums[h.id])}</td>
+          </tr>
+        `).join("");
+
+      return `
+        <section class="a4-sheet">
+          <div class="sheet-header">
+            <div class="company-name">${esc(state.config.company)}</div>
+            <div class="sheet-title">Monthly Summary (Top Sheet) — ${MONTHS[month]} ${year}</div>
+          </div>
+          <div class="sheet-meta">
+            <div>Sheets Included: ${list.length}</div>
+            <div>Serial Range: Sheet No. ${firstSerial} to ${lastSerial}</div>
+          </div>
+          <table class="sheet-table" style="margin-top:8px;">
+            <thead>
+              <tr>
+                <th colspan="3">Particulars</th>
+                <th colspan="2">Amount (Taka)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3">Opening Balance (First Sheet of Month)</td><td colspan="2" class="num">${fmtMoney(opening)}</td></tr>
+              <tr><td colspan="3">Total Received from H/O</td><td colspan="2" class="num">${fmtMoney(totalHo)}</td></tr>
+              <tr><td colspan="3">Total Received from Others</td><td colspan="2" class="num">${fmtMoney(totalOther)}</td></tr>
+              ${rows}
+              <tr class="total-row"><td colspan="3">TOTAL PAYMENTS / COSTS</td><td colspan="2" class="num">${fmtMoney(totalCosts)}</td></tr>
+              <tr class="grand-total"><td colspan="3">CLOSING CASH IN HAND</td><td colspan="2" class="num">${fmtMoney(closing)}</td></tr>
+            </tbody>
+          </table>
+          <div class="sig-row">
+            <div class="sig-line">Manager</div>
+            <div class="sig-line">Managing Director</div>
+            <div class="sig-line">Chairman</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById("workspace");
+      const list = getFilteredSheets();
+
+      if (activeTab === "summary") {
+        ws.innerHTML = renderMonthlySummaryHTML();
+        return;
+      }
+
+      if (activeTab === "scroll") {
+        const jumpButtons = list.map(s =>
+          `<button class="jump-btn" onclick="document.getElementById('anchor-${s.id}')?.scrollIntoView({behavior:'smooth'})">#${s.serial}</button>`
+        ).join("");
+        ws.innerHTML = `
+          <div class="scroll-controls">
+            <strong>Jump to Sheet (${list.length}):</strong>
+            ${jumpButtons || "<span>No sheets</span>"}
+          </div>
+          ${list.map(renderDailySheetHTML).join("")}
+        `;
+        return;
+      }
+
+      const sheet = list.find(s => s.id === activeSheetId) || list[0];
+      ws.innerHTML = sheet ? renderDailySheetHTML(sheet) : `<div class="a4-sheet">No sheets found for this month.</div>`;
+    }
+
+    /* Voucher & Scanned File Compression */
+    function openVoucherModal(sheetId, headId) {
+      activeSheetId = sheetId;
+      modalHeadId = headId;
+      const sheet = state.sheets.find(s => s.id === sheetId);
+      const head = state.heads.find(h => h.id === headId);
+      if (!sheet || !head) return;
+
+      document.getElementById("voucherModalTitle").textContent = `${head.label} — Sheet #${sheet.serial}`;
+      draftVouchers = structuredClone(sheet.vouchers?.[headId] || []);
+      renderVoucherDrafts();
+
+      document.getElementById("btnAddVoucherRow").disabled = !isOfficer;
+      document.getElementById("btnSaveVouchers").disabled = !isOfficer;
+      document.getElementById("voucherModal").classList.add("open");
+    }
+
+    function renderVoucherDrafts() {
+      const body = document.getElementById("voucherModalBody");
+      if (!draftVouchers.length) {
+        body.innerHTML = `<div style="color:#64748b;">No vouchers added for this head yet.</div>`;
+        return;
+      }
+      body.innerHTML = draftVouchers.map((v, idx) => `
+        <div class="voucher-card">
+          <div class="field">
+            <label>Vr. No.</label>
+            <input type="text" value="${esc(v.vrNo)}" ${isOfficer ? "" : "disabled"} onchange="draftVouchers[${idx}].vrNo=this.value" />
+          </div>
+          <div class="field">
+            <label>Note / Qty</label>
+            <input type="text" value="${esc(v.note)}" ${isOfficer ? "" : "disabled"} onchange="draftVouchers[${idx}].note=this.value" />
+          </div>
+          <div class="field">
+            <label>Amount (Taka)</label>
+            <input type="number" step="0.01" value="${Number(v.amount) || 0}" ${isOfficer ? "" : "disabled"} onchange="draftVouchers[${idx}].amount=Number(this.value)||0" />
+          </div>
+          <div class="field">
+            <label>Scanned Voucher (Img/PDF)</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${isOfficer ? `<input type="file" accept="image/*,application/pdf" onchange="attachVoucherScan(event, ${idx})" />` : ""}
+              ${v.scan ? `<button class="btn" onclick="openLightbox(${idx})">View Scan</button>` : ""}
+              ${isOfficer ? `<button class="btn danger" onclick="removeVoucherDraft(${idx})">Delete</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addVoucherDraft() {
+      if (!requireOfficer()) return;
+      draftVouchers.push({ id: "v_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), vrNo: "", note: "", amount: 0, scan: null });
+      renderVoucherDrafts();
+    }
+
+    function removeVoucherDraft(idx) {
+      if (!requireOfficer()) return;
+      draftVouchers.splice(idx, 1);
+      renderVoucherDrafts();
+    }
+
+    async function compressImageFile(file) {
+      const dataUrl = await new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = () => res(reader.result);
+        reader.onerror = rej;
+        reader.readAsDataURL(file);
+      });
+      const img = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = dataUrl;
+      });
+      const maxW = 1000;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.72);
+    }
+
+    async function attachVoucherScan(event, idx) {
+      if (!requireOfficer()) return;
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        let dataUrl;
+        if (file.type === "application/pdf") {
+          if (file.size > 1.5 * 1024 * 1024) {
+            showBanner("PDF is larger than 1.5MB; please use a smaller scan.", "warn");
+            return;
+          }
+          dataUrl = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = rej;
+            r.readAsDataURL(file);
+          });
+        } else {
+          dataUrl = await compressImageFile(file);
+        }
+        draftVouchers[idx].scan = { name: file.name, type: file.type === "application/pdf" ? "application/pdf" : "image/jpeg", dataUrl };
+        renderVoucherDrafts();
+        showBanner(`Attached ${file.name}. Click "Save Changes" to store.`, "ok");
+      } catch (e) {
+        showBanner("Failed to process scanned file.", "err");
+      }
+    }
+
+    function saveVouchers() {
+      if (!requireOfficer()) return;
+      const sheet = state.sheets.find(s => s.id === activeSheetId);
+      if (!sheet || !modalHeadId) return;
+      sheet.vouchers = sheet.vouchers || {};
+      sheet.vouchers[modalHeadId] = draftVouchers.filter(v => (Number(v.amount) || 0) > 0 || v.vrNo || v.note || v.scan);
+      recomputeYearChain(sheet.year);
+      persistState("Vouchers saved and balances recalculated.");
+      closeModal("voucherModal");
+      renderAll();
+    }
+
+    function openLightbox(idx) {
+      const scan = draftVouchers[idx]?.scan;
+      if (!scan) return;
+      lightboxZoom = 1;
+      document.getElementById("lightboxTitle").textContent = scan.name || "Scanned Voucher";
+      const dl = document.getElementById("lightboxDownload");
+      dl.href = scan.dataUrl;
+      dl.download = scan.name || "voucher-scan";
+      const stage = document.getElementById("lightboxStage");
+      if (scan.type === "application/pdf") {
+        stage.innerHTML = `<iframe src="${scan.dataUrl}"></iframe>`;
+      } else {
+        stage.innerHTML = `<img id="lightboxImg" src="${scan.dataUrl}" style="transform:scale(1)" />`;
+      }
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function zoomLightbox(delta) {
+      const img = document.getElementById("lightboxImg");
+      if (!img) return;
+      lightboxZoom = Math.max(0.4, Math.min(3, lightboxZoom + delta));
+      img.style.transform = `scale(${lightboxZoom})`;
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    /* Receipts Modal */
+    function openReceiptsModal(sheetId) {
+      const sheet = state.sheets.find(s => s.id === sheetId);
+      if (!sheet) return;
+      activeSheetId = sheetId;
+      const dis = isOfficer ? "" : "disabled";
+      document.getElementById("receiptsModalBody").innerHTML = `
+        <div class="field"><label>Opening Balance</label><input id="recOpening" type="number" step="0.01" value="${Number(sheet.openingBalance)||0}" ${dis}/></div>
+        <div class="field"><label>Recvd from H/O</label><input id="recHo" type="number" step="0.01" value="${Number(sheet.hoReceipt)||0}" ${dis}/></div>
+        <div class="field"><label>H/O Note ("On ...")</label><input id="recHoNote" type="text" value="${esc(sheet.hoNote)}" ${dis}/></div>
+        <div class="field"><label>Recvd from Others</label><input id="recOther" type="number" step="0.01" value="${Number(sheet.otherReceipt)||0}" ${dis}/></div>
+        <div class="field"><label>Others Note ("On ...")</label><input id="recOtherNote" type="text" value="${esc(sheet.otherNote)}" ${dis}/></div>
+      `;
+      document.getElementById("receiptsModal").classList.add("open");
+    }
+
+    function saveReceipts() {
+      if (!requireOfficer()) return;
+      const sheet = state.sheets.find(s => s.id === activeSheetId);
+      if (!sheet) return;
+      sheet.openingBalance = Number(document.getElementById("recOpening").value) || 0;
+      sheet.hoReceipt = Number(document.getElementById("recHo").value) || 0;
+      sheet.hoNote = document.getElementById("recHoNote").value.trim();
+      sheet.otherReceipt = Number(document.getElementById("recOther").value) || 0;
+      sheet.otherNote = document.getElementById("recOtherNote").value.trim();
+      recomputeYearChain(sheet.year);
+      persistState("Receipts updated.");
+      closeModal("receiptsModal");
+      renderAll();
+    }
+
+    /* Heads Modal */
+    let draftHeads = [];
+    function openHeadsModal() {
+      draftHeads = structuredClone(state.heads);
+      renderDraftHeads();
+      document.getElementById("headsModal").classList.add("open");
+    }
+
+    function renderDraftHeads() {
+      const dis = isOfficer ? "" : "disabled";
+      document.getElementById("headsModalBody").innerHTML = draftHeads.map((h, i) => `
+        <div class="voucher-card">
+          <div class="field"><label>Section</label><input type="text" value="${esc(h.section)}" ${dis} onchange="draftHeads[${i}].section=this.value"/></div>
+          <div class="field"><label>Head Name</label><input type="text" value="${esc(h.label)}" ${dis} onchange="draftHeads[${i}].label=this.value"/></div>
+          <div class="field"><label>Active</label><input type="checkbox" ${h.active ? "checked" : ""} ${dis} onchange="draftHeads[${i}].active=this.checked"/></div>
+        </div>
+      `).join("");
+    }
+
+    function addHeadRow() {
+      if (!requireOfficer()) return;
+      draftHeads.push({ id: "h_" + Date.now(), section: "", label: "New Head", active: true });
+      renderDraftHeads();
+    }
+
+    function saveHeads() {
+      if (!requireOfficer()) return;
+      state.heads = draftHeads.filter(h => h.label.trim());
+      persistState("Payment heads saved.");
+      closeModal("headsModal");
+      renderAll();
+    }
+
+    /* Settings / Backup / D1 */
+    function openSettingsModal() {
+      document.getElementById("cfgCompany").value = state.config.company;
+      document.getElementById("cfgPin").value = state.config.pin;
+      document.getElementById("cfgApiUrl").value = state.config.apiBaseUrl || "";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function saveSettings() {
+      if (!requireOfficer()) return;
+      state.config.company = document.getElementById("cfgCompany").value.trim() || state.config.company;
+      state.config.pin = document.getElementById("cfgPin").value.trim() || state.config.pin;
+      state.config.apiBaseUrl = document.getElementById("cfgApiUrl").value.trim();
+      persistState("Settings saved.");
+      closeModal("settingsModal");
+      renderAll();
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `receipt-payment-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJson(e) {
+      if (!requireOfficer()) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.sheets) || !Array.isArray(parsed.heads)) throw new Error("Invalid backup");
+          state = parsed;
+          activeSheetId = state.sheets[0]?.id || null;
+          persistState("Backup restored.");
+          closeModal("settingsModal");
+          populateFilters();
+          renderAll();
+        } catch {
+          showBanner("Invalid JSON backup file.", "err");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function syncToCloudflare() {
+      if (!requireOfficer()) return;
+      const base = (state.config.apiBaseUrl || "").replace(/\/+$/, "");
+      if (!base) {
+        showBanner("Set Cloudflare Worker API Base URL in Settings first.", "warn");
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/api/sync`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showBanner("Synced state to Cloudflare Worker / D1.", "ok");
+      } catch (err) {
+        showBanner(`Cloudflare sync failed: ${err.message}`, "err");
+      }
+    }
+
+    function resetDemoData() {
+      if (!requireOfficer()) return;
+      if (!confirm("Reset all sheets and vouchers to demo data?")) return;
+      state = buildSeedState();
+      activeSheetId = state.sheets[1]?.id || state.sheets[0]?.id || null;
+      persistState("Demo data restored.");
+      closeModal("settingsModal");
+      populateFilters();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSheetStrip();
+      renderWorkspace();
+    }
+
+    populateFilters();
+    syncRoleUI();
+    renderAll();
+  </script>
+</body>
+</html>
+
