@@ -1287,6 +1287,39 @@ document.addEventListener('click',e=>{
   else if(r==='imgsave')shots.forEach((s,i)=>setTimeout(()=>download(s.name,s.blob),i*400));
   else if(r==='imgshare')shareShots();
 });
+/* ===== আপডেট ৪: বাংলা কণ্ঠে পড়ে শোনানো ===== */
+function voiceHelp(){
+  sheet('🔊 '+tr2('বাংলা কণ্ঠ চালু করুন','Turn on the Bangla voice'),`<div class="card"><b>Android</b><p>১) Play Store থেকে “Speech Recognition &amp; Synthesis” (Google) ইন্সটল বা আপডেট করুন।<br>২) ফোনের Settings-এ “Text-to-speech” লিখে খুঁজুন এবং Engine হিসেবে Google বেছে নিন।<br>৩) Engine-এর ⚙️ → “Install voice data” → “Bangla” ডাউনলোড করুন।<br>৪) অ্যাপটি পুরো বন্ধ করে আবার খুলুন।</p></div><div class="card"><b>iPhone</b><p>Settings → Accessibility → Spoken Content → Voices-এ বাংলা থাকলে ডাউনলোড করুন। তালিকায় বাংলা না থাকলে এই ফোনে পড়ে শোনানো যাবে না।</p></div><p style="margin-top:12px"><button class="p" data-r="vtest">▶️ ${tr2('কণ্ঠ পরীক্ষা করুন','Test the voice')}</button></p>`);
+}
+let speakRun=0,speakQueue=[];
+say=text=>{
+  const s=window.speechSynthesis;
+  if(!s||!window.SpeechSynthesisUtterance)return voiceHelp();
+  if(s.speaking||s.pending){speakRun++;s.cancel();return}
+  const run=++speakRun,en=isEnglish(text),code=en?'en':'bn';
+  const v=s.getVoices().filter(v=>v.lang.toLowerCase().startsWith(code)||(!en&&/bangla|bengali|বাংলা/i.test(v.name))).sort((a,b)=>/BD/i.test(b.lang)-/BD/i.test(a.lang))[0];
+  let started=false;
+  const fail=()=>{if(run!==speakRun)return;speakRun++;s.cancel();voiceHelp()};
+  speakQueue=cut(text,160).map(part=>{
+    const u=new SpeechSynthesisUtterance(part);
+    u.lang=v?v.lang.replace('_','-'):en?'en-US':'bn-BD';if(v)u.voice=v;u.rate=.95;
+    u.onstart=()=>{started=true};
+    u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fail()};
+    return u;
+  });
+  speakQueue.forEach(u=>s.speak(u));
+  toast(tr2('পড়া হচ্ছে… থামাতে আবার চাপুন','Reading… tap again to stop'));
+  setTimeout(()=>{if(!started)fail()},6000);
+};
+window.speechSynthesis?.getVoices();
+const tools0=tools;
+tools=()=>{tools0();$('#xb .tiles').insertAdjacentHTML('beforeend',tile('data-r="vhelp"','🔊',tr2('বাংলা কণ্ঠ','Voice')))};
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-r]')?.dataset.r;
+  if(r==='vhelp')voiceHelp();
+  else if(r==='vtest')say('আইন খোঁজ অ্যাপে বাংলা কণ্ঠ চালু আছে।');
+  else if(r==='close')speakRun++;
+});
 (async()=>{
   lang=ls.get('lang','bn');
   document.documentElement.dataset.theme=ls.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
