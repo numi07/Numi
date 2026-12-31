@@ -1289,7 +1289,7 @@ document.addEventListener('click',e=>{
 });
 /* ===== আপডেট ৪: বাংলা কণ্ঠে পড়ে শোনানো ===== */
 function voiceHelp(){
-  sheet('🔊 '+tr2('বাংলা কণ্ঠ চালু করুন','Turn on the Bangla voice'),`<div class="card"><b>Android</b><p>১) Play Store থেকে “Speech Recognition &amp; Synthesis” (Google) ইন্সটল বা আপডেট করুন।<br>২) ফোনের Settings-এ “Text-to-speech” লিখে খুঁজুন এবং Engine হিসেবে Google বেছে নিন।<br>৩) Engine-এর ⚙️ → “Install voice data” → “Bangla” ডাউনলোড করুন।<br>৪) অ্যাপটি পুরো বন্ধ করে আবার খুলুন।</p></div><div class="card"><b>iPhone</b><p>Settings → Accessibility → Spoken Content → Voices-এ বাংলা থাকলে ডাউনলোড করুন। তালিকায় বাংলা না থাকলে এই ফোনে পড়ে শোনানো যাবে না।</p></div><p style="margin-top:12px"><button class="p" data-r="vtest">▶️ ${tr2('কণ্ঠ পরীক্ষা করুন','Test the voice')}</button></p>`);
+  sheet('🔊 '+tr2('বাংলা কণ্ঠ চালু করুন','Turn on the Bangla voice'),`<div class="card"><b>Android</b><p>১) Play Store থেকে “Speech Recognition &amp; Synthesis” (Google) ইন্সটল বা আপডেট করুন।<br>২) ফোনের Settings-এ “Text-to-speech” লিখে খুঁজুন এবং Engine হিসেবে Google বেছে নিন।<br>৩) Engine-এর ⚙️ → “Install voice data” → “Bangla” ডাউনলোড করুন।<br>৪) অ্যাপটি পুরো বন্ধ করে আবার খুলুন।</p></div><div class="card"><b>কম্পিউটার</b><p>Microsoft Edge ব্রাউজারে খুলুন, এতে সাধারণত স্বাভাবিক বাংলা কণ্ঠ থাকে।</p></div><div class="card"><b>iPhone</b><p>Settings → Accessibility → Spoken Content → Voices-এ বাংলা থাকলে ডাউনলোড করুন। তালিকায় বাংলা না থাকলে এই ফোনে পড়ে শোনানো যাবে না।</p></div><p style="margin-top:12px"><button class="p" data-r="vtest">▶️ ${tr2('কণ্ঠ পরীক্ষা করুন','Test the voice')}</button></p>`);
 }
 let speakRun=0,speakQueue=[];
 say=text=>{
@@ -1338,40 +1338,49 @@ function stopSpeak(){
   playing=false;speakRun++;window.speechSynthesis?.cancel();$('#stop').hidden=true;
   worker?.terminate();worker=null;audio?.close();audio=null;
 }
-const TTS_SRC=`import{pipeline}from'${CDN}@huggingface/transformers@3.7.5';
-let tts;
-onmessage=async e=>{try{
-  tts||=await pipeline('text-to-speech','payam1394/traxlate-mms-tts-ben',{dtype:'q8',progress_callback:p=>{if(p.status==='progress'&&p.file.endsWith('.onnx'))postMessage({load:Math.round(p.progress)})}});
-  for(const part of e.data){const o=await tts(part);postMessage({audio:o.audio,rate:o.sampling_rate})}
-  postMessage({done:true});
-}catch(err){postMessage({error:String(err)})}};`;
-function neural(parts){
-  stopSpeak();playing=true;$('#stop').hidden=false;
-  audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume();
-  let at=0;
-  const fail=e=>{console.warn(e);stopSpeak();toast(tr2('বাংলা কণ্ঠ নামানো বা চালানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।','Could not load the Bangla voice. Check your internet.'));voiceHelp()};
-  const url=URL.createObjectURL(new Blob([TTS_SRC],{type:'text/javascript'}));
-  worker=new Worker(url,{type:'module'});worker.onerror=fail;
-  worker.onmessage=({data})=>{
-    if(data.error)return fail(data.error);
-    if(data.load!==undefined)return toast(`${tr2('বাংলা কণ্ঠ নামছে (প্রথমবার প্রায় ৪০ MB)','Downloading Bangla voice')} ${num(data.load)}%`);
-    if(data.done){const run=speakRun;setTimeout(()=>{if(run===speakRun)stopSpeak()},Math.max(0,at-audio.currentTime)*1000);return}
-    const buf=audio.createBuffer(1,data.audio.length,data.rate);buf.getChannelData(0).set(data.audio);
-    const src=audio.createBufferSource();src.buffer=buf;src.connect(audio.destination);
-    at=Math.max(at,audio.currentTime);src.start(at);at+=buf.duration+.15;
-  };
-  toast(tr2('কণ্ঠ তৈরি হচ্ছে… একটু অপেক্ষা করুন','Preparing the voice…'));
-  worker.postMessage(parts);
+$('#stop').onclick=stopSpeak;
+document.addEventListener('click',e=>{if(e.target.closest('[data-r=close]'))stopSpeak()});
+/* ===== আপডেট ৬: Gemini AI দিয়ে নির্ভুল OCR ও স্বাভাবিক বাংলা কণ্ঠ (চাবি শুধু এই ডিভাইসে থাকে) ===== */
+const aiKey=()=>ls.get('gkey',''),wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function gemini(model,body){
+  for(let i=0;;i++){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':aiKey()},body:JSON.stringify(body)});
+    if(r.ok)return r.json();
+    if(![429,500,503].includes(r.status)||i>3){const j=await r.json().catch(()=>({}));throw new Error(`Gemini ${r.status}: ${j.error?.message||''}`)}
+    await wait(15000*(i+1));
+  }
+}
+async function aiSpeak(parts){
+  stopSpeak();playing=true;$('#stop').hidden=false;const run=speakRun;
+  const ctx=audio=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+  let at=0;toast(tr2('কণ্ঠ তৈরি হচ্ছে…','Preparing the voice…'));
+  try{
+    for(const text of cut(parts.join(' '),600)){
+      const j=await gemini('gemini-3.8-flash-lite-tts',{contents:[{role:'user',parts:[{text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice:'Kore'}}}});
+      if(run!==speakRun)return;
+      const d=j.candidates?.[0]?.content?.parts?.find(p=>p.inlineData)?.inlineData;if(!d)throw new Error('no audio');
+      const bytes=fromB64(d.data);let buf;
+      if(/L16|pcm/i.test(d.mimeType)){
+        const n=bytes.length>>1,view=new DataView(bytes.buffer,bytes.byteOffset);
+        buf=ctx.createBuffer(1,n,+(d.mimeType.match(/rate=(\d+)/)||[0,24000])[1]);const ch=buf.getChannelData(0);
+        for(let i=0;i<n;i++)ch[i]=view.getInt16(i*2,true)/32768;
+      }else buf=await ctx.decodeAudioData(bytes.slice().buffer);
+      if(run!==speakRun)return;
+      const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);at=Math.max(at,ctx.currentTime);src.start(at);at+=buf.duration;
+    }
+    setTimeout(()=>{if(run===speakRun)stopSpeak()},Math.max(0,at-ctx.currentTime)*1000);
+  }catch(e){if(run!==speakRun)return;console.warn(e);stopSpeak();toast(e.message)}
 }
 say=text=>{
   if(playing||window.speechSynthesis?.speaking)return stopSpeak();
   const en=isEnglish(text),parts=cut(speakable(text).replace(/([।?!]) /g,'$1\n'),150).filter(p=>/[a-z\u0985-\u09B9]/i.test(p));
   if(!parts.length)return;
-  const s=window.speechSynthesis,v=s?.getVoices().find(v=>v.lang.toLowerCase().startsWith(en?'en':'bn'));
-  if(!en&&!v)return neural(parts);
-  if(!s)return voiceHelp();
+  if(aiKey())return aiSpeak(parts);
+  const s=window.speechSynthesis,all=s?.getVoices().filter(v=>v.lang.toLowerCase().startsWith(en?'en':'bn'))||[];
+  const v=all.find(v=>/natural|neural/i.test(v.name))||all.find(v=>/google/i.test(v.name))||all[0];
+  if(!s||(!en&&!v))return voiceHelp();
   const run=++speakRun;playing=true;$('#stop').hidden=false;let started=false;
-  const fail=()=>{if(run!==speakRun)return;stopSpeak();en?voiceHelp():neural(parts)};
+  const fail=()=>{if(run!==speakRun)return;stopSpeak();voiceHelp()};
   parts.forEach((part,i)=>{
     const u=new SpeechSynthesisUtterance(part);u.lang=v?v.lang.replace('_','-'):'en-US';if(v)u.voice=v;
     u.onstart=()=>{started=true};
@@ -1381,8 +1390,30 @@ say=text=>{
   });
   setTimeout(()=>{if(!started)fail()},6000);
 };
-$('#stop').onclick=stopSpeak;
-document.addEventListener('click',e=>{if(e.target.closest('[data-r=close]'))stopSpeak()});
+const ocrBasic=ocrPage;let aiQueue=Promise.resolve();
+ocrPage=(w,pdf,n)=>{
+  if(!aiKey())return ocrBasic(w,pdf,n);
+  const job=aiQueue.then(async()=>{
+    const scale=Math.min(3.5,2000/(await pdf.getPage(n)).getViewport({scale:1}).width),c=await renderPage(pdf,n,scale);
+    const data=c.toDataURL('image/jpeg',.92).split(',')[1];c.width=c.height=0;
+    const j=await gemini('gemini-flash-latest',{contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data}},{text:'Transcribe all text on this page of a Bangladeshi law document exactly as printed, in reading order, in Unicode. Keep line breaks, numbering and punctuation. Do not correct, translate, summarise or add anything. Write [অস্পষ্ট] where unreadable. Output only the transcription.'}]}],generationConfig:{temperature:0}});
+    const k=j.candidates?.[0],text=(k?.content?.parts||[]).map(p=>p.text||'').join('');
+    if(k?.finishReason!=='STOP')return ocrBasic(w,pdf,n);
+    return {text:text.normalize('NFC'),confidence:-1};
+  });
+  aiQueue=job.catch(()=>{});return job;
+};
+new MutationObserver(()=>{const m=$('#vbadge .mut');if(m&&m.textContent.includes('-'))m.textContent='AI OCR'}).observe($('#vbadge'),{childList:true});
+function aiSettings(){
+  sheet('✨ '+tr2('AI ইঞ্জিন','AI engine'),`<p style="margin-top:12px">Google AI Studio (aistudio.google.com) থেকে Gemini API key নিয়ে এখানে দিন। এই ডিভাইসে তখন OCR ও পড়ে শোনানো AI দিয়ে হবে। পাতার ছবি ও পড়ার লেখা Google-এ যাবে। খরচ বা সীমা আপনার key অনুযায়ী।</p><input id="gk" type="password" autocomplete="off" placeholder="Gemini API key" value="${esc(aiKey())}" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><div class="row" style="margin-top:10px"><button class="p" data-r="gsave">${tr2('সেভ','Save')}</button><button data-r="vtest">▶️ ${tr2('কণ্ঠ পরীক্ষা','Test voice')}</button></div><p>পুরোনো ভুল লেখা ঠিক করতে: অ্যাডমিন → নথিপত্র → “OCR দিয়ে আবার পড়ুন”।</p>`);
+}
+const tools1=tools;
+tools=()=>{tools1();$('#xb .tiles').insertAdjacentHTML('beforeend',tile('data-r="ai"','✨',tr2('AI ইঞ্জিন','AI engine')))};
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-r]')?.dataset.r;
+  if(r==='ai')aiSettings();
+  else if(r==='gsave'){ls.set('gkey',$('#gk').value.trim());toast(tr2('সেভ হয়েছে','Saved'))}
+});
 (async()=>{
   lang=ls.get('lang','bn');
   document.documentElement.dataset.theme=ls.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
