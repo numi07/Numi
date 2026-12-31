@@ -71,7 +71,7 @@ th,td{overflow-wrap:normal}th{white-space:nowrap}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style id="upd">
-:root{--bg:#f3f6f4;--line:#d9e4de;--shadow:0 1px 3px #0b2a1d12}
+:root:not([data-theme=dark]){--bg:#f3f6f4;--line:#d9e4de;--shadow:0 1px 3px #0b2a1d12}
 header{border-bottom:3px solid var(--acc)}
 .hero{border-radius:16px;background:#00553d;border-bottom:5px solid #e0314b}
 .card{border-radius:14px}.ex{line-height:2.05}
@@ -95,6 +95,20 @@ header{backdrop-filter:none}header nav [data-v]{display:none}header nav{width:10
 .app{padding-bottom:90px;gap:8px}.fl{flex-wrap:nowrap;overflow-x:auto}.fl h3{width:auto;white-space:nowrap}.fl button{flex:none}
 input,select,textarea{font-size:16px!important}#toast{bottom:80px}}
 @media print{#bar,#xr{display:none!important}}
+</style>
+<style id="upd2">
+:root{color-scheme:light}[data-theme=dark]{color-scheme:dark}
+[data-theme=dark] .hero{background:#0f3b2c}
+.fold>summary{color:var(--ink)}
+header nav [data-a=lang],header nav [data-a=font],header nav [data-a=digits],header nav [data-a=face],header nav [data-r=install]{display:none}
+#xb h3{margin:16px 0 8px}
+.tiles,.seg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}.seg{grid-template-columns:repeat(3,1fr)}
+.tiles button,.seg button{display:flex;flex-direction:column;align-items:center;padding:12px 6px;border-radius:14px;font-size:.85rem}.tiles i,.seg i{font-style:normal;font-size:1.4rem}
+.seg button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:700}
+#tq{width:100%;margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.toc button{display:flex;gap:12px;width:100%;text-align:left;margin-bottom:6px;padding:8px 12px}.toc b{color:var(--acc);min-width:2.5em}
+.hero .sb [data-r=voice]{background:#fff;border-color:#fff;padding:8px 16px;width:auto}
+@media(max-width:850px){.sb input{flex-basis:0!important}.hero .sb [type=submit],.hero .sb button:not([data-r]){width:100%}header{flex-wrap:nowrap}header nav{width:auto;margin-left:auto}header nav [data-r=tools]{display:none}}
 </style>
 </head><body>
 <header><h1><i></i><span data-t="brand"></span></h1><small data-t="sub"></small>
@@ -1154,6 +1168,65 @@ document.addEventListener('click',e=>{
   else if(r==='page'){const u=$('#xr')._u;closeRef();openViewer(u.doc,u.p1)}
 });
 addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.xref'))follow(e.target);if(e.key==='Escape')closeRef()});
+/* ===== আপডেট ২: টুলস প্যানেল, সূচি, ভয়েস সার্চ, পড়ে শোনানো, শেয়ার ===== */
+const sheet=(title,html)=>{trail=[];speechSynthesis?.cancel();$('#xh').innerHTML=`<b>${title}</b><button data-r="close">✕ ${t('close')}</button>`;$('#xb').innerHTML=html;$('#xr').classList.add('on');$('#xb').scrollTop=0};
+const tile=(attr,icon,label)=>`<button type="button" ${attr}><i>${icon}</i>${label}</button>`;
+function tools(){
+  const th=ls.get('theme','auto');
+  sheet('🧰 '+tr2('টুলস','Tools'),`<h3>${tr2('আলো / অন্ধকার','Appearance')}</h3><div class="seg">${[['light','☀️',tr2('আলো','Light')],['dark','🌙',tr2('অন্ধকার','Dark')],['auto','📱',tr2('অটো','Auto')]].map(([v,i,l])=>tile(`data-r="theme" data-v="${v}" class="${v===th?'on':''}"`,i,l)).join('')}</div>
+  <h3>${tr2('পড়ার সুবিধা','Reading')}</h3><div class="tiles">${tile('data-a="font" data-i="-1"','A−',tr2('ছোট লেখা','Smaller'))}${tile('data-a="font" data-i="1"','A+',tr2('বড় লেখা','Larger'))}${tile('data-a="face"','অ',tr2('অক্ষরের ধরন','Typeface'))}${tile('data-a="digits"','১2',tr2('সংখ্যার ধরন','Digits'))}${tile('data-a="lang"','🌐',t('nlang'))}${tile('data-a="nav" data-v="help"','ℹ️',t('nhelp'))}${standalone?'':tile('data-r="install"','📲',tr2('অ্যাপ ইন্সটল','Install app'))}</div>`);
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function voice(){
+  const r=new SR();r.lang=lang==='bn'?'bn-BD':'en-US';
+  r.onresult=e=>doSearch(e.results[0][0].transcript.replace(/[।.?]+$/,''));
+  r.onerror=()=>toast(tr2('কথা শোনা যায়নি। মাইক্রোফোনের অনুমতি দেখুন।','Could not hear you. Check microphone permission.'));
+  r.start();toast(tr2('বলুন…','Speak now…'));
+}
+function say(text){
+  const s=window.speechSynthesis;if(!s)return toast(tr2('এই ব্রাউজারে পড়ে শোনানো যায় না','Read aloud is not supported'));
+  if(s.speaking)return s.cancel();
+  const code=isEnglish(text)?'en':'bn',v=s.getVoices().find(v=>v.lang.startsWith(code));
+  if(!v&&s.getVoices().length)return toast(tr2('ফোনে বাংলা কণ্ঠ (Text-to-speech) চালু নেই','No voice installed for this language'));
+  for(const part of cut(text,180)){const u=new SpeechSynthesisUtterance(part);u.lang=v?.lang||(code==='bn'?'bn-BD':'en-US');if(v)u.voice=v;s.speak(u)}
+}
+async function share(u){
+  const text=cite(u)+'\n\n'+pretty(u.text);
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast(t('copied'))}}catch(e){if(e.name!=='AbortError')toast(t('nocopy'))}
+}
+let tocList=[];
+function toc(d){
+  chunks||=docs.flatMap(makeUnits);tocList=chunks.filter(u=>u.doc===d&&u.no);
+  sheet('📑 '+esc(d.title),tocList.length?`<input id="tq" type="search" placeholder="${tr2('ধারা নম্বর বা বিষয় লিখুন','Section number or subject')}"><div class="toc">${tocList.map((u,i)=>`<button data-r="sec" data-k="${i}"><b>${secNum(u)}</b><span>${esc(u.title||u.text.slice(0,60))}</span></button>`).join('')}</div>`:`<p class="card">${tr2('এই নথিতে ধারা আলাদা করা যায়নি।','No sections were detected in this document.')}</p>`);
+}
+function decorate(){
+  document.querySelectorAll('.res').forEach(c=>{const i=c.id.slice(1);c.querySelector('.noprint.row')?.insertAdjacentHTML('beforeend',`<button data-r="say" data-k="${i}">🔊 ${tr2('শুনুন','Listen')}</button><button data-r="share" data-k="${i}">📤 ${tr2('শেয়ার','Share')}</button>`)});
+  document.querySelectorAll('.card.doc').forEach(c=>c.querySelector('[data-a=view]')?.insertAdjacentHTML('beforebegin',`<button data-r="toc">📑 ${tr2('সূচি','Contents')}</button>`));
+  if(SR)$('#sf input')?.insertAdjacentHTML('afterend',`<button type="button" data-r="voice" aria-label="${tr2('বলে খুঁজুন','Voice search')}">🎤</button>`);
+}
+const render1=render;render=()=>{render1();decorate()};
+$('#bar [data-v=help]').remove();
+for(const [el,br] of [[$('#bar'),'<br>'],[$('header nav'),' ']])el.insertAdjacentHTML('beforeend',`<button type="button" data-r="tools">🧰${br}${tr2('টুলস','Tools')}</button>`);
+$('#bar [data-r=install]')?.remove();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{if(!ls.get('theme',null))document.documentElement.dataset.theme=e.matches?'dark':'light'});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-r],[data-a]');if(!b)return;
+  const {r,k,v,a}=b.dataset;
+  if(r==='tools')tools();
+  else if(r==='theme'){
+    if(v==='auto'){try{localStorage.removeItem('ak_theme')}catch{}}else ls.set('theme',v);
+    document.documentElement.dataset.theme=v==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):v;tools();
+  }
+  else if(r==='voice')voice();
+  else if(r==='say')say(pretty(lastHits[k].text));
+  else if(r==='share')share(lastHits[k]);
+  else if(r==='toc')toc(docs.find(d=>d.id===b.closest('[data-id]').dataset.id));
+  else if(r==='sec'){trail=[{u:tocList[k],c:{}}];showRef()}
+  else if(a==='nav'&&b.closest('#xr'))closeRef();
+  else if(a==='lang'&&b.closest('#xr'))tools();
+  else if(r==='close')speechSynthesis?.cancel();
+});
+addEventListener('input',e=>{if(e.target.id!=='tq')return;const q=norm(e.target.value);document.querySelectorAll('.toc button').forEach(b=>b.hidden=!norm(b.textContent).includes(q))});
 (async()=>{
   lang=ls.get('lang','bn');
   document.documentElement.dataset.theme=ls.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
