@@ -1156,7 +1156,9 @@ async function install(){
   if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null;return}
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   trail=[];$('#xh').innerHTML=`<b>অ্যাপ ইন্সটল</b><button data-r="close">✕ ${t('close')}</button>`;
-  $('#xb').innerHTML=`<p style="margin-top:14px">${ios?'Safari-তে এই পেজ খুলুন → শেয়ার বাটন (⬆️) চাপুন → “Add to Home Screen” বেছে নিন → “Add” চাপুন।':'Chrome-এ এই পেজ খুলুন → ⋮ মেনু → “Install app” বা “Add to Home screen” চাপুন।'}</p>`;
+  const steps=ios?'Safari-তে এই পেজ খুলুন → শেয়ার বাটন (⬆️) → “Add to Home Screen” → “Add”।':'Chrome-এ এই পেজ খুলুন → ⋮ মেনু → “Install app” অথবা “Add to Home screen”।';
+  const blocked=ios?'':'<div class="card warn"><b>“আগে থেকেই ইন্সটল আছে” দেখালে</b><p>এই ডোমেইনের মূল অ্যাপ ইন্সটল থাকলে ব্রাউজার এই পেজকে তারই অংশ ধরে। তখন: ১) মূল অ্যাপটি আনইন্সটল করুন (সাইটের ডেটা মুছবেন না)। ২) এই পেজ থেকে “আইন খোঁজ” ইন্সটল করুন। ৩) দরকার হলে মূল অ্যাপ আবার ইন্সটল করুন।</p></div>';
+  $('#xb').innerHTML=`<p style="margin-top:14px">${steps}</p>${blocked}`;
   $('#xr').classList.add('on');
 }
 document.addEventListener('click',e=>{
@@ -1227,6 +1229,64 @@ document.addEventListener('click',e=>{
   else if(r==='close')speechSynthesis?.cancel();
 });
 addEventListener('input',e=>{if(e.target.id!=='tq')return;const q=norm(e.target.value);document.querySelectorAll('.toc button').forEach(b=>b.hidden=!norm(b.textContent).includes(q))});
+/* ===== আপডেট ৩: ধারা ছবি আকারে সেভ/শেয়ার ===== */
+let shots=[];
+function wrapText(x,text,max){
+  const out=[];
+  for(const para of text.split('\n')){
+    let line='';
+    for(const word of para.split(/\s+/).filter(Boolean)){
+      const next=line?line+' '+word:word;
+      if(x.measureText(next).width<=max){line=next;continue}
+      if(line)out.push(line);line='';
+      for(const ch of (Intl.Segmenter?[...new Intl.Segmenter('bn').segment(word)].map(s=>s.segment):[...word])){
+        if(line&&x.measureText(line+ch).width>max){out.push(line);line=''}line+=ch;
+      }
+    }
+    out.push(line);
+  }
+  return out;
+}
+async function photo(u){
+  sheet('🖼️ '+tr2('ছবি তৈরি হচ্ছে…','Creating image…'),'');
+  const F='"Noto Sans Bengali","SolaimanLipi","Nirmala UI",sans-serif',W=1080,P=64,LH=58,PER=34;
+  try{await Promise.all([document.fonts.load('32px "Noto Sans Bengali"','আইন'),document.fonts.load('700 40px "Noto Sans Bengali"','আইন')])}catch{}
+  const c=document.createElement('canvas');c.width=W;let x=c.getContext('2d');
+  x.font='700 40px '+F;const head=wrapText(x,u.doc.title+' — '+secLabel(u),W-P*2);
+  x.font='32px '+F;const body=wrapText(x,pretty(u.text),W-P*2),total=Math.ceil(body.length/PER)||1;
+  shots.forEach(s=>URL.revokeObjectURL(s.url));shots=[];
+  for(let n=0;n<total;n++){
+    const lines=body.slice(n*PER,(n+1)*PER),top=60+head.length*60;
+    c.height=top+60+lines.length*LH+110;
+    x.fillStyle='#fff';x.fillRect(0,0,W,c.height);
+    x.fillStyle='#00553d';x.fillRect(0,0,W,top);x.fillStyle='#e0314b';x.fillRect(0,top,W,10);
+    x.textBaseline='middle';x.fillStyle='#fff';x.font='700 40px '+F;head.forEach((l,i)=>x.fillText(l,P,60+i*60));
+    x.fillStyle='#0f1f19';x.font='32px '+F;lines.forEach((l,i)=>x.fillText(l,P,top+70+i*LH));
+    x.fillStyle='#566a61';x.font='24px '+F;
+    x.fillText(`${t('pdfpage')} ${pageSpan(u)}${['text','font','fixed'].includes(u.method)?'':' · '+t('verify')}`,P,c.height-60);
+    x.textAlign='right';x.fillText(`${t('brand')}${total>1?' · '+num(n+1)+'/'+num(total):''}`,W-P,c.height-60);x.textAlign='left';
+    const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+    if(!blob){toast(tr2('ছবি তৈরি করা যায়নি','Could not create the image'));return}
+    shots.push({blob,url:URL.createObjectURL(blob),name:`ain-dhara-${u.no?bn2en(u.no):u.p1}-${n+1}.png`});
+  }
+  sheet('🖼️ '+esc(secLabel(u)),`<div class="row" style="margin:12px 0"><button class="p" data-r="imgsave">⬇️ ${tr2('ছবি সেভ','Save image')}</button><button data-r="imgshare">📤 ${tr2('ছবি শেয়ার','Share image')}</button></div>${shots.map(s=>`<img src="${s.url}" alt="${esc(u.title||secLabel(u))}" style="width:100%;margin-bottom:12px;border:1px solid var(--line)">`).join('')}`);
+}
+async function shareShots(){
+  const files=shots.map(s=>new File([s.blob],s.name,{type:'image/png'}));
+  if(!navigator.canShare?.({files}))return toast(tr2('এই ব্রাউজারে সরাসরি শেয়ার হয় না; আগে ছবি সেভ করুন','Direct sharing is not supported; save the image first'));
+  try{await navigator.share({files})}catch(e){if(e.name!=='AbortError')toast(tr2('শেয়ার করা যায়নি','Could not share'))}
+}
+const decorate0=decorate;
+decorate=()=>{decorate0();document.querySelectorAll('.res').forEach(c=>c.querySelector('.noprint.row')?.insertAdjacentHTML('beforeend',`<button data-r="photo" data-k="${c.id.slice(1)}">🖼️ ${tr2('ছবি','Image')}</button>`))};
+const showRef1=showRef;
+showRef=()=>{showRef1();if($('#xr')._u&&trail[trail.length-1].u)$('#xh [data-r=close]').insertAdjacentHTML('beforebegin',`<button data-r="photo">🖼️ ${tr2('ছবি','Image')}</button>`)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-r]');if(!b)return;
+  const {r,k}=b.dataset;
+  if(r==='photo')photo(k===undefined?$('#xr')._u:lastHits[k]);
+  else if(r==='imgsave')shots.forEach((s,i)=>setTimeout(()=>download(s.name,s.blob),i*400));
+  else if(r==='imgshare')shareShots();
+});
 (async()=>{
   lang=ls.get('lang','bn');
   document.documentElement.dataset.theme=ls.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
