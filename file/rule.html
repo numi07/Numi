@@ -1320,6 +1320,69 @@ document.addEventListener('click',e=>{
   else if(r==='vtest')say('আইন খোঁজ অ্যাপে বাংলা কণ্ঠ চালু আছে।');
   else if(r==='close')speakRun++;
 });
+/* ===== আপডেট ৫: চিহ্ন বাদ দিয়ে পড়া, এবং ডিভাইসে বাংলা কণ্ঠ না থাকলে ব্রাউজারেই বাংলা কণ্ঠ ===== */
+const B99='শূন্য এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ বিশ একুশ বাইশ তেইশ চব্বিশ পঁচিশ ছাব্বিশ সাতাশ আটাশ উনত্রিশ ত্রিশ একত্রিশ বত্রিশ তেত্রিশ চৌত্রিশ পঁয়ত্রিশ ছত্রিশ সাঁইত্রিশ আটত্রিশ উনচল্লিশ চল্লিশ একচল্লিশ বিয়াল্লিশ তেতাল্লিশ চুয়াল্লিশ পঁয়তাল্লিশ ছেচল্লিশ সাতচল্লিশ আটচল্লিশ উনপঞ্চাশ পঞ্চাশ একান্ন বায়ান্ন তিপ্পান্ন চুয়ান্ন পঞ্চান্ন ছাপ্পান্ন সাতান্ন আটান্ন উনষাট ষাট একষট্টি বাষট্টি তেষট্টি চৌষট্টি পঁয়ষট্টি ছেষট্টি সাতষট্টি আটষট্টি উনসত্তর সত্তর একাত্তর বাহাত্তর তিয়াত্তর চুয়াত্তর পঁচাত্তর ছিয়াত্তর সাতাত্তর আটাত্তর উনআশি আশি একাশি বিরাশি তিরাশি চুরাশি পঁচাশি ছিয়াশি সাতাশি অষ্টাশি উননব্বই নব্বই একানব্বই বিরানব্বই তিরানব্বই চুরানব্বই পঁচানব্বই ছিয়ানব্বই সাতানব্বই আটানব্বই নিরানব্বই'.split(' ');
+function words(n){
+  if(n<100)return B99[n];
+  for(const [size,name] of [[1e7,' কোটি'],[1e5,' লক্ষ'],[1e3,' হাজার'],[100,'শ']])
+    if(n>=size)return words(Math.floor(n/size))+name+(n%size?' '+words(n%size):'');
+}
+function speakable(text){
+  let s=text.normalize('NFC');
+  if(!isEnglish(s))s=bn2en(s).replace(/(\d),(?=\d)/g,'$1').replace(/(\d)\.(?=\d)/g,'$1 দশমিক ').replace(/%/g,' শতাংশ ').replace(/\//g,' বাই ').replace(/\d+/g,d=>d.length>9||(d.length>1&&d[0]==='0')?[...d].map(x=>B99[x]).join(' '):words(+d));
+  return s.replace(/।\s*[—–-]+/g,'। ').replace(/[—–⸻_=~*#|^<>\\•·■□●○…"“”'‘’`+-]+/g,' ').replace(/[()\[\]{}:;]+/g,', ').replace(/\s*,[\s,]*/g,', ').replace(/\s+/g,' ').replace(/^[, ]+/,'').trim();
+}
+let audio,worker,playing=false;
+document.body.insertAdjacentHTML('beforeend','<button type="button" id="stop" class="p" hidden style="position:fixed;right:12px;bottom:90px;z-index:25">⏹ থামান</button>');
+function stopSpeak(){
+  playing=false;speakRun++;window.speechSynthesis?.cancel();$('#stop').hidden=true;
+  worker?.terminate();worker=null;audio?.close();audio=null;
+}
+const TTS_SRC=`import{pipeline}from'${CDN}@huggingface/transformers@3.7.5';
+let tts;
+onmessage=async e=>{try{
+  tts||=await pipeline('text-to-speech','payam1394/traxlate-mms-tts-ben',{dtype:'q8',progress_callback:p=>{if(p.status==='progress'&&p.file.endsWith('.onnx'))postMessage({load:Math.round(p.progress)})}});
+  for(const part of e.data){const o=await tts(part);postMessage({audio:o.audio,rate:o.sampling_rate})}
+  postMessage({done:true});
+}catch(err){postMessage({error:String(err)})}};`;
+function neural(parts){
+  stopSpeak();playing=true;$('#stop').hidden=false;
+  audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+  let at=0;
+  const fail=e=>{console.warn(e);stopSpeak();toast(tr2('বাংলা কণ্ঠ নামানো বা চালানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।','Could not load the Bangla voice. Check your internet.'));voiceHelp()};
+  const url=URL.createObjectURL(new Blob([TTS_SRC],{type:'text/javascript'}));
+  worker=new Worker(url,{type:'module'});worker.onerror=fail;
+  worker.onmessage=({data})=>{
+    if(data.error)return fail(data.error);
+    if(data.load!==undefined)return toast(`${tr2('বাংলা কণ্ঠ নামছে (প্রথমবার প্রায় ৪০ MB)','Downloading Bangla voice')} ${num(data.load)}%`);
+    if(data.done){const run=speakRun;setTimeout(()=>{if(run===speakRun)stopSpeak()},Math.max(0,at-audio.currentTime)*1000);return}
+    const buf=audio.createBuffer(1,data.audio.length,data.rate);buf.getChannelData(0).set(data.audio);
+    const src=audio.createBufferSource();src.buffer=buf;src.connect(audio.destination);
+    at=Math.max(at,audio.currentTime);src.start(at);at+=buf.duration+.15;
+  };
+  toast(tr2('কণ্ঠ তৈরি হচ্ছে… একটু অপেক্ষা করুন','Preparing the voice…'));
+  worker.postMessage(parts);
+}
+say=text=>{
+  if(playing||window.speechSynthesis?.speaking)return stopSpeak();
+  const en=isEnglish(text),parts=cut(speakable(text).replace(/([।?!]) /g,'$1\n'),150).filter(p=>/[a-z\u0985-\u09B9]/i.test(p));
+  if(!parts.length)return;
+  const s=window.speechSynthesis,v=s?.getVoices().find(v=>v.lang.toLowerCase().startsWith(en?'en':'bn'));
+  if(!en&&!v)return neural(parts);
+  if(!s)return voiceHelp();
+  const run=++speakRun;playing=true;$('#stop').hidden=false;let started=false;
+  const fail=()=>{if(run!==speakRun)return;stopSpeak();en?voiceHelp():neural(parts)};
+  parts.forEach((part,i)=>{
+    const u=new SpeechSynthesisUtterance(part);u.lang=v?v.lang.replace('_','-'):'en-US';if(v)u.voice=v;
+    u.onstart=()=>{started=true};
+    u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fail()};
+    if(i===parts.length-1)u.onend=()=>{if(run===speakRun)stopSpeak()};
+    s.speak(u);
+  });
+  setTimeout(()=>{if(!started)fail()},6000);
+};
+$('#stop').onclick=stopSpeak;
+document.addEventListener('click',e=>{if(e.target.closest('[data-r=close]'))stopSpeak()});
 (async()=>{
   lang=ls.get('lang','bn');
   document.documentElement.dataset.theme=ls.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
