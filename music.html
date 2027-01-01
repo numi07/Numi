@@ -100,7 +100,8 @@ function render(){
 function play(id){
   const t=all().find(x=>x.id===id); if(!t)return;
   cur=id;
-  au.pause(); if(ytReady)yt.stopVideo();
+  if(ytReady)yt.stopVideo();
+  if(t.youtubeId)au.pause();
   if(t.youtubeId){
     if(ytReady)yt.loadVideoById(t.youtubeId); else pending=id;
   }else{au.src=t.url;au.play().catch(()=>{})}
@@ -111,7 +112,9 @@ function play(id){
 }
 function step(dir){
   const l=queue.map(i=>all().find(t=>t.id===i)).filter(Boolean);
-  const a=l.length?l:all(); if(!a.length)return;
+  let a=l.length?l:all();
+  if(document.hidden&&track()&&!track().youtubeId)a=a.filter(t=>!t.youtubeId);
+  if(!a.length)return;
   const i=a.findIndex(t=>t.id===cur);
   let n=(i+dir+a.length)%a.length;
   if(shuffle&&a.length>1)do{n=Math.floor(Math.random()*a.length)}while(n===i);
