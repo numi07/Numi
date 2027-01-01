@@ -1,1867 +1,237 @@
 <!DOCTYPE html>
-<html lang="bn" class="dark">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#090d16" id="theme-color-meta" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="NumiMusic" />
-  <link rel="canonical" href="https://shikdernumi.pro.bd/music/" />
-  <title>NumiMusic — Studio Stream & Music Hub</title>
-
-  <!-- Preconnect to YouTube for Ultra-Fast Instant Playback -->
-  <link rel="preconnect" href="https://www.youtube.com" crossorigin />
-  <link rel="preconnect" href="https://www.googlevideo.com" crossorigin />
-  <link rel="preconnect" href="https://i.ytimg.com" crossorigin />
-  <link rel="dns-prefetch" href="https://www.youtube.com" />
-  <link rel="dns-prefetch" href="https://i.ytimg.com" />
-
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            surface: {
-              50: '#f8fafc',
-              100: '#f1f5f9',
-              800: '#0f172a',
-              900: '#0b0f19',
-              950: '#060911',
-            },
-            accent: {
-              400: '#38bdf8',
-              500: '#0ea5e9',
-              600: '#0284c7',
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'Hind Siliguri', 'system-ui', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- SVG Favicon -->
-  <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='%230b0f19'/%3E%3Cpath d='M38 90V38l52-12v52' fill='none' stroke='url(%23g)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='38' cy='90' r='12' fill='%2338bdf8'/%3E%3Ccircle cx='90' cy='78' r='12' fill='%23818cf8'/%3E%3C/svg%3E" />
-
-  <style>
-    /* Strict Mobile Viewport Stabilization: Prevents horizontal shift/wobble */
-    html {
-      overflow-x: hidden !important;
-      max-width: 100vw !important;
-      width: 100% !important;
-    }
-    body {
-      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden !important;
-      max-width: 100vw !important;
-      width: 100% !important;
-      position: relative !important;
-      overscroll-behavior-x: none !important;
-      background-color: #090d16;
-    }
-
-    /* Refined Studio Glass Surfaces */
-    .studio-panel {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(226, 232, 240, 0.8);
-    }
-    .dark .studio-panel {
-      background: rgba(13, 19, 33, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .studio-card {
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(226, 232, 240, 0.6);
-    }
-    .dark .studio-card {
-      background: rgba(18, 26, 44, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    /* Vinyl Grooves Texture */
-    .vinyl-grooves {
-      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 35%, #020617 70%, #000000 100%);
-      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.05), inset 0 0 0 8px rgba(0,0,0,0.4), inset 0 0 0 16px rgba(255,255,255,0.02), inset 0 0 0 24px rgba(0,0,0,0.6);
-    }
-
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .vinyl-spin {
-      animation: spinSlow 12s linear infinite;
-    }
-    .vinyl-paused {
-      animation-play-state: paused;
-    }
-
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.2); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.4); }
-
-    /* Audio Mode: Scaled micro to prevent browser suspension while being zero-size on layout */
-    .yt-audio-offscreen {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 1px !important;
-      height: 1px !important;
-      opacity: 0.01 !important;
-      pointer-events: none !important;
-      z-index: -9999 !important;
-      transform: scale(0.001) !important;
-      transform-origin: 0 0 !important;
-      overflow: hidden !important;
-    }
-
-    /* Tree Branch Guides */
-    .tree-branch-line {
-      position: relative;
-    }
-    .tree-branch-line::before {
-      content: '';
-      position: absolute;
-      left: -10px;
-      top: 0;
-      bottom: 50%;
-      width: 10px;
-      border-left: 1px solid rgba(56, 189, 248, 0.3);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
-      border-bottom-left-radius: 6px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NumiMusic">
+<link rel="canonical" href="https://shikdernumi.pro.bd/music/">
+<title>NumiMusic</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:#090d16;color:#e8eefc;font:14px 'Hind Siliguri',system-ui,sans-serif;padding:env(safe-area-inset-top) 12px 150px;max-width:720px;margin:auto}
+button,input,select{font:inherit;color:inherit;border:0;border-radius:10px;background:#1a2338;padding:9px 12px}
+button{cursor:pointer}input,select{width:100%}
+header,.row{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;padding:14px 0}
+h1{font-size:20px}.on{background:#0ea5e9;color:#fff}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+#chips button{white-space:nowrap}
+#cover{display:block;width:min(60vw,240px);aspect-ratio:1;object-fit:cover;border-radius:20px;margin:0 auto 12px;background:#1a2338}
+#yt.off{position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;overflow:hidden;pointer-events:none}
+#yt iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px}
+.track{display:flex;align-items:center;gap:10px;padding:9px;border-radius:12px}
+.track.on{background:#11304a}
+.track img{width:52px;height:40px;object-fit:cover;border-radius:8px;background:#1a2338}
+.track div{flex:1;min-width:0;cursor:pointer}
+.track p,#now,#who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small,#who{color:#8b9ab8}
+#bar{position:fixed;bottom:0;left:0;right:0;background:#111a2e;padding:10px 12px calc(10px + env(safe-area-inset-bottom));text-align:center}
+#bar .row{justify-content:center}
+#seek{padding:0;accent-color:#0ea5e9}
+#toast{position:fixed;top:70px;left:5%;right:5%;background:#0ea5e9;padding:10px;border-radius:10px;text-align:center}
+dialog{margin:auto;width:min(92vw,380px);background:#111a2e;color:inherit;border:0;border-radius:16px;padding:16px}
+dialog form{display:grid;gap:10px}
+[hidden]{display:none!important}
+</style>
 </head>
-<body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
-
-  <!-- ===================================================================== -->
-  <!-- TOP STUDIO NAVIGATION BAR                                              -->
-  <!-- ===================================================================== -->
-  <header class="studio-panel sticky top-0 z-40 px-4 py-2.5 flex items-center justify-between gap-3 w-full max-w-full">
-    <div class="flex items-center gap-3 min-w-0">
-      <!-- Drawer Toggle (Mobile) -->
-      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg studio-card hover:border-sky-500/30 transition text-slate-400 hover:text-sky-400" aria-label="Toggle Navigation">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
-        </svg>
-      </button>
-
-      <!-- Clean Minimal Brand -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
-          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a.75.75 0 00.573-.728V6.657M9 9v11.25m0 0a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66A.75.75 0 009 17.25z"/>
-          </svg>
-        </div>
-        <div class="leading-tight truncate">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">NumiMusic</h1>
-            <span class="text-[9px] uppercase tracking-wider font-mono font-medium px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">Studio</span>
-          </div>
-          <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate flex items-center gap-1.5 mt-0.5">
-            <span id="syncIndicator" class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" title="ক্লাউড সিঙ্ক সক্রিয়"></span>
-            <span id="syncStatusText">ক্লাউড কানেক্টেড</span>
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Actions -->
-    <div class="flex items-center gap-2 shrink-0">
-      <!-- PWA Install Button -->
-      <button id="installBtn" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-medium shadow-sm transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
-        </svg>
-        <span>ইনস্টল অ্যাপ</span>
-      </button>
-
-      <!-- Theme Switcher -->
-      <button id="themeToggle" class="p-2 rounded-lg studio-card hover:border-slate-400/30 transition text-slate-400 hover:text-slate-200" title="থিম পরিবর্তন">
-        <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-        </svg>
-        <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- ===================================================================== -->
-  <!-- MAIN WORKSPACE                                                         -->
-  <!-- ===================================================================== -->
-  <div class="flex-1 flex relative max-w-[1550px] w-full mx-auto overflow-x-hidden">
-
-    <!-- Mobile Drawer Overlay -->
-    <div id="drawerBackdrop" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-xs"></div>
-
-    <!-- LEFT SIDEBAR: CLEAN FOLDER TREE & PLAYLIST QUEUE -->
-    <aside id="sidebar" class="studio-panel fixed lg:static inset-y-0 left-0 z-50 w-72 lg:w-76 shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col lg:my-3 lg:ml-3 lg:rounded-xl lg:max-h-[calc(100vh-100px)]">
-      
-      <!-- Top Title Bar -->
-      <div class="px-4 py-3 border-b border-slate-200/60 dark:border-white/5 flex items-center justify-between">
-        <div>
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">লাইব্রেরি ও ফোল্ডার</h2>
-          <p class="text-[11px] text-slate-500 font-medium">সংগ্রহ: <span id="totalTracksBn" class="font-semibold text-slate-200">০</span> টি গান</p>
-        </div>
-        <button id="addRootFolderBtn" class="admin-only hidden px-2 py-1 rounded bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/20 text-[11px] font-medium transition">
-          + ফোল্ডার
-        </button>
-      </div>
-
-      <!-- Search Input -->
-      <div class="px-3 pt-3">
-        <div class="relative">
-          <input id="searchInput" type="text" placeholder="গান বা ফোল্ডার খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-surface-900 border border-slate-200 dark:border-white/5 text-slate-800 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500/50" />
-          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
-          </svg>
-        </div>
-      </div>
-
-      <!-- Quick Playlists: All & Favorites -->
-      <div class="px-3 pt-2.5 space-y-1">
-        <button id="allTracksBtn" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left">
-          <div class="flex items-center gap-2">
-            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/>
-            </svg>
-            <span>সকল গান</span>
-          </div>
-          <span id="allTracksCount" class="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-slate-200 dark:bg-white/5 text-slate-500 dark:text-slate-400">০</span>
-        </button>
-
-        <button id="favTracksBtn" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5">
-          <div class="flex items-center gap-2">
-            <svg class="w-3.5 h-3.5 text-rose-500" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z"/>
-            </svg>
-            <span>পছন্দের সংগ্রহ (Favorites)</span>
-          </div>
-          <span id="favTracksCount" class="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-rose-500/10 text-rose-400">০</span>
-        </button>
-      </div>
-
-      <!-- Distinct Folder Tree Structure -->
-      <div class="px-3.5 pt-3 pb-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-        <span>মেইন ও সাব-ফোল্ডার</span>
-        <span class="text-[9px] font-normal normal-case text-slate-500">সিলেক্ট করে শুনুন</span>
-      </div>
-
-      <!-- Dynamic Tree View -->
-      <div id="folderTree" class="flex-1 overflow-y-auto px-3 py-1 space-y-1"></div>
-
-      <!-- Drawer Footer: ADMIN LOGIN -->
-      <div class="p-3 border-t border-slate-200/60 dark:border-white/5 space-y-2">
-        <button id="authBtn" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg studio-card text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-sky-400 transition">
-          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
-          </svg>
-          <span id="authBtnLabel">এডমিন প্যানেল</span>
-        </button>
-
-        <div id="adminBadge" class="hidden p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-medium flex items-center justify-between">
-          <span>এডমিন মোড সক্রিয়</span>
-          <button onclick="openTrackModal()" class="text-xs underline font-semibold text-emerald-300 hover:text-emerald-200">+ গান যোগ</button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- MAIN PLAYER & LIST CONTENT -->
-    <main class="flex-1 min-w-0 p-3 lg:p-3.5 pb-32 space-y-3.5 max-w-full">
-
-      <!-- MASTER PLAYER CARD -->
-      <section class="studio-panel rounded-xl p-4 sm:p-5 shadow-lg relative overflow-hidden w-full max-w-full">
-        <!-- Header Info & Video Toggle -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
-          <div class="min-w-0">
-            <span class="text-[10px] font-mono uppercase tracking-wider text-sky-400 font-semibold" id="nowPlayingFolder">প্লেলিস্ট প্রস্তুত</span>
-            <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate" id="nowPlayingTitle">একটি গান নির্বাচন করুন</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5" id="nowPlayingArtist">NumiMusic Studio Player</p>
-          </div>
-
-          <!-- Audio / Video Mode Toggle -->
-          <div class="flex items-center p-0.5 rounded-lg bg-slate-200/80 dark:bg-surface-900 border border-slate-300/40 dark:border-white/5 shrink-0 text-xs">
-            <button id="modeAudioBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-xs">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.757 3.63 8.25 4.51 8.25H6.75z"/></svg>
-              <span>অডিও</span>
-            </button>
-            <button id="modeVideoBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-200">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25zM15 12l-5.25-3v6l5.25-3z"/></svg>
-              <span>ভিডিও</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- AUDIO STAGE -->
-        <div id="audioStage" class="flex flex-col sm:flex-row items-center gap-4 py-2 w-full">
-          <!-- Vinyl Disc Visualizer -->
-          <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-            <div id="vinylDisc" class="w-full h-full rounded-full overflow-hidden border-2 border-slate-700/60 shadow-xl vinyl-spin vinyl-paused vinyl-grooves flex items-center justify-center">
-              <img id="audioCover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%230f172a'/%3E%3Ccircle cx='100' cy='100' r='55' fill='%231e293b'/%3E%3Ccircle cx='100' cy='100' r='16' fill='%2338bdf8'/%3E%3C/svg%3E" alt="Cover" class="w-12 h-12 rounded-full object-cover shadow-inner" />
-            </div>
-            <div class="w-3 h-3 rounded-full bg-slate-900 border border-sky-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-xs"></div>
-          </div>
-
-          <div class="flex-1 w-full space-y-3 min-w-0">
-            <!-- Controls & Volume Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <!-- Play / Prev / Next -->
-              <div class="flex items-center gap-2 sm:gap-2.5">
-                <button id="prevBtn" class="p-2 rounded-lg studio-card hover:border-slate-400/30 transition text-slate-300 hover:text-white" title="পূর্ববর্তী">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-                </button>
-                <button id="playPauseBtn" class="p-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white shadow-md shadow-sky-500/25 transition" title="প্লে / পজ">
-                  <svg id="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                  <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                </button>
-                <button id="nextBtn" class="p-2 rounded-lg studio-card hover:border-slate-400/30 transition text-slate-300 hover:text-white" title="পরবর্তী">
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                </button>
-              </div>
-
-              <!-- Compact Volume System -->
-              <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg studio-card">
-                <button id="muteBtn" class="text-slate-400 hover:text-slate-200 transition" title="মিউট">
-                  <svg id="volHighIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.757 3.63 8.25 4.51 8.25H6.75z"/>
-                  </svg>
-                  <svg id="volMuteIcon" class="w-3.5 h-3.5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-2.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
-                  </svg>
-                </button>
-                <input id="volumeBar" type="range" min="0" max="100" value="100" class="w-16 accent-sky-500 cursor-pointer h-1 rounded" />
-                <span id="volLevelLabel" class="text-[9px] font-mono text-slate-500 w-5 text-right">100</span>
-              </div>
-            </div>
-
-            <!-- Seek Slider -->
-            <div class="space-y-1">
-              <input id="seekBar" type="range" min="0" max="100" value="0" class="w-full accent-sky-500 cursor-pointer h-1 rounded-lg" />
-              <div class="flex justify-between text-[10px] font-mono text-slate-400">
-                <span id="currentTimeLabel">০:০০</span>
-                <span id="durationLabel">০:০০</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- VIDEO STAGE (Offscreen in audio mode, 16:9 on video mode) -->
-        <div id="videoStageWrapper" class="yt-audio-offscreen">
-          <div class="relative w-full aspect-video rounded-lg overflow-hidden bg-black shadow-inner">
-            <div id="ytPlayer"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ACTIVE PLAYLIST & TRACK LISTING -->
-      <section class="studio-panel rounded-xl p-3.5 sm:p-4.5 w-full max-w-full">
-        <!-- Section Header -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-200/60 dark:border-white/5">
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-xs sm:text-sm font-semibold tracking-tight text-slate-900 dark:text-white" id="currentFolderHeading">সকল গান</h3>
-              <span id="activePlaylistCountBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/5 text-slate-500 dark:text-slate-400">০ টি গান</span>
-            </div>
-            <p class="text-[10px] text-slate-500 mt-0.5" id="activePlaylistDesc">এই প্লেলিস্টের গানগুলো ধারাবাহিকভাবে চলছে</p>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <button id="playAllBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg studio-card text-xs font-medium text-sky-400 hover:border-sky-500/40 transition">
-              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <span>সব চালু করুন</span>
-            </button>
-            <button onclick="openTrackModal()" class="admin-only hidden flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-medium transition">
-              <span>+ গান যোগ</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Track List -->
-        <div id="trackList" class="space-y-1.5"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- STICKY MINI BAR -->
-  <div class="fixed bottom-0 inset-x-0 z-30 studio-panel border-t border-slate-200/60 dark:border-white/5 px-4 py-2 flex items-center justify-between gap-3 max-w-full">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <img id="miniThumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='8' fill='%230f172a'/%3E%3Ccircle cx='40' cy='40' r='14' fill='%2338bdf8'/%3E%3C/svg%3E" class="w-9 h-9 rounded-md object-cover shrink-0 bg-slate-900 border border-white/5" alt="Thumb" />
-      <div class="min-w-0">
-        <p id="miniTitle" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">কোনো গান চলছে না</p>
-        <p id="miniSubtitle" class="text-[10px] text-slate-500 truncate">NumiMusic Studio</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button onclick="prevTrack()" class="p-1.5 rounded-md hover:bg-white/5 text-slate-400 hover:text-white transition">
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-      </button>
-      <button onclick="togglePlayPause()" class="p-2 rounded-lg bg-sky-500 text-white hover:bg-sky-400 transition">
-        <svg id="miniPlayIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        <svg id="miniPauseIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-      </button>
-      <button onclick="nextTrack()" class="p-1.5 rounded-md hover:bg-white/5 text-slate-400 hover:text-white transition">
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODALS                                                                 -->
-  <!-- ===================================================================== -->
-  <!-- Admin Login Modal -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-    <div class="studio-panel w-full max-w-sm rounded-xl p-5 shadow-2xl border border-white/10">
-      <div class="flex items-center justify-between mb-3.5">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-200">এডমিন অনুমোদন</h3>
-        <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
-      </div>
-      <form id="loginForm" class="space-y-3">
-        <div>
-          <label class="text-[11px] font-medium text-slate-400">মাস্টার সিক্রেট কি (ADMIN_PASS)</label>
-          <div class="relative mt-1">
-            <input id="loginPass" type="password" required placeholder="পাসওয়ার্ড লিখুন" class="w-full px-3 py-2 pr-9 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
-            <button type="button" id="togglePasswordBtn" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-sky-400" title="দেখান">
-              <svg id="eyeOpenIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              <svg id="eyeClosedIcon" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
-            </button>
-          </div>
-        </div>
-        <p id="loginError" class="text-[11px] text-rose-400 hidden">ভুল সিক্রেট পাসওয়ার্ড।</p>
-        <button type="submit" id="loginSubmitBtn" class="w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition">
-          লগইন
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ADD / EDIT TRACK MODAL (WITH STEP-BY-STEP CASCADING FOLDER SELECTOR) -->
-  <div id="trackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-    <div class="studio-panel w-full max-w-md rounded-xl p-5 shadow-2xl border border-white/10">
-      <div class="flex items-center justify-between mb-3.5">
-        <h3 id="trackModalTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-200">নতুন গান যোগ</h3>
-        <button onclick="closeModal('trackModal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
-      </div>
-      <form id="trackForm" class="space-y-3">
-        <input type="hidden" id="editTrackId" />
-        
-        <div>
-          <label class="text-[11px] font-medium text-slate-400">গানের নাম *</label>
-          <input id="trackTitleInput" type="text" required placeholder="যেমন: বাহির বলে দূরে থাকুক" class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
-        </div>
-
-        <div>
-          <label class="text-[11px] font-medium text-slate-400">শিল্পী / নোট</label>
-          <input id="trackArtistInput" type="text" placeholder="যেমন: অঞ্জন দত্ত" class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
-        </div>
-
-        <div>
-          <label class="text-[11px] font-medium text-slate-400">YouTube লিংক *</label>
-          <input id="trackUrlInput" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
-        </div>
-
-        <!-- CASCADING STEP-BY-STEP FOLDER SELECTOR -->
-        <div class="space-y-2 pt-1 border-t border-slate-200/50 dark:border-white/5">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-medium text-slate-300">ফোল্ডার নির্বাচন করুন</label>
-            <span class="text-[9px] text-sky-400 font-mono">ধাপে ধাপে নির্বাচন</span>
-          </div>
-
-          <!-- Dynamic Container for Level 1, Level 2, etc. -->
-          <div id="trackCascadeContainer" class="space-y-2">
-            <!-- Injected by JavaScript dynamically -->
-          </div>
-
-          <!-- Live Breadcrumb Path -->
-          <div id="selectedFolderBreadcrumb" class="px-2.5 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/20 text-[10px] text-sky-300 font-mono flex items-center gap-1.5 truncate">
-            <span>পাথ:</span>
-            <span id="breadcrumbPathText" class="font-medium">নির্বাচন করা হয়নি</span>
-          </div>
-        </div>
-
-        <button type="submit" class="w-full mt-2 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition">
-          সংরক্ষণ করুন
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ADD / EDIT FOLDER MODAL (WITH ROOT VS SUB-FOLDER OPTION) -->
-  <div id="folderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-    <div class="studio-panel w-full max-w-sm rounded-xl p-5 shadow-2xl border border-white/10">
-      <div class="flex items-center justify-between mb-3.5">
-        <h3 id="folderModalTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-200">ফোল্ডার ম্যানেজমেন্ট</h3>
-        <button onclick="closeModal('folderModal')" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
-      </div>
-      <form id="folderForm" class="space-y-3">
-        <input type="hidden" id="editFolderId" />
-        
-        <!-- Folder Type Segmented Switch -->
-        <div id="folderTypeSwitchGroup" class="space-y-1">
-          <label class="text-[11px] font-medium text-slate-400">ফোল্ডারের ধরন</label>
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-200/80 dark:bg-surface-900 border border-slate-300/40 dark:border-white/5">
-            <button type="button" id="typeRootBtn" class="py-1 rounded text-xs font-medium transition text-center bg-sky-500 text-white">
-              📁 মূল ফোল্ডার
-            </button>
-            <button type="button" id="typeSubBtn" class="py-1 rounded text-xs font-medium transition text-center text-slate-400 hover:text-white">
-              📂 সাব-ফোল্ডার
-            </button>
-          </div>
-        </div>
-
-        <!-- Parent Folder Cascading Selector (Visible when Sub-folder is selected) -->
-        <div id="parentFolderCascadeArea" class="hidden space-y-2 pt-1 border-t border-slate-200/50 dark:border-white/5">
-          <label class="text-[11px] font-medium text-slate-400">প্যারেন্ট ফোল্ডার বেছে নিন</label>
-          <div id="parentFolderCascadeContainer" class="space-y-2">
-            <!-- Injected by JavaScript dynamically -->
-          </div>
-        </div>
-
-        <div>
-          <label class="text-[11px] font-medium text-slate-400">ফোল্ডারের নাম *</label>
-          <input id="folderNameInput" type="text" required placeholder="যেমন: বাংলা গান / রবীন্দ্রসংগীত" class="mt-1 w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500" />
-        </div>
-
-        <button type="submit" class="w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition">
-          সেভ করুন
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT LOGIC CORE                                                 -->
-  <!-- ===================================================================== -->
-  <script>
-    /* ============================================================
-       1. APP CONFIGURATION
-       ============================================================ */
-    const APP_CONFIG = {
-      apiUrl: 'https://numimusic-api.alnomanshikder07-6ce.workers.dev',
-      appStartUrl: 'https://shikdernumi.pro.bd/music/',
-      appScope: 'https://shikdernumi.pro.bd/music/'
-    };
-
-    /* ============================================================
-       2. REAL APP PWA ENGINE (DYNAMIC HIGH-RES PNG GENERATOR)
-       ============================================================ */
-    function generateCanvasPng(size) {
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      const ctx = c.getContext('2d');
-      const r = size * 0.24;
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(0, 0, size, size, r);
-      else ctx.rect(0, 0, size, size);
-      ctx.fill();
-
-      // Modern wave gradient
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#38bdf8');
-      grad.addColorStop(1, '#6366f1');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = size * 0.085;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-
-      ctx.beginPath();
-      ctx.moveTo(size * 0.28, size * 0.72);
-      ctx.lineTo(size * 0.28, size * 0.28);
-      ctx.lineTo(size * 0.72, size * 0.18);
-      ctx.lineTo(size * 0.72, size * 0.62);
-      ctx.stroke();
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.arc(size * 0.28, size * 0.72, size * 0.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#6366f1';
-      ctx.beginPath();
-      ctx.arc(size * 0.72, size * 0.62, size * 0.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      return c.toDataURL('image/png');
-    }
-
-    function initRealPWA() {
-      const icon192 = generateCanvasPng(192);
-      const icon512 = generateCanvasPng(512);
-
-      const manifestObj = {
-        name: 'NumiMusic Studio',
-        short_name: 'NumiMusic',
-        description: 'Live YouTube Audio & Video Stream Hub',
-        start_url: APP_CONFIG.appStartUrl,
-        scope: APP_CONFIG.appScope,
-        id: '/music/',
-        display: 'standalone',
-        background_color: '#090d16',
-        theme_color: '#090d16',
-        orientation: 'portrait',
-        icons: [
-          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        const swScript = `
-          self.addEventListener('install', e => self.skipWaiting());
-          self.addEventListener('activate', e => self.clients.claim());
-          self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
-        `;
-        const swBlob = new Blob([swScript], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob), { scope: APP_CONFIG.appScope }).catch(() => {});
-      }
-
-      let deferredPrompt = null;
-      const installBtn = document.getElementById('installBtn');
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBtn.classList.remove('hidden');
-        installBtn.classList.add('flex');
-      });
-
-      installBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installBtn.classList.add('hidden');
-      });
-    }
-
-    /* ============================================================
-       3. BACKGROUND AUDIO ENGINE
-       ============================================================ */
-    let audioCtx = null;
-    let wakeLock = null;
-
-    const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAD//wAA';
-    const bgAudioAnchor = new Audio(SILENT_WAV);
-    bgAudioAnchor.loop = true;
-    bgAudioAnchor.volume = 0.01;
-
-    function initAudioContext() {
-      if (!audioCtx) {
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-            const gain = audioCtx.createGain();
-            gain.gain.value = 0.001;
-            gain.connect(audioCtx.destination);
-          }
-        } catch (e) {}
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator && !wakeLock) {
-          wakeLock = await navigator.wakeLock.request('screen');
-          wakeLock.addEventListener('release', () => { wakeLock = null; });
-        }
-      } catch (err) {}
-    }
-
-    function releaseWakeLock() {
-      if (wakeLock) {
-        wakeLock.release().catch(() => {});
-        wakeLock = null;
-      }
-    }
-
-    function keepAudioAlive() {
-      initAudioContext();
-      bgAudioAnchor.play().catch(() => {});
-      requestWakeLock();
-    }
-
-    function stopAudioAlive() {
-      bgAudioAnchor.pause();
-      releaseWakeLock();
-    }
-
-    /* ============================================================
-       4. HELPERS
-       ============================================================ */
-    const toBn = (num) => String(num).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
-    const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-
-    function extractYouTubeId(url) {
-      if (!url) return null;
-      const patterns = [
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-        /[?&]v=([a-zA-Z0-9_-]{11})/
-      ];
-      for (const p of patterns) {
-        const match = url.match(p);
-        if (match && match[1]) return match[1];
-      }
-      return /^[a-zA-Z0-9_-]{11}$/.test(url.trim()) ? url.trim() : null;
-    }
-
-    function formatTime(sec) {
-      if (!sec || isNaN(sec)) return '০:০০';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${toBn(m)}:${toBn(s.toString().padStart(2, '0'))}`;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    /* ============================================================
-       5. STATE & REAL-TIME SYNC
-       ============================================================ */
-    const STORAGE_KEY = 'numimusic_state_v1';
-    const DEFAULT_STATE = {
-      folders: [
-        { id: 'f_bn', name: 'বাংলা গান', parentId: null, expanded: true },
-        { id: 'f_bn_fav', name: 'প্রিয় সংগ্রহ', parentId: 'f_bn', expanded: true }
-      ],
-      tracks: []
-    };
-
-    let state = loadLocalState();
-    let savedAdminPass = sessionStorage.getItem('numimusic_admin_pass') || '';
-    let isAdmin = !!savedAdminPass;
-    let selectedFolderId = 'ALL';
-    let currentTrackId = state.tracks[0]?.id || null;
-    let playbackMode = 'audio';
-    let isPlaying = false;
-    let userInitiatedPause = false;
-    let currentVolume = 100;
-    let isMuted = false;
-    let ytPlayer = null;
-    let ytReady = false;
-    let pendingPlayId = null;
-    let progressTimer = null;
-    let lastCloudHash = '';
-
-    // Folder modal creation mode: 'root' or 'sub'
-    let currentFolderModalType = 'root';
-    let currentTrackSelectedFolderId = null;
-    let currentNewFolderParentId = null;
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return structuredClone(DEFAULT_STATE);
-    }
-
-    function updateSyncIndicator(status) {
-      const el = document.getElementById('syncIndicator');
-      const text = document.getElementById('syncStatusText');
-      if (!el) return;
-      if (status === 'syncing') {
-        el.className = 'inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
-        if (text) text.textContent = 'সিঙ্ক হচ্ছে...';
-      } else if (status === true) {
-        el.className = 'inline-block w-1.5 h-1.5 rounded-full bg-emerald-500';
-        if (text) text.textContent = 'ক্লাউড সিঙ্কড';
-      } else {
-        el.className = 'inline-block w-1.5 h-1.5 rounded-full bg-rose-500';
-        if (text) text.textContent = 'অফলাইন মেমোরি';
-      }
-    }
-
-    async function fetchCloudData() {
-      try {
-        const res = await fetch(APP_CONFIG.apiUrl, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          cache: 'no-cache'
-        });
-        if (res.ok) {
-          const cloudData = await res.json();
-          const strData = JSON.stringify(cloudData);
-          if (strData !== lastCloudHash && cloudData && Array.isArray(cloudData.folders)) {
-            lastCloudHash = strData;
-            state = {
-              folders: cloudData.folders || [],
-              tracks: cloudData.tracks || []
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            if (!state.tracks.some(t => t.id === currentTrackId)) {
-              currentTrackId = state.tracks[0]?.id || null;
-            }
-            renderFolderTree();
-            renderTracks();
-            updateNowPlayingUI();
-            updateFavoritesBadge();
-            updateSyncIndicator(true);
-          }
-        }
-      } catch (err) {
-        updateSyncIndicator(false);
-      }
-    }
-
-    async function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateSyncIndicator('syncing');
-      try {
-        const res = await fetch(APP_CONFIG.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            adminPass: savedAdminPass,
-            data: {
-              updatedAt: Date.now(),
-              folders: state.folders,
-              tracks: state.tracks
-            }
-          })
-        });
-
-        const resData = await res.json();
-        if (res.ok && resData.ok) {
-          updateSyncIndicator(true);
-          lastCloudHash = JSON.stringify({ folders: state.folders, tracks: state.tracks });
-        } else {
-          updateSyncIndicator(false);
-          if (res.status === 401) {
-            alert('আপনার এডমিন পাসওয়ার্ড ভুল অথবা মেয়াদ শেষ! আবার লগইন করুন।');
-            logoutAdmin();
-          }
-        }
-      } catch (err) {
-        console.error('Cloud save failed:', err);
-        updateSyncIndicator(false);
-      }
-    }
-
-    function logoutAdmin() {
-      isAdmin = false;
-      savedAdminPass = '';
-      sessionStorage.removeItem('numimusic_admin_pass');
-      updateAuthUI();
-    }
-
-    setInterval(fetchCloudData, 3500);
-    window.addEventListener('focus', fetchCloudData);
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        fetchCloudData();
-      } else if (document.visibilityState === 'hidden' && isPlaying && !userInitiatedPause) {
-        keepAudioAlive();
-        setTimeout(() => {
-          if (isPlaying && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING && !userInitiatedPause) {
-            ytPlayer.playVideo();
-          }
-        }, 120);
-      }
-    });
-
-    /* ============================================================
-       6. BULLETPROOF YOUTUBE API ENGINE
-       ============================================================ */
-    function initYTPlayer() {
-      if (ytPlayer || !window.YT || !window.YT.Player) return;
-      const initialId = state.tracks[0]?.youtubeId || '2Z5qE_7H7G0';
-      ytPlayer = new YT.Player('ytPlayer', {
-        height: '100%',
-        width: '100%',
-        videoId: initialId,
-        playerVars: {
-          autoplay: 0,
-          controls: 1,
-          playsinline: 1,
-          rel: 0,
-          modestbranding: 1,
-          enablejsapi: 1,
-          origin: window.location.origin
-        },
-        events: {
-          onReady: () => {
-            ytReady = true;
-            ytPlayer.setVolume(currentVolume);
-            updateNowPlayingUI();
-            if (pendingPlayId) {
-              const toPlay = pendingPlayId;
-              pendingPlayId = null;
-              playTrack(toPlay);
-            }
-          },
-          onStateChange: onPlayerStateChange
-        }
-      });
-    }
-
-    window.onYouTubeIframeAPIReady = initYTPlayer;
-
-    if (window.YT && window.YT.Player) {
-      initYTPlayer();
-    } else {
-      const ytScript = document.createElement('script');
-      ytScript.src = 'https://www.youtube.com/iframe_api';
-      document.head.appendChild(ytScript);
-    }
-
-    function onPlayerStateChange(event) {
-      if (event.data === YT.PlayerState.PLAYING) {
-        isPlaying = true;
-        userInitiatedPause = false;
-        keepAudioAlive();
-        startProgressLoop();
-        updateMediaSession(true);
-      } else if (event.data === YT.PlayerState.PAUSED) {
-        if (document.hidden && isPlaying && !userInitiatedPause) {
-          setTimeout(() => {
-            if (isPlaying && ytPlayer && !userInitiatedPause) {
-              ytPlayer.playVideo();
-            }
-          }, 100);
-          return;
-        }
-        isPlaying = false;
-        stopAudioAlive();
-        updateMediaSession(false);
-      } else if (event.data === YT.PlayerState.ENDED) {
-        isPlaying = false;
-        stopAudioAlive();
-        nextTrack();
-      }
-      updatePlayPauseIcons();
-    }
-
-    function updateMediaSession(playing) {
-      if (!('mediaSession' in navigator)) return;
-      const track = state.tracks.find(t => t.id === currentTrackId);
-      if (!track) return;
-      const folder = state.folders.find(f => f.id === track.folderId);
-      const thumb = `https://img.youtube.com/vi/${track.youtubeId}/hqdefault.jpg`;
-
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.artist || 'NumiMusic Studio',
-        album: folder ? folder.name : 'NumiMusic Library',
-        artwork: [{ src: thumb, sizes: '480x360', type: 'image/jpeg' }]
-      });
-      navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
-
-      try {
-        navigator.mediaSession.setActionHandler('play', () => {
-          userInitiatedPause = false;
-          isPlaying = true;
-          keepAudioAlive();
-          if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
-          updateMediaSession(true);
-          updatePlayPauseIcons();
-        });
-        navigator.mediaSession.setActionHandler('pause', () => {
-          userInitiatedPause = true;
-          isPlaying = false;
-          stopAudioAlive();
-          if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
-          updateMediaSession(false);
-          updatePlayPauseIcons();
-        });
-        navigator.mediaSession.setActionHandler('previoustrack', () => {
-          userInitiatedPause = false;
-          prevTrack();
-        });
-        navigator.mediaSession.setActionHandler('nexttrack', () => {
-          userInitiatedPause = false;
-          nextTrack();
-        });
-        navigator.mediaSession.setActionHandler('seekto', (details) => {
-          if (ytPlayer && details.seekTime != null) ytPlayer.seekTo(details.seekTime, true);
-        });
-      } catch (e) {}
-    }
-
-    function startProgressLoop() {
-      clearInterval(progressTimer);
-      progressTimer = setInterval(() => {
-        if (!ytReady || !ytPlayer?.getCurrentTime) return;
-        const cur = ytPlayer.getCurrentTime() || 0;
-        const dur = ytPlayer.getDuration() || 0;
-        document.getElementById('currentTimeLabel').textContent = formatTime(cur);
-        document.getElementById('durationLabel').textContent = formatTime(dur);
-        if (dur > 0) {
-          document.getElementById('seekBar').value = (cur / dur) * 100;
-        }
-
-        if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && dur > 0 && cur <= dur) {
-          try {
-            navigator.mediaSession.setPositionState({
-              duration: dur,
-              playbackRate: 1,
-              position: Math.min(cur, dur)
-            });
-          } catch (e) {}
-        }
-      }, 500);
-    }
-
-    function playTrack(trackId) {
-      const track = state.tracks.find(t => t.id === trackId);
-      if (!track) return;
-      currentTrackId = track.id;
-      userInitiatedPause = false;
-      isPlaying = true;
-      keepAudioAlive();
-      updateNowPlayingUI();
-      renderTracks();
-      updateMediaSession(true);
-      updatePlayPauseIcons();
-
-      if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
-        ytPlayer.loadVideoById(track.youtubeId);
-      } else {
-        pendingPlayId = track.id;
-        initYTPlayer();
-      }
-    }
-
-    function togglePlayPause() {
-      if (!currentTrackId && state.tracks.length) {
-        playTrack(state.tracks[0].id);
-        return;
-      }
-      if (!ytReady || !ytPlayer) {
-        if (currentTrackId) playTrack(currentTrackId);
-        return;
-      }
-      const st = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
-      if (st === YT.PlayerState.PLAYING) {
-        userInitiatedPause = true;
-        isPlaying = false;
-        ytPlayer.pauseVideo();
-        stopAudioAlive();
-        updateMediaSession(false);
-      } else {
-        userInitiatedPause = false;
-        isPlaying = true;
-        keepAudioAlive();
-        ytPlayer.playVideo();
-        updateMediaSession(true);
-      }
-      updatePlayPauseIcons();
-    }
-
-    function setAppVolume(val) {
-      currentVolume = Math.max(0, Math.min(100, val));
-      document.getElementById('volumeBar').value = currentVolume;
-      document.getElementById('volLevelLabel').textContent = `${currentVolume}`;
-      if (ytReady && ytPlayer) {
-        if (isMuted) toggleMute();
-        ytPlayer.setVolume(currentVolume);
-      }
-      updateVolumeIcons();
-    }
-
-    function toggleMute() {
-      if (!ytReady || !ytPlayer) return;
-      isMuted = !isMuted;
-      if (isMuted) {
-        ytPlayer.mute();
-      } else {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(currentVolume);
-      }
-      updateVolumeIcons();
-    }
-
-    function updateVolumeIcons() {
-      const isM = isMuted || currentVolume === 0;
-      document.getElementById('volMuteIcon').classList.toggle('hidden', !isM);
-      document.getElementById('volHighIcon').classList.toggle('hidden', isM);
-    }
-
-    function toggleFavorite(trackId) {
-      const track = state.tracks.find(t => t.id === trackId);
-      if (!track) return;
-      track.isFavorite = !track.isFavorite;
-      saveState();
-      renderTracks();
-      updateFavoritesBadge();
-    }
-
-    function updateFavoritesBadge() {
-      const favCount = state.tracks.filter(t => t.isFavorite).length;
-      document.getElementById('favTracksCount').textContent = toBn(favCount);
-    }
-
-    /* ============================================================
-       7. PLAYLIST QUEUE & NEXT/PREV LOGIC
-       ============================================================ */
-    function getVisibleTracks() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      return state.tracks.filter(t => {
-        let matchFolder = true;
-        if (selectedFolderId === 'ALL') {
-          matchFolder = true;
-        } else if (selectedFolderId === 'FAVORITES') {
-          matchFolder = !!t.isFavorite;
-        } else {
-          matchFolder = isTrackInFolderBranch(t.folderId, selectedFolderId);
-        }
-        const matchQuery = !q || t.title.toLowerCase().includes(q) || (t.artist || '').toLowerCase().includes(q);
-        return matchFolder && matchQuery;
-      });
-    }
-
-    function nextTrack() {
-      const list = getVisibleTracks();
-      if (!list.length) return;
-      const idx = list.findIndex(t => t.id === currentTrackId);
-      playTrack(list[(idx + 1) % list.length].id);
-    }
-
-    function prevTrack() {
-      const list = getVisibleTracks();
-      if (!list.length) return;
-      const idx = list.findIndex(t => t.id === currentTrackId);
-      playTrack(list[(idx - 1 + list.length) % list.length].id);
-    }
-
-    function playActivePlaylist() {
-      const list = getVisibleTracks();
-      if (list.length) {
-        playTrack(list[0].id);
-      } else {
-        alert('এই প্লেলিস্টে এখনো কোনো গান নেই!');
-      }
-    }
-
-    /* ============================================================
-       8. UNIQUE SEPARATED FOLDER TREE IN SIDEBAR
-       ============================================================ */
-    function isTrackInFolderBranch(trackFolderId, targetFolderId) {
-      if (trackFolderId === targetFolderId) return true;
-      let cur = state.folders.find(f => f.id === trackFolderId);
-      while (cur && cur.parentId) {
-        if (cur.parentId === targetFolderId) return true;
-        cur = state.folders.find(f => f.id === cur.parentId);
-      }
-      return false;
-    }
-
-    function countTracksInFolder(folderId) {
-      return state.tracks.filter(t => isTrackInFolderBranch(t.folderId, folderId)).length;
-    }
-
-    function getFolderAncestors(folderId) {
-      const path = [];
-      let cur = state.folders.find(f => f.id === folderId);
-      while (cur) {
-        path.unshift(cur);
-        cur = cur.parentId ? state.folders.find(f => f.id === cur.parentId) : null;
-      }
-      return path;
-    }
-
-    function renderFolderTree() {
-      const container = document.getElementById('folderTree');
-      container.innerHTML = '';
-
-      function buildBranch(parentId, depth) {
-        const children = state.folders.filter(f => (f.parentId || null) === parentId);
-        children.forEach((folder) => {
-          const hasSubs = state.folders.some(f => f.parentId === folder.id);
-          const count = countTracksInFolder(folder.id);
-          const active = selectedFolderId === folder.id;
-          const isRoot = !folder.parentId;
-
-          const rowWrapper = document.createElement('div');
-          rowWrapper.className = depth > 0 ? 'tree-branch-line' : (depth === 0 ? 'mb-1' : '');
-          rowWrapper.style.marginLeft = `${depth * 14}px`;
-
-          const row = document.createElement('div');
-          row.className = `group flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer ${
-            isRoot ? 'font-semibold' : 'font-normal'
-          } ${
-            active 
-              ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' 
-              : isRoot
-                ? 'bg-slate-200/50 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-800 dark:text-slate-200'
-                : 'hover:bg-slate-200/40 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'
-          }`;
-
-          row.innerHTML = `
-            <div class="flex items-center gap-1.5 min-w-0 flex-1">
-              ${hasSubs ? `
-                <button class="expand-btn w-4 h-4 flex items-center justify-center rounded text-slate-400 hover:text-sky-400 text-[9px] transition">
-                  ${folder.expanded ? '▼' : '▶'}
-                </button>
-              ` : `
-                <span class="w-4 text-center text-slate-500 opacity-30 font-mono text-xs">•</span>
-              `}
-              <svg class="w-3.5 h-3.5 ${isRoot ? 'text-sky-400' : 'text-indigo-400'} shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 00-1.883 2.542l.857 6a2.25 2.25 0 002.227 1.932H19.05a2.25 2.25 0 002.227-1.932l.857-6a2.25 2.25 0 00-1.883-2.542m-16.5 0V6A2.25 2.25 0 016 3.75h3.879a1.5 1.5 0 011.06.44l2.122 2.12a1.5 1.5 0 001.06.44H18A2.25 2.25 0 0120.25 9v.776"/>
-              </svg>
-              <span class="truncate">${escapeHtml(folder.name)}</span>
-            </div>
-            
-            <div class="flex items-center gap-1 shrink-0">
-              <span class="text-[9px] px-1 rounded font-mono ${
-                count > 0 ? 'bg-sky-500/10 text-sky-400 font-medium' : 'text-slate-500'
-              }">${toBn(count)}</span>
-              
-              <button class="play-folder-btn p-1 rounded hover:bg-sky-500/20 text-sky-400 opacity-0 group-hover:opacity-100 transition" title="প্লে">
-                <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              </button>
-
-              ${isAdmin ? `
-                <button class="sub-btn p-0.5 rounded text-sky-400 hover:bg-sky-500/20 text-[10px]" title="সাব-ফোল্ডার">+</button>
-                <button class="ren-btn p-0.5 rounded text-amber-400 hover:bg-amber-500/20 text-[10px]" title="রিনেম">✎</button>
-                <button class="del-btn p-0.5 rounded text-rose-400 hover:bg-rose-500/20 text-[10px]" title="ডিলিট">×</button>
-              ` : ''}
-            </div>
-          `;
-
-          row.addEventListener('click', (e) => {
-            if (e.target.closest('.expand-btn')) {
-              folder.expanded = !folder.expanded;
-              saveState();
-              renderFolderTree();
-              return;
-            }
-            if (e.target.closest('.play-folder-btn')) {
-              selectedFolderId = folder.id;
-              updateActiveFolderHeader();
-              renderFolderTree();
-              renderTracks();
-              playActivePlaylist();
-              closeMobileDrawer();
-              return;
-            }
-            if (e.target.closest('.sub-btn')) { openFolderModal(null, folder.id); return; }
-            if (e.target.closest('.ren-btn')) { openFolderModal(folder.id, folder.parentId); return; }
-            if (e.target.closest('.del-btn')) { deleteFolder(folder.id); return; }
-
-            selectedFolderId = folder.id;
-            updateActiveFolderHeader();
-            renderFolderTree();
-            renderTracks();
-            closeMobileDrawer();
-          });
-
-          rowWrapper.appendChild(row);
-          container.appendChild(rowWrapper);
-          if (hasSubs && folder.expanded) buildBranch(folder.id, depth + 1);
-        });
-      }
-
-      buildBranch(null, 0);
-      document.getElementById('totalTracksBn').textContent = toBn(state.tracks.length);
-      document.getElementById('allTracksCount').textContent = toBn(state.tracks.length);
-      updateFavoritesBadge();
-    }
-
-    function updateActiveFolderHeader() {
-      const allBtn = document.getElementById('allTracksBtn');
-      const favBtn = document.getElementById('favTracksBtn');
-      const heading = document.getElementById('currentFolderHeading');
-      const desc = document.getElementById('activePlaylistDesc');
-      const badge = document.getElementById('activePlaylistCountBadge');
-
-      allBtn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5";
-      favBtn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5";
-
-      if (selectedFolderId === 'ALL') {
-        allBtn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left bg-sky-500/15 text-sky-400 border border-sky-500/20";
-        heading.textContent = "সকল গান (All Tracks)";
-        desc.textContent = "আপনার লাইব্রেরির সব গান ধারাবাহিকভাবে চলছে";
-      } else if (selectedFolderId === 'FAVORITES') {
-        favBtn.className = "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-left bg-rose-500/15 text-rose-400 border border-rose-500/20";
-        heading.textContent = "পছন্দের সংগ্রহ (Favorites)";
-        desc.textContent = "শুধুমাত্র ফেভারিট করা গানগুলো প্লেলিস্ট আকারে চলছে";
-      } else {
-        const ancestors = getFolderAncestors(selectedFolderId);
-        const folderName = ancestors.length ? ancestors.map(a => a.name).join(' ❯ ') : 'ফোল্ডার প্লেলিস্ট';
-        heading.textContent = folderName;
-        desc.textContent = `এই ফোল্ডারের গানগুলো শুধুমাত্র ধারাবাহিকভাবে চলছে`;
-      }
-
-      const listCount = getVisibleTracks().length;
-      badge.textContent = `${toBn(listCount)} টি গান`;
-    }
-
-    function renderTracks() {
-      const container = document.getElementById('trackList');
-      const list = getVisibleTracks();
-      if (!list.length) {
-        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-500 font-medium">এই প্লেলিস্টে কোনো গান নেই।</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map((t, idx) => {
-        const active = t.id === currentTrackId;
-        const folder = state.folders.find(f => f.id === t.folderId);
-        const thumb = `https://img.youtube.com/vi/${t.youtubeId}/mqdefault.jpg`;
-        const isFav = !!t.isFavorite;
-
-        return `
-          <div class="group flex items-center justify-between gap-3 p-2 rounded-lg transition cursor-pointer ${
-            active ? 'bg-sky-500/15 border border-sky-500/30' : 'studio-card hover:border-slate-400/25'
-          }" onclick="playTrack('${t.id}')">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-[10px] font-mono text-slate-500 w-4 text-center shrink-0">${toBn(idx + 1)}</span>
-              <img src="${thumb}" class="w-10 h-7 rounded object-cover shrink-0 bg-slate-900 border border-white/5" alt="" />
-              <div class="min-w-0">
-                <p class="text-xs font-medium truncate ${active ? 'text-sky-400 font-semibold' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(t.title)}</p>
-                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(t.artist || 'YouTube')} • ${escapeHtml(folder?.name || 'সাধারণ')}</p>
-              </div>
-            </div>
-            
-            <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-              <button onclick="toggleFavorite('${t.id}')" class="p-1 rounded hover:bg-rose-500/10 text-xs transition" title="${isFav ? 'ফেভারিট থেকে সরান' : 'ফেভারিট করুন'}">
-                <svg class="w-3.5 h-3.5 ${isFav ? 'text-rose-500 fill-current' : 'text-slate-500 hover:text-rose-400'}" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
-                </svg>
-              </button>
-
-              ${isAdmin ? `
-                <button onclick="openTrackModal('${t.id}')" class="px-1.5 py-0.5 rounded text-[10px] text-slate-400 hover:text-sky-400 hover:bg-sky-500/10">এডিট</button>
-                <button onclick="deleteTrack('${t.id}')" class="px-1.5 py-0.5 rounded text-[10px] text-slate-400 hover:text-rose-400 hover:bg-rose-500/10">মুছুন</button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateNowPlayingUI() {
-      const t = state.tracks.find(x => x.id === currentTrackId);
-      if (!t) return;
-      const f = state.folders.find(x => x.id === t.folderId);
-      const thumb = `https://img.youtube.com/vi/${t.youtubeId}/hqdefault.jpg`;
-
-      document.getElementById('nowPlayingTitle').textContent = t.title;
-      document.getElementById('nowPlayingArtist').textContent = t.artist || 'YouTube Stream';
-      document.getElementById('nowPlayingFolder').textContent = f ? f.name : 'NumiMusic';
-      document.getElementById('audioCover').src = thumb;
-
-      document.getElementById('miniTitle').textContent = t.title;
-      document.getElementById('miniSubtitle').textContent = t.artist || 'NumiMusic';
-      document.getElementById('miniThumb').src = thumb;
-    }
-
-    function updatePlayPauseIcons() {
-      const disc = document.getElementById('vinylDisc');
-      document.getElementById('playIcon').classList.toggle('hidden', isPlaying);
-      document.getElementById('pauseIcon').classList.toggle('hidden', !isPlaying);
-      document.getElementById('miniPlayIcon').classList.toggle('hidden', isPlaying);
-      document.getElementById('miniPauseIcon').classList.toggle('hidden', !isPlaying);
-      disc.classList.toggle('vinyl-paused', !isPlaying);
-    }
-
-    /* ============================================================
-       9. PLAYBACK MODE
-       ============================================================ */
-    function setPlaybackMode(mode) {
-      playbackMode = mode;
-      const audioStage = document.getElementById('audioStage');
-      const videoWrapper = document.getElementById('videoStageWrapper');
-      const aBtn = document.getElementById('modeAudioBtn');
-      const vBtn = document.getElementById('modeVideoBtn');
-
-      if (mode === 'audio') {
-        audioStage.classList.remove('hidden');
-        videoWrapper.className = 'yt-audio-offscreen';
-        aBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-xs';
-        vBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-200';
-      } else {
-        audioStage.classList.add('hidden');
-        videoWrapper.className = 'relative w-full aspect-video rounded-lg overflow-hidden bg-black shadow-inner my-2';
-        vBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition bg-white dark:bg-sky-500 text-slate-900 dark:text-white shadow-xs';
-        aBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition text-slate-600 dark:text-slate-400 hover:text-slate-200';
-      }
-    }
-
-    /* ============================================================
-       10. CASCADING STEP-BY-STEP FOLDER SELECTOR ENGINE
-       ============================================================ */
-    // Builds and renders separate dropdowns: Main Folder -> Sub-folder -> Sub-sub-folder
-    function setupFolderCascade(containerId, initialFolderId, onSelectedCallback) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = '';
-
-      const ancestors = initialFolderId ? getFolderAncestors(initialFolderId) : [];
-      let selectedChain = ancestors.map(a => a.id);
-
-      function renderLevel(levelIndex, parentId) {
-        // Remove dropdowns deeper than current level
-        const existingSelects = container.querySelectorAll('.cascade-select-group');
-        for (let i = levelIndex; i < existingSelects.length; i++) {
-          existingSelects[i].remove();
-        }
-
-        const foldersAtThisLevel = state.folders.filter(f => (f.parentId || null) === (parentId || null));
-        if (!foldersAtThisLevel.length && levelIndex > 0) {
-          // No more subfolders, invoke callback with current deepest folder
-          const finalId = selectedChain[levelIndex - 1] || null;
-          onSelectedCallback(finalId);
-          return;
-        }
-
-        const isRoot = levelIndex === 0;
-        const group = document.createElement('div');
-        group.className = 'cascade-select-group space-y-1';
-
-        const label = document.createElement('label');
-        label.className = 'text-[10px] text-slate-400 font-medium flex items-center gap-1';
-        label.innerHTML = isRoot 
-          ? '<span>📁 ১. মেইন ফোল্ডার বাছুন *</span>' 
-          : `<span>↳ 📂 ${toBn(levelIndex + 1)}. সাব-ফোল্ডার (ঐচ্ছিক)</span>`;
-
-        const select = document.createElement('select');
-        select.className = 'w-full px-3 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-surface-900 border border-slate-300 dark:border-white/10 text-slate-200 focus:outline-none focus:border-sky-500';
-
-        const defaultOption = document.createElement('option');
-        defaultOption.value = '';
-        defaultOption.textContent = isRoot 
-          ? '-- মেইন ফোল্ডার নির্বাচন করুন --' 
-          : '-- এই ফোল্ডারেই রাখুন (সাব-ফোল্ডারে নিতে চাইলে বাছুন) --';
-        select.appendChild(defaultOption);
-
-        foldersAtThisLevel.forEach(f => {
-          const opt = document.createElement('option');
-          opt.value = f.id;
-          opt.textContent = (isRoot ? '📁 ' : '📂 ') + f.name;
-          select.appendChild(opt);
-        });
-
-        // Set value if pre-selected in chain
-        const preselectedId = selectedChain[levelIndex];
-        if (preselectedId && foldersAtThisLevel.some(f => f.id === preselectedId)) {
-          select.value = preselectedId;
-        }
-
-        select.addEventListener('change', () => {
-          const val = select.value;
-          if (val) {
-            selectedChain[levelIndex] = val;
-            selectedChain = selectedChain.slice(0, levelIndex + 1);
-            onSelectedCallback(val);
-            renderLevel(levelIndex + 1, val);
-          } else {
-            selectedChain = selectedChain.slice(0, levelIndex);
-            const parentFallback = levelIndex > 0 ? selectedChain[levelIndex - 1] : null;
-            onSelectedCallback(parentFallback);
-            // Clear deeper dropdowns
-            const allGroups = container.querySelectorAll('.cascade-select-group');
-            for (let i = levelIndex + 1; i < allGroups.length; i++) {
-              allGroups[i].remove();
-            }
-          }
-        });
-
-        group.appendChild(label);
-        group.appendChild(select);
-        container.appendChild(group);
-
-        // If there's next ancestor, automatically render next level
-        if (preselectedId) {
-          renderLevel(levelIndex + 1, preselectedId);
-        }
-      }
-
-      // Initial root render
-      renderLevel(0, null);
-      onSelectedCallback(initialFolderId || (state.folders[0]?.id || null));
-    }
-
-    function updateTrackBreadcrumbUI(folderId) {
-      const textEl = document.getElementById('breadcrumbPathText');
-      if (!folderId) {
-        textEl.textContent = 'কোনো ফোল্ডার নির্বাচন করা হয়নি';
-        return;
-      }
-      const ancestors = getFolderAncestors(folderId);
-      if (ancestors.length) {
-        textEl.textContent = ancestors.map(a => a.name).join(' ❯ ');
-      } else {
-        textEl.textContent = 'মূল ডিরেক্টরি';
-      }
-    }
-
-    /* ============================================================
-       11. ADMIN & MODALS
-       ============================================================ */
-    function updateAuthUI() {
-      document.getElementById('authBtnLabel').textContent = isAdmin ? 'লগআউট' : 'এডমিন প্যানেল';
-      document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
-      document.querySelectorAll('.admin-only').forEach(el => {
-        el.classList.toggle('hidden', !isAdmin);
-      });
-      renderFolderTree();
-      renderTracks();
-    }
-
-    function openModal(id) {
-      const m = document.getElementById(id);
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function openTrackModal(trackId = null) {
-      if (!isAdmin) return openModal('loginModal');
-      
-      let initialFolder = null;
-      if (trackId) {
-        const t = state.tracks.find(x => x.id === trackId);
-        if (!t) return;
-        document.getElementById('trackModalTitle').textContent = 'গান এডিট';
-        document.getElementById('editTrackId').value = t.id;
-        document.getElementById('trackTitleInput').value = t.title;
-        document.getElementById('trackArtistInput').value = t.artist || '';
-        document.getElementById('trackUrlInput').value = t.url;
-        initialFolder = t.folderId;
-      } else {
-        document.getElementById('trackModalTitle').textContent = 'নতুন গান যোগ';
-        document.getElementById('trackForm').reset();
-        document.getElementById('editTrackId').value = '';
-        if (selectedFolderId !== 'ALL' && selectedFolderId !== 'FAVORITES') {
-          initialFolder = selectedFolderId;
-        } else {
-          initialFolder = state.folders[0]?.id || null;
-        }
-      }
-
-      currentTrackSelectedFolderId = initialFolder;
-
-      // Initialize step-by-step cascading dropdowns
-      setupFolderCascade('trackCascadeContainer', initialFolder, (chosenFolderId) => {
-        currentTrackSelectedFolderId = chosenFolderId;
-        updateTrackBreadcrumbUI(chosenFolderId);
-      });
-
-      updateTrackBreadcrumbUI(initialFolder);
-      openModal('trackModal');
-    }
-
-    function deleteTrack(trackId) {
-      if (!isAdmin || !confirm('এই গানটি ডিলিট করতে চান?')) return;
-      state.tracks = state.tracks.filter(t => t.id !== trackId);
-      if (currentTrackId === trackId) currentTrackId = state.tracks[0]?.id || null;
-      saveState();
-      renderFolderTree();
-      renderTracks();
-      updateNowPlayingUI();
-    }
-
-    function setFolderModalType(type) {
-      currentFolderModalType = type;
-      const rootBtn = document.getElementById('typeRootBtn');
-      const subBtn = document.getElementById('typeSubBtn');
-      const cascadeArea = document.getElementById('parentFolderCascadeArea');
-
-      if (type === 'root') {
-        rootBtn.className = "py-1 rounded text-xs font-medium transition text-center bg-sky-500 text-white shadow-xs";
-        subBtn.className = "py-1 rounded text-xs font-medium transition text-center text-slate-400 hover:text-white";
-        cascadeArea.classList.add('hidden');
-        currentNewFolderParentId = null;
-      } else {
-        subBtn.className = "py-1 rounded text-xs font-medium transition text-center bg-sky-500 text-white shadow-xs";
-        rootBtn.className = "py-1 rounded text-xs font-medium transition text-center text-slate-400 hover:text-white";
-        cascadeArea.classList.remove('hidden');
-
-        // Setup cascading selector for parent folder
-        setupFolderCascade('parentFolderCascadeContainer', currentNewFolderParentId || state.folders[0]?.id, (selectedParentId) => {
-          currentNewFolderParentId = selectedParentId;
-        });
-      }
-    }
-
-    function openFolderModal(folderId = null, parentId = null) {
-      if (!isAdmin) return openModal('loginModal');
-      document.getElementById('editFolderId').value = folderId || '';
-      
-      const typeSwitchGroup = document.getElementById('folderTypeSwitchGroup');
-
-      if (folderId) {
-        // Renaming existing folder
-        const f = state.folders.find(x => x.id === folderId);
-        document.getElementById('folderModalTitle').textContent = 'ফোল্ডার রিনেম';
-        document.getElementById('folderNameInput').value = f?.name || '';
-        typeSwitchGroup.classList.add('hidden');
-        document.getElementById('parentFolderCascadeArea').classList.add('hidden');
-      } else {
-        // Adding new folder
-        document.getElementById('folderModalTitle').textContent = 'নতুন ফোল্ডার তৈরি';
-        document.getElementById('folderNameInput').value = '';
-        typeSwitchGroup.classList.remove('hidden');
-
-        currentNewFolderParentId = parentId || null;
-        setFolderModalType(parentId ? 'sub' : 'root');
-      }
-      openModal('folderModal');
-    }
-
-    function deleteFolder(folderId) {
-      if (!isAdmin || !confirm('এই ফোল্ডারটি ডিলিট করতে চান? ভেতরের গানগুলো মূল ফোল্ডারে চলে যাবে।')) return;
-      const toRemove = new Set([folderId]);
-      let changed = true;
-      while (changed) {
-        changed = false;
-        state.folders.forEach(f => {
-          if (toRemove.has(f.parentId) && !toRemove.has(f.id)) {
-            toRemove.add(f.id);
-            changed = true;
-          }
-        });
-      }
-      state.folders = state.folders.filter(f => !toRemove.has(f.id));
-      const fallbackId = state.folders[0]?.id || null;
-      state.tracks.forEach(t => {
-        if (toRemove.has(t.folderId)) t.folderId = fallbackId;
-      });
-      if (toRemove.has(selectedFolderId)) selectedFolderId = 'ALL';
-      saveState();
-      renderFolderTree();
-      renderTracks();
-      updateActiveFolderHeader();
-    }
-
-    /* ============================================================
-       12. EVENT LISTENERS
-       ============================================================ */
-    function closeMobileDrawer() {
-      document.getElementById('sidebar').classList.add('-translate-x-full');
-      document.getElementById('drawerBackdrop').classList.add('hidden');
-    }
-
-    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.remove('-translate-x-full');
-      document.getElementById('drawerBackdrop').classList.remove('hidden');
-    });
-    document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
-
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      const html = document.documentElement;
-      html.classList.toggle('dark');
-      const isDark = html.classList.contains('dark');
-      document.getElementById('theme-color-meta').content = isDark ? '#090d16' : '#f8fafc';
-    });
-
-    document.getElementById('modeAudioBtn').addEventListener('click', () => setPlaybackMode('audio'));
-    document.getElementById('modeVideoBtn').addEventListener('click', () => setPlaybackMode('video'));
-    document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
-    document.getElementById('prevBtn').addEventListener('click', prevTrack);
-    document.getElementById('nextBtn').addEventListener('click', nextTrack);
-
-    // Volume Listeners
-    document.getElementById('volumeBar').addEventListener('input', (e) => setAppVolume(Number(e.target.value)));
-    document.getElementById('muteBtn').addEventListener('click', toggleMute);
-
-    document.getElementById('seekBar').addEventListener('input', (e) => {
-      if (!ytReady || !ytPlayer?.getDuration) return;
-      const dur = ytPlayer.getDuration();
-      ytPlayer.seekTo((e.target.value / 100) * dur, true);
-    });
-
-    document.getElementById('searchInput').addEventListener('input', renderTracks);
-    document.getElementById('playAllBtn').addEventListener('click', playActivePlaylist);
-
-    document.getElementById('allTracksBtn').addEventListener('click', () => {
-      selectedFolderId = 'ALL';
-      updateActiveFolderHeader();
-      renderFolderTree();
-      renderTracks();
-      closeMobileDrawer();
-    });
-
-    document.getElementById('favTracksBtn').addEventListener('click', () => {
-      selectedFolderId = 'FAVORITES';
-      updateActiveFolderHeader();
-      renderFolderTree();
-      renderTracks();
-      closeMobileDrawer();
-    });
-
-    document.getElementById('addRootFolderBtn').addEventListener('click', () => openFolderModal(null, null));
-
-    // Admin login inside drawer
-    document.getElementById('authBtn').addEventListener('click', () => {
-      if (isAdmin) {
-        logoutAdmin();
-      } else {
-        document.getElementById('loginError').classList.add('hidden');
-        openModal('loginModal');
-      }
-    });
-
-    document.getElementById('togglePasswordBtn').addEventListener('click', () => {
-      const input = document.getElementById('loginPass');
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      document.getElementById('eyeOpenIcon').classList.toggle('hidden', isHidden);
-      document.getElementById('eyeClosedIcon').classList.toggle('hidden', !isHidden);
-    });
-
-    document.getElementById('typeRootBtn').addEventListener('click', () => setFolderModalType('root'));
-    document.getElementById('typeSubBtn').addEventListener('click', () => setFolderModalType('sub'));
-
-    // Admin Login Verification
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const p = document.getElementById('loginPass').value;
-      const submitBtn = document.getElementById('loginSubmitBtn');
-      const errorEl = document.getElementById('loginError');
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'যাচাই হচ্ছে...';
-      errorEl.classList.add('hidden');
-
-      try {
-        const testRes = await fetch(APP_CONFIG.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            adminPass: p,
-            data: {
-              updatedAt: Date.now(),
-              folders: state.folders,
-              tracks: state.tracks
-            }
-          })
-        });
-
-        const testData = await testRes.json();
-        if (testRes.ok && testData.ok) {
-          isAdmin = true;
-          savedAdminPass = p;
-          sessionStorage.setItem('numimusic_admin_pass', p);
-          closeModal('loginModal');
-          document.getElementById('loginForm').reset();
-          updateAuthUI();
-        } else {
-          errorEl.classList.remove('hidden');
-        }
-      } catch (err) {
-        errorEl.classList.remove('hidden');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'লগইন';
-      }
-    });
-
-    // Save Track
-    document.getElementById('trackForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const url = document.getElementById('trackUrlInput').value.trim();
-      const ytId = extractYouTubeId(url);
-      if (!ytId) {
-        alert('সঠিক YouTube লিংক দিন!');
-        return;
-      }
-      if (!currentTrackSelectedFolderId) {
-        alert('অনুগ্রহ করে একটি ফোল্ডার নির্বাচন করুন!');
-        return;
-      }
-
-      const editId = document.getElementById('editTrackId').value;
-      const trackData = {
-        id: editId || uid(),
-        title: document.getElementById('trackTitleInput').value.trim(),
-        artist: document.getElementById('trackArtistInput').value.trim(),
-        url,
-        youtubeId: ytId,
-        folderId: currentTrackSelectedFolderId,
-        isFavorite: false
-      };
-
-      if (editId) {
-        const idx = state.tracks.findIndex(t => t.id === editId);
-        if (idx > -1) {
-          trackData.isFavorite = !!state.tracks[idx].isFavorite;
-          state.tracks[idx] = trackData;
-        }
-      } else {
-        state.tracks.unshift(trackData);
-        if (!currentTrackId) currentTrackId = trackData.id;
-      }
-      saveState();
-      closeModal('trackModal');
-      renderFolderTree();
-      renderTracks();
-      updateNowPlayingUI();
-    });
-
-    // Save Folder
-    document.getElementById('folderForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('folderNameInput').value.trim();
-      const editId = document.getElementById('editFolderId').value;
-      
-      if (editId) {
-        // Edit existing folder name
-        const f = state.folders.find(x => x.id === editId);
-        if (f) f.name = name;
-      } else {
-        // Create new folder (root or sub based on currentFolderModalType)
-        const parentId = (currentFolderModalType === 'sub') ? currentNewFolderParentId : null;
-        state.folders.push({
-          id: uid(),
-          name,
-          parentId,
-          expanded: true
-        });
-      }
-      saveState();
-      closeModal('folderModal');
-      renderFolderTree();
-      updateActiveFolderHeader();
-    });
-
-    /* ============================================================
-       13. INITIALIZATION
-       ============================================================ */
-    initRealPWA();
-    updateAuthUI();
-    updateActiveFolderHeader();
-    updateNowPlayingUI();
-    fetchCloudData();
-  </script>
+<body>
+<header>
+  <h1>NumiMusic</h1>
+  <div class="row"><button id="install">ইনস্টল</button><button id="mode">ভিডিও</button><button id="admin">এডমিন</button></div>
+</header>
+<img id="cover" alt="">
+<div id="yt" class="off"><div id="ytp"></div></div>
+<input id="search" placeholder="গান খুঁজুন">
+<div id="chips"></div>
+<div class="row" id="tools" hidden>
+  <button id="addT">+ গান</button><button id="addF">+ ফোল্ডার</button><button id="renF">রিনেম</button><button id="delF">ফোল্ডার মুছুন</button>
+</div>
+<div id="list"></div>
+<div id="bar">
+  <p id="now">একটি গান বাছুন</p><p id="who"></p>
+  <input id="seek" type="range" max="100" value="0">
+  <div class="row"><button id="shuf">🔀</button><button id="prev">⏮</button><button id="play" class="on">▶</button><button id="next">⏭</button><button id="rep">🔂</button></div>
+</div>
+<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<audio id="au" preload="auto"></audio>
+
+<script>
+const API='https://numimusic-api.alnomanshikder07-6ce.workers.dev', HOME='https://shikdernumi.pro.bd/music/', KEY='numimusic_state_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>'id_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let state=read(KEY,{folders:[],tracks:[]}), favs=read('numimusic_favs',{});
+let pass=sessionStorage.getItem('numimusic_admin_pass')||'';
+let folder='ALL', cur=null, queue=[], shuffle=false, repeat=false, errors=0, synced=false;
+let yt=null, ytReady=false, pending=null, au=$('au');
+
+function toast(m){$('toast')?.remove();const d=document.createElement('div');d.id='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),4000)}
+const track=()=>state.tracks.find(t=>t.id===cur);
+const isFav=t=>favs[t.id]??t.isFavorite;
+const ytId=u=>u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)?.[1]||'';
+const thumb=t=>t.youtubeId?`https://img.youtube.com/vi/${t.youtubeId}/mqdefault.jpg`:'';
+const path=f=>{const p=[];const seen=new Set();while(f&&!seen.has(f.id)){seen.add(f.id);p.unshift(f);f=state.folders.find(x=>x.id===f.parentId)}return p};
+const inside=(id,root)=>path(state.folders.find(f=>f.id===id)).some(f=>f.id===root);
+function visible(){
+  const q=$('search').value.trim().toLowerCase();
+  return state.tracks.filter(t=>(folder==='ALL'||(folder==='FAV'?isFav(t):inside(t.folderId,folder)))&&(t.title+' '+(t.artist||'')).toLowerCase().includes(q));
+}
+function render(){
+  const chip=(id,name)=>`<button data-f="${esc(id)}" class="${folder===id?'on':''}">${esc(name)}</button>`;
+  $('chips').innerHTML=chip('ALL','সকল গান')+chip('FAV','♥ পছন্দ')+state.folders.map(f=>chip(f.id,path(f).map(x=>x.name).join(' › '))).join('');
+  $('list').innerHTML=visible().map(t=>`<div class="track ${t.id===cur?'on':''}" data-id="${esc(t.id)}">
+    <img src="${esc(thumb(t))}" alt=""><div><p>${esc(t.title)}</p><p><small>${esc(t.artist)}</small></p></div>
+    <button data-a="fav">${isFav(t)?'♥':'♡'}</button>${pass?'<button data-a="edit">✎</button><button data-a="del">×</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
+  $('tools').hidden=!pass;
+  $('admin').textContent=pass?'লগআউট':'এডমিন';
+}
+
+/* ---- প্লেয়ার ---- */
+function play(id){
+  const t=state.tracks.find(x=>x.id===id); if(!t)return;
+  cur=id;
+  au.pause(); if(ytReady)yt.stopVideo();
+  if(t.youtubeId){
+    if(ytReady)yt.loadVideoById(t.youtubeId); else pending=id;
+  }else{au.src=t.url;au.play().catch(()=>{})}
+  $('now').textContent=t.title; $('who').textContent=t.artist||'';
+  $('cover').src=thumb(t);
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist||'NumiMusic',artwork:thumb(t)?[{src:thumb(t),sizes:'320x180'}]:[]});
+  render();
+}
+function step(dir){
+  const l=queue.map(i=>state.tracks.find(t=>t.id===i)).filter(Boolean);
+  const a=l.length?l:state.tracks; if(!a.length)return;
+  const i=a.findIndex(t=>t.id===cur);
+  let n=(i+dir+a.length)%a.length;
+  if(shuffle&&a.length>1)do{n=Math.floor(Math.random()*a.length)}while(n===i);
+  play(a[n].id);
+}
+const ended=()=>repeat?play(cur):step(1);
+const failed=()=>{if(++errors<=queue.length){toast('গানটি চলছে না, পরেরটিতে যাচ্ছি');step(1)}};
+function toggle(on){
+  const t=track(); if(!t){const v=visible();if(v[0]){queue=v.map(x=>x.id);play(v[0].id)}return}
+  if(t.youtubeId){if(!ytReady)return;(on??yt.getPlayerState()!==1)?yt.playVideo():yt.pauseVideo()}
+  else (on??au.paused)?au.play():au.pause();
+}
+const icon=p=>{$('play').textContent=p?'⏸':'▶';if('mediaSession' in navigator)navigator.mediaSession.playbackState=p?'playing':'paused'};
+au.onplay=()=>{errors=0;icon(true)}; au.onpause=()=>icon(false); au.onended=ended;
+au.onerror=()=>{if(track()&&!track().youtubeId)failed()};
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{playerVars:{playsinline:1,rel:0},events:{
+  onReady:()=>{ytReady=true;if(pending){play(pending);pending=null}},
+  onStateChange:e=>{if(!track()?.youtubeId)return;if(e.data===1){errors=0;icon(true)}if(e.data===2)icon(false);if(e.data===0)ended()},
+  onError:failed}})};
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s);
+setInterval(()=>{
+  const t=track(); if(!t||(t.youtubeId&&!ytReady))return;
+  const c=t.youtubeId?yt.getCurrentTime():au.currentTime, d=t.youtubeId?yt.getDuration():au.duration;
+  if(d>0)$('seek').value=c/d*100;
+},1000);
+$('seek').oninput=e=>{const t=track();if(!t)return;const r=e.target.value/100;
+  if(t.youtubeId){if(ytReady)yt.seekTo(r*yt.getDuration(),true)}else if(au.duration)au.currentTime=r*au.duration};
+if('mediaSession' in navigator)for(const [k,f] of [['play',()=>toggle(true)],['pause',()=>toggle(false)],['nexttrack',()=>step(1)],['previoustrack',()=>step(-1)]])navigator.mediaSession.setActionHandler(k,f);
+
+/* ---- ক্লাউড ---- */
+async function load(){
+  try{
+    const r=await fetch(API,{cache:'no-cache'}); if(!r.ok)return;
+    const d=await r.json(); if(!Array.isArray(d.folders))return;
+    const next={folders:d.folders,tracks:d.tracks||[]};
+    synced=true;
+    if(JSON.stringify(next)!==JSON.stringify(state)){state=next;write(KEY,state);render()}
+  }catch(e){}
+}
+async function post(p){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPass:p,data:{updatedAt:Date.now(),folders:state.folders,tracks:state.tracks}})});
+  return r.ok&&(await r.json()).ok;
+}
+async function save(){
+  write(KEY,state);render();
+  try{if(!await post(pass))toast('সেভ হয়নি, আবার লগইন করুন')}catch(e){toast('ইন্টারনেট নেই, সেভ হয়নি')}
+}
+
+/* ---- এডমিন ---- */
+function ask(html,done){
+  $('form').innerHTML=html+'<button class="on">সেভ</button><button type="button" onclick="dlg.close()">বাতিল</button>';
+  $('form').onsubmit=()=>done(Object.fromEntries(new FormData($('form'))));
+  $('dlg').showModal();
+}
+const input=(n,label,v='',type='text',req='required')=>`<input name="${n}" type="${type}" placeholder="${label}" value="${esc(v)}" ${req}>`;
+const options=sel=>state.folders.map(f=>`<option value="${esc(f.id)}" ${f.id===sel?'selected':''}>${esc(path(f).map(x=>x.name).join(' › '))}</option>`).join('');
+function editTrack(t){
+  if(!state.folders.length)return toast('আগে একটি ফোল্ডার তৈরি করুন');
+  ask(input('title','গানের নাম',t?.title)+input('artist','শিল্পী',t?.artist,'text','')+input('url','YouTube বা MP3 লিংক',t?.url,'url')+`<select name="folderId">${options(t?.folderId||folder)}</select>`,v=>{
+    const n={...t,id:t?.id||uid(),...v,youtubeId:ytId(v.url)};
+    const i=state.tracks.findIndex(x=>x.id===n.id);
+    i<0?state.tracks.unshift(n):state.tracks[i]=n; save();
+  });
+}
+$('admin').onclick=()=>{
+  if(pass){pass='';sessionStorage.removeItem('numimusic_admin_pass');return render()}
+  ask(input('p','এডমিন পাসওয়ার্ড','','password'),async v=>{
+    await load();
+    if(!synced)return toast('ক্লাউডে সংযোগ হয়নি');
+    try{if(!await post(v.p))return toast('ভুল পাসওয়ার্ড')}catch(e){return toast('সংযোগ সমস্যা')}
+    pass=v.p;sessionStorage.setItem('numimusic_admin_pass',pass);render();
+  });
+};
+$('addT').onclick=()=>editTrack();
+$('addF').onclick=()=>ask(input('name','ফোল্ডারের নাম')+`<select name="parentId"><option value="">মূল ফোল্ডার</option>${options(folder)}</select>`,v=>{
+  state.folders.push({id:uid(),name:v.name,parentId:v.parentId||null,expanded:true});save()});
+const chosen=()=>state.folders.find(f=>f.id===folder)||toast('আগে একটি ফোল্ডার বাছুন');
+$('renF').onclick=()=>{const f=chosen();if(f)ask(input('name','নতুন নাম',f.name),v=>{f.name=v.name;save()})};
+$('delF').onclick=()=>{
+  const f=chosen(); if(!f||!confirm('ফোল্ডার ও সাব-ফোল্ডার মুছবেন? গানগুলো অন্য ফোল্ডারে যাবে।'))return;
+  const gone=new Set(state.folders.filter(x=>inside(x.id,f.id)).map(x=>x.id));
+  state.folders=state.folders.filter(x=>!gone.has(x.id));
+  state.tracks.forEach(t=>{if(gone.has(t.folderId))t.folderId=state.folders[0]?.id||null});
+  folder='ALL';save();
+};
+
+/* ---- বাটন ---- */
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){folder=b.dataset.f;render()}};
+$('search').oninput=render;
+$('list').onclick=e=>{
+  const row=e.target.closest('.track'); if(!row)return;
+  const t=state.tracks.find(x=>x.id===row.dataset.id), a=e.target.dataset.a;
+  if(a==='fav'){favs[t.id]=!isFav(t);write('numimusic_favs',favs);render()}
+  else if(a==='edit')editTrack(t);
+  else if(a==='del'){if(confirm('গানটি মুছবেন?')){state.tracks=state.tracks.filter(x=>x!==t);save()}}
+  else{queue=visible().map(x=>x.id);errors=0;play(t.id)}
+};
+$('play').onclick=()=>toggle();
+$('next').onclick=()=>step(1);
+$('prev').onclick=()=>step(-1);
+$('shuf').onclick=e=>{shuffle=!shuffle;e.target.classList.toggle('on',shuffle)};
+$('rep').onclick=e=>{repeat=!repeat;e.target.classList.toggle('on',repeat)};
+$('mode').onclick=e=>{const video=!$('yt').classList.toggle('off');$('cover').hidden=video;e.target.textContent=video?'অডিও':'ভিডিও'};
+
+/* ---- ইনস্টল ---- */
+function png(n){
+  const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+  x.fillStyle='#0ea5e9';x.fillRect(0,0,n,n);
+  x.fillStyle='#fff';x.font=`${n*.6}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('♫',n/2,n/2);
+  return c.toDataURL();
+}
+const link=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)};
+link('manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify({id:HOME,name:'NumiMusic',short_name:'NumiMusic',start_url:HOME,scope:HOME,display:'standalone',background_color:'#090d16',theme_color:'#090d16',icons:[192,512].map(n=>({src:png(n),sizes:n+'x'+n,type:'image/png'}))})));
+link('icon',png(64));link('apple-touch-icon',png(180));
+let prompt_=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+$('install').hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+$('install').onclick=async()=>{
+  if(prompt_){prompt_.prompt();await prompt_.userChoice;prompt_=null;return}
+  toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari-তে Share → Add to Home Screen':'Chrome মেনু ⋮ → Install app');
+};
+
+render();load();
+setInterval(()=>{if(!document.hidden)load()},20000);
+</script>
 </body>
 </html>
