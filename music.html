@@ -100,15 +100,42 @@ function render(){
 function play(id){
   const t=all().find(x=>x.id===id); if(!t)return;
   cur=id;
-  if(ytReady)yt.stopVideo();
-  if(t.youtubeId)au.pause();
+  if(t.youtubeId)au.pause(); else if(ytReady)yt.stopVideo();
   if(t.youtubeId){
-    if(ytReady)yt.loadVideoById(t.youtubeId); else pending=id;
+    if(ytReady)ytLoad(t); else pending=id;
   }else{au.src=t.url;au.play().catch(()=>{})}
+  show(t);
+}
+function show(t){
   $('now').textContent=t.title; $('who').textContent=t.artist||'';
   $('cover').src=thumb(t);
   if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist||'NumiMusic',artwork:thumb(t)?[{src:thumb(t),sizes:'320x180'}]:[]});
   render();
+}
+/* YouTube তালিকা প্লেয়ারের ভেতরেই দেওয়া হয়, তাই পরের গান সে নিজে চালায় */
+let pure=false, freshList=false;
+function ytLoad(t){
+  const q=queue.map(i=>all().find(x=>x.id===i)).filter(Boolean);
+  let list=q, i=q.findIndex(x=>x.id===t.id);
+  pure=i>=0&&q.every(x=>x.youtubeId);
+  if(i<0){list=[t];i=0}
+  else if(!pure){list=[];for(let k=i;k<q.length&&q[k].youtubeId;k++)list.push(q[k]);i=0}
+  if(list.length>200){list=list.slice(i,i+200);i=0;pure=false}
+  freshList=true;
+  yt.loadPlaylist(list.map(x=>x.youtubeId),i);
+}
+function ytPlaying(){
+  errors=0;icon(true);
+  if(freshList){freshList=false;yt.setLoop(pure);yt.setShuffle(shuffle)}
+  const v=yt.getVideoData().video_id, t=track();
+  if(!v||v===t.youtubeId)return;
+  if(repeat){const k=(yt.getPlaylist()||[]).indexOf(t.youtubeId);if(k>=0)return yt.playVideoAt(k)}
+  const n=all().find(x=>x.youtubeId===v&&queue.includes(x.id));
+  if(n){cur=n.id;show(n)}
+}
+function ytEnded(){
+  const l=yt.getPlaylist()||[];
+  if(!pure&&yt.getPlaylistIndex()>=l.length-1)ended();
 }
 function step(dir){
   const l=queue.map(i=>all().find(t=>t.id===i)).filter(Boolean);
@@ -132,7 +159,7 @@ au.onplay=()=>{errors=0;icon(true)}; au.onpause=()=>icon(false); au.onended=ende
 au.onerror=()=>{if(track()&&!track().youtubeId)failed()};
 window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{playerVars:{playsinline:1,rel:0},events:{
   onReady:()=>{ytReady=true;if(pending){play(pending);pending=null}},
-  onStateChange:e=>{if(!track()?.youtubeId)return;if(e.data===1){errors=0;icon(true)}if(e.data===2)icon(false);if(e.data===0)ended()},
+  onStateChange:e=>{if(!track()?.youtubeId)return;if(e.data===1)ytPlaying();if(e.data===2)icon(false);if(e.data===0)ytEnded()},
   onError:failed}})};
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s);
 setInterval(()=>{
@@ -222,7 +249,7 @@ $('list').onclick=e=>{
 $('play').onclick=()=>toggle();
 $('next').onclick=()=>step(1);
 $('prev').onclick=()=>step(-1);
-$('shuf').onclick=e=>{shuffle=!shuffle;e.target.classList.toggle('on',shuffle)};
+$('shuf').onclick=e=>{shuffle=!shuffle;e.target.classList.toggle('on',shuffle);if(ytReady&&track()?.youtubeId)yt.setShuffle(shuffle)};
 $('rep').onclick=e=>{repeat=!repeat;e.target.classList.toggle('on',repeat)};
 $('mode').onclick=e=>{const video=!$('yt').classList.toggle('off');$('cover').hidden=video;e.target.textContent=video?'অডিও':'ভিডিও'};
 
