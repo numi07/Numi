@@ -1045,7 +1045,7 @@ function refs(text){
     const chain=prev&&/^\s*(?:-?এর|র)?\s*$/.test(text.slice(prev.end,r.i)),ctx=chain?{...prev.ctx}:{};
     if(!chain){
       const before=text.slice(Math.max(0,r.i-110),r.i),after=text.slice(r.end,r.end+90);
-      const m=before.match(/((?:[^\s।;,()]+ ){0,6}[^\s।;,()]*(?:আইন|অধ্যাদেশ|বিধিমালা|কোড), ?[০-৯]{4})(?: ?\([^)]{0,60}\))? ?-?এর\s*$/)||after.match(/^\s*of (?:the )?([A-Z][^.;]{2,70}?(?:Act|Ordinance|Code|Rules)(?:, ?\d{4})?)/);
+      const m=before.match(/((?:[^\s।;,()]+ ){0,6}[^\s।;,()]*(?:আইন|অধ্যাদেশ|বিধিমালা|কোড|Code|Act|Ordinance), ?[০-৯0-9]{4})(?: ?\([^)]{0,60}\))? ?-?এর\s*$/)||after.match(/^\s*of (?:the )?([A-Z][^.;]{2,70}?(?:Act|Ordinance|Code|Rules)(?:, ?\d{4})?)/);
       if(m&&!/^(this|এই)/i.test(m[1]))ctx.ext=m[1];
       else if(/(?:উক্ত|সেই) (?:আইন|অধ্যাদেশ|বিধিমালা)ের\s*$/.test(before)||/^\s*of the said/.test(after))ctx.ext='?';
       if(/উক্ত ধারার\s*$/.test(before))ctx.n=sec;
@@ -1435,6 +1435,139 @@ document.querySelectorAll('.pocr').forEach(b=>b.onclick=async()=>{
   }catch(e){console.warn(e);toast(e.message||t('noocr'))}
   b.textContent=label;document.querySelectorAll('.pocr').forEach(x=>x.disabled=false);
 });
+/* ===== আপডেট ৮: WinAnsi/Symbolic Nikosh ফন্টের PDF সরাসরি পড়া (OCR ছাড়া) ===== */
+function ttfGid(data){
+  const v=new DataView(data.buffer,data.byteOffset,data.byteLength),u16=o=>v.getUint16(o);
+  let cmap=0;for(let i=0;i<u16(4);i++){const o=12+i*16;if(v.getUint32(o)===0x636d6170)cmap=v.getUint32(o+8)}
+  const map=new Map();if(!cmap)return map;
+  for(let i=0;i<u16(cmap+2);i++){
+    const t=cmap+v.getUint32(cmap+8+i*8),fmt=u16(t);
+    if(fmt===4){
+      const n=u16(t+6);
+      for(let s=0;s<n;s+=2){
+        const end=u16(t+14+s),start=u16(t+16+n+s),delta=u16(t+16+n*2+s),ro=t+16+n*3+s,off=u16(ro);
+        for(let c=start;c<=end&&c!==0xFFFF;c++){let g=off?u16(ro+off+(c-start)*2):c;if(!off||g)g=(g+delta)&0xFFFF;if(g&&!map.has(c))map.set(c,g)}
+      }
+    }else if(fmt===12){
+      for(let s=0;s<v.getUint32(t+12);s++){const o=t+16+s*12,a=v.getUint32(o),b=v.getUint32(o+4),g=v.getUint32(o+8);for(let c=a;c<=b;c++)if(!map.has(c))map.set(c,g+c-a)}
+    }
+  }
+  return map;
+}
+const gidCache=new WeakMap(),pageGlyphs0=pageGlyphs,isNikosh0=isNikosh;
+isNikosh=glyphs=>glyphs.some(g=>g.nk)||isNikosh0(glyphs);
+/* পূর্ণ Nikosh-এর মতো গ্লিফ সংখ্যা (১২৭৮) থাকলেই কেবল গ্লিফ-ক্রম বিশ্বাস করা হয় */
+function glyphCount(data){const v=new DataView(data.buffer,data.byteOffset,data.byteLength);for(let i=0;i<v.getUint16(4);i++){const o=12+i*16;if(v.getUint32(o)===0x6d617870)return v.getUint16(v.getUint32(o+8)+4)}return 0}
+pageGlyphs=async(lib_,page)=>{
+  const runs=await pageGlyphs0(lib_,page);
+  for(const r of runs){
+    const f=r.font;if(!f||f.composite||!/Nikosh/i.test(f.name||'')||!f.data)continue;
+    let c=gidCache.get(f);
+    if(!c){let map=new Map();try{if([1278,1279].includes(glyphCount(f.data)))map=ttfGid(f.data)}catch(e){console.warn(e)}gidCache.set(f,c={map,font:{name:f.name,loadedName:f.loadedName,composite:true}})}
+    if(!c.map.size)continue;
+    r.glyphs=r.glyphs.map(g=>{const id=c.map.get(g.fontChar?.codePointAt(0)),known=id&&NIKOSH[id]!==undefined;if(known)return {nk:true,originalCharCode:id,unicode:g.unicode,width:g.width};return String(g.unicode||'').trim()?g:{nk:true,originalCharCode:-1,unicode:' ',isSpace:true,width:g.width}});
+    r.font=c.font;
+  }
+  return runs;
+};
+/* ===== আপডেট ৯: নির্ভুল ধারা/বিধি বিভাজন ===== */
+const SEC9=/^([০-৯0-9]{1,3}) ?[।|.৷](?![০-৯0-9]) ?(.*)$/;
+function splitLaw(d){
+  const lines=[];
+  d.pages.forEach((p,i)=>(p.text||'').split('\n').forEach(l=>{if(l.trim()&&!HEADER.test(l.trim()))lines.push({l:l.trim(),p:i+1,m:p.method})}));
+  /* সবচেয়ে সংগত ক্রমবর্ধমান নম্বর-ধারা বেছে নেওয়া; তফসিল/তালিকার ১, ২, ৩ এতে ক্রম ভাঙে না */
+  const c=[];
+  lines.forEach((x,i)=>{const m=x.l.match(SEC9);if(m&&!/[০-৯0-9],[০-৯0-9]{3}/.test(m[2]))c.push({i,n:+bn2en(m[1]),rest:m[2],w:/।\s*[—―–-]|⸻/.test(x.l+' '+(lines[i+1]?.l||''))?10:1})});
+  let end=null;
+  for(let k=0;k<c.length;k++){
+    const a=c[k];a.s=a.n<6?a.w:-1e9;a.prev=null;
+    for(let j=k-1;j>=0&&j>k-1500;j--){const b=c[j],gap=a.n-b.n;if(gap>0&&gap<=6){const s=b.s+a.w-(gap-1)*.5;if(s>a.s){a.s=s;a.prev=b}}}
+    if(!end||a.s>end.s)end=a;
+  }
+  const main=new Map();for(let a=end;a;a=a.prev)main.set(a.i,a);
+  const units=[];let cur=null,chap='';
+  const start=(no,title,x)=>{cur={doc:d,no,title,chap,lines:[],p1:x.p,p2:x.p,methods:new Set()};units.push(cur)};
+  lines.forEach((x,i)=>{
+    const h=main.get(i);
+    if(/^(?:[^ ]+ অধ্যায়|অধ্যায় [০-৯]+|CHAPTER [IVXLC\d]+)$/i.test(x.l)){const nx=lines[i+1]?.l||'';chap=x.l+(nx.length<90&&!SEC9.test(nx)?' — '+nx:'');cur=null;return}
+    if(/^[\[(]?(?:তফসিল|ফরম)[\s‐-]*[০-৯0-9]*[\])]?$/.test(x.l)){chap=x.l;cur=null}
+    if(h){
+      let title=h.rest.split(/।|\.\s*[—-]|[—⸻]|:-|\.$|\s\(১\)/)[0].trim().slice(0,110),side=[];
+      if((!title||title.startsWith('('))&&cur){
+        while(side.length<6&&cur.lines.length>1){const l=cur.lines[cur.lines.length-1];if(l.length>34||/[।;:—.)]$/.test(l)||SEC9.test(l)||/^[(“"]/.test(l))break;side.unshift(cur.lines.pop())}
+        if(side.length)title=side.join(' ').slice(0,110);
+      }
+      start(num0(h.n),title.replace(/^\([^)]*\) ?/,''),x);cur.lines.push(...side);
+    }
+    if(!cur)start('','',x);
+    cur.lines.push(x.l);cur.p2=x.p;cur.methods.add(x.m);
+    if(!cur.no&&cur.lines.join('').length>1100)cur=null;
+  });
+  for(const u of units){
+    u.text=u.lines.join('\n');delete u.lines;
+    u.method=['pending','ocr','bijoyx','bijoy','font','text','fixed'].find(k=>u.methods.has(k))||'text';
+    u.tk=toks(u.text);u.ttk=toks(u.title+' '+u.chap);
+  }
+  return units;
+}
+const num0=n=>String(n).replace(/\d/g,x=>'০১২৩৪৫৬৭৮৯'[x]),makeUnitsPrev=makeUnits,split9=new WeakMap();
+const count9=u=>new Set(u.filter(x=>x.no).map(x=>bn2en(x.no))).size;
+makeUnits=d=>{
+  const old=makeUnitsPrev(d);let c=split9.get(d);
+  if(c?.old!==old){const u=splitLaw(d);split9.set(d,c={old,use:count9(u)>count9(old)?u:old})}
+  return c.use;
+};
+/* পুরোনো নথি: সংরক্ষিত PDF থেকে লেখা নতুন করে তোলা (OCR ছাড়া)। হাতে সংশোধিত পাতা অক্ষত থাকে। */
+async function reread(d,btn){
+  const label=btn.textContent;btn.disabled=true;btn.textContent='⏳ পড়া হচ্ছে…';
+  try{
+    const pdf=await openPdf(await getFile(d)),fresh=await readPages0(pdf,d.title);
+    const renamed=selfName(fresh);if(renamed&&!d.userMeta){d.title=renamed;d.type=/বিধিমালা/.test(renamed)?'বিধি':'আইন'}
+    d.pages=d.pages.map((p,i)=>p.method==='fixed'||!fresh[i]||(fresh[i].method==='pending'&&p.text)?p:fresh[i]);
+    await pdf.destroy?.();chunks=null;await saveDoc(d);await changed(d);render();runQueue();
+    toast(tr2('PDF থেকে নতুন করে পড়া হয়েছে','Re-read from the PDF'));
+  }catch(e){console.warn(e);toast(e.message)}
+  btn.disabled=false;btn.textContent=label;
+}
+const decorate9=decorate;
+decorate=()=>{decorate9();if(isAdmin()&&view==='lib')document.querySelectorAll('.card.doc').forEach(c=>c.querySelector('[data-r=toc]')?.insertAdjacentHTML('afterend','<button data-r="reread">♻️ PDF থেকে আবার পড়ুন</button>'))};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r=reread]');if(b)reread(docs.find(d=>d.id===b.closest('[data-id]').dataset.id),b)});
+/* "আইনের ধারা" → মূল আইন; না থাকলে আপলোডের সুযোগ */
+const showRef9=showRef;
+showRef=()=>{showRef9();const top=trail[trail.length-1];if(!top.u&&top.c&&isAdmin())$('#xb').insertAdjacentHTML('beforeend','<p><button class="p" data-r="addlaw">➕ সংশ্লিষ্ট আইনের PDF যোগ করুন</button></p>')};
+document.addEventListener('click',e=>{if(e.target.closest('[data-r=addlaw]')){closeRef();$('#bar [data-v=lib]').click()}});
+/* ===== আপডেট ১০: বিধির সাথে মূল আইন জোড়া (প্রস্তাবনায় লেখা আইনের নাম দেখে) ===== */
+/* নথি নিজে যে নাম ঘোষণা করে: “এই আইন/বিধিমালা … নামে অভিহিত হইবে” */
+const selfCache=new WeakMap();
+function selfName(pages){
+  let n=selfCache.get(pages);if(n!==undefined)return n;
+  const head=pages.slice(0,15).map(p=>p.text||'').join(' ').replace(/\s+/g,' ');
+  const m=head.match(/এই (?:আইন|বিধিমালা),? ([^।]{4,90}?(?:আইন|বিধিমালা), ?[০-৯]{4})/);
+  n=m?m[1].replace(/^[“”"‘’ ]+/,'').trim():'';selfCache.set(pages,n);return n;
+}
+const lawInfo10=lawInfo;
+lawInfo=pages=>{const i=lawInfo10(pages),n=selfName(pages);return n?{...i,name:n}:i};
+const guessMeta10=guessMeta;
+guessMeta=(file,pages)=>{const g=guessMeta10(file,pages),n=selfName(pages);if(n){g.title=n;g.type=/বিধিমালা/.test(n)?'বিধি':'আইন'}return g};
+const nameOf=d=>selfName(d.pages)||d.title;
+const isRules10=d=>/বিধিমালা|rules/i.test(nameOf(d))||(!selfName(d.pages)&&d.type==='বিধি');
+function parentAct(d){
+  const head=flat(d.pages.slice(0,15).map(p=>p.text||'').join(' '));
+  const acts=docs.filter(x=>x!==d&&!isRules10(x)&&flat(nameOf(x)).length>6);
+  return acts.find(x=>stem(x===d?'':nameOf(x)).length>3&&stem(nameOf(x))===stem(nameOf(d)))||acts.find(x=>head.includes(flat(nameOf(x))))||null;
+}
+const target10=target;
+target=(c,u)=>{
+  const d=u.doc;
+  if(c.ext&&c.ext!=='?'){const hit=docs.find(x=>flat(nameOf(x)).length>6&&flat(c.ext).includes(flat(nameOf(x))));if(hit)return hit}
+  if(!c.ext&&c.n&&isRules10(d))return c.rule?d:parentAct(d);
+  return target10(c,u);
+};
+const decorate10=decorate;
+decorate=()=>{decorate10();if(view!=='lib')return;document.querySelectorAll('.card.doc').forEach(c=>{
+  const d=docs.find(x=>x.id===c.dataset.id);if(!d||!isRules10(d))return;const a=parentAct(d);
+  c.insertAdjacentHTML('beforeend',`<p class="mut">🔗 ${tr2('মূল আইন','Parent Act')}: ${a?esc(nameOf(a)):isAdmin()?`<button data-r="upact">➕ PDF আপলোড করুন</button>`:'—'}</p>`)})};
+document.addEventListener('click',e=>{if(e.target.closest('[data-r=upact]'))$('#main input[type=file]')?.click()});
 (async()=>{
   lang=ls.get('lang','bn');
   document.documentElement.dataset.theme=ls.get('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
