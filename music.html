@@ -113,7 +113,7 @@ function show(t){
   render();
 }
 /* YouTube তালিকা প্লেয়ারের ভেতরেই দেওয়া হয়, তাই পরের গান সে নিজে চালায় */
-let pure=false, freshList=false;
+let pure=false, freshList=false, jumped=0;
 function ytLoad(t){
   const q=queue.map(i=>all().find(x=>x.id===i)).filter(Boolean);
   let list=q, i=q.findIndex(x=>x.id===t.id);
@@ -166,6 +166,14 @@ setInterval(()=>{
   const t=track(); if(!t||(t.youtubeId&&!ytReady))return;
   const c=t.youtubeId?yt.getCurrentTime():au.currentTime, d=t.youtubeId?yt.getDuration():au.duration;
   if(d>0)$('seek').value=c/d*100;
+  // লক স্ক্রিনে: শেষ হওয়ার আগেই পরের গান
+  if(t.youtubeId&&document.hidden&&d>10&&d-c<2.5&&yt.getPlayerState()===1&&Date.now()-jumped>8000){
+    jumped=Date.now();
+    const l=yt.getPlaylist()||[];
+    if(repeat)yt.seekTo(0,true);
+    else if(pure||yt.getPlaylistIndex()<l.length-1)yt.nextVideo();
+    else step(1);
+  }
 },1000);
 $('seek').oninput=e=>{const t=track();if(!t)return;const r=e.target.value/100;
   if(t.youtubeId){if(ytReady)yt.seekTo(r*yt.getDuration(),true)}else if(au.duration)au.currentTime=r*au.duration};
