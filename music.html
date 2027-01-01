@@ -46,6 +46,8 @@ dialog form{display:grid;gap:10px}
 <img id="cover" alt="">
 <div id="yt" class="off"><div id="ytp"></div></div>
 <input id="search" placeholder="গান খুঁজুন">
+<button id="pick" style="width:100%;margin-top:8px">📱 ফোনের গান বাজান (স্ক্রিন অফেও চলবে)</button>
+<input id="files" type="file" accept="audio/*" multiple hidden>
 <div id="chips"></div>
 <div class="row" id="tools" hidden>
   <button id="addT">+ গান</button><button id="addF">+ ফোল্ডার</button><button id="renF">রিনেম</button><button id="delF">ফোল্ডার মুছুন</button>
@@ -69,10 +71,12 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let state=read(KEY,{folders:[],tracks:[]}), favs=read('numimusic_favs',{});
 let pass=sessionStorage.getItem('numimusic_admin_pass')||'';
 let folder='ALL', cur=null, queue=[], shuffle=false, repeat=false, errors=0, synced=false;
+let local=[];
+const all=()=>[...state.tracks,...local];
 let yt=null, ytReady=false, pending=null, au=$('au');
 
 function toast(m){$('toast')?.remove();const d=document.createElement('div');d.id='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),4000)}
-const track=()=>state.tracks.find(t=>t.id===cur);
+const track=()=>all().find(t=>t.id===cur);
 const isFav=t=>favs[t.id]??t.isFavorite;
 const ytId=u=>u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)?.[1]||'';
 const thumb=t=>t.youtubeId?`https://img.youtube.com/vi/${t.youtubeId}/mqdefault.jpg`:'';
@@ -80,21 +84,21 @@ const path=f=>{const p=[];const seen=new Set();while(f&&!seen.has(f.id)){seen.ad
 const inside=(id,root)=>path(state.folders.find(f=>f.id===id)).some(f=>f.id===root);
 function visible(){
   const q=$('search').value.trim().toLowerCase();
-  return state.tracks.filter(t=>(folder==='ALL'||(folder==='FAV'?isFav(t):inside(t.folderId,folder)))&&(t.title+' '+(t.artist||'')).toLowerCase().includes(q));
+  return all().filter(t=>(folder==='ALL'||(folder==='FAV'?isFav(t):folder==='LOCAL'?t.local:inside(t.folderId,folder)))&&(t.title+' '+(t.artist||'')).toLowerCase().includes(q));
 }
 function render(){
   const chip=(id,name)=>`<button data-f="${esc(id)}" class="${folder===id?'on':''}">${esc(name)}</button>`;
-  $('chips').innerHTML=chip('ALL','সকল গান')+chip('FAV','♥ পছন্দ')+state.folders.map(f=>chip(f.id,path(f).map(x=>x.name).join(' › '))).join('');
+  $('chips').innerHTML=chip('ALL','সকল গান')+chip('FAV','♥ পছন্দ')+(local.length?chip('LOCAL','📱 ফোনের গান'):'')+state.folders.map(f=>chip(f.id,path(f).map(x=>x.name).join(' › '))).join('');
   $('list').innerHTML=visible().map(t=>`<div class="track ${t.id===cur?'on':''}" data-id="${esc(t.id)}">
     <img src="${esc(thumb(t))}" alt=""><div><p>${esc(t.title)}</p><p><small>${esc(t.artist)}</small></p></div>
-    <button data-a="fav">${isFav(t)?'♥':'♡'}</button>${pass?'<button data-a="edit">✎</button><button data-a="del">×</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
+    <button data-a="fav">${isFav(t)?'♥':'♡'}</button>${pass&&!t.local?'<button data-a="edit">✎</button><button data-a="del">×</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
   $('tools').hidden=!pass;
   $('admin').textContent=pass?'লগআউট':'এডমিন';
 }
 
 /* ---- প্লেয়ার ---- */
 function play(id){
-  const t=state.tracks.find(x=>x.id===id); if(!t)return;
+  const t=all().find(x=>x.id===id); if(!t)return;
   cur=id;
   au.pause(); if(ytReady)yt.stopVideo();
   if(t.youtubeId){
@@ -106,8 +110,8 @@ function play(id){
   render();
 }
 function step(dir){
-  const l=queue.map(i=>state.tracks.find(t=>t.id===i)).filter(Boolean);
-  const a=l.length?l:state.tracks; if(!a.length)return;
+  const l=queue.map(i=>all().find(t=>t.id===i)).filter(Boolean);
+  const a=l.length?l:all(); if(!a.length)return;
   const i=a.findIndex(t=>t.id===cur);
   let n=(i+dir+a.length)%a.length;
   if(shuffle&&a.length>1)do{n=Math.floor(Math.random()*a.length)}while(n===i);
@@ -195,11 +199,18 @@ $('delF').onclick=()=>{
 };
 
 /* ---- বাটন ---- */
+$('pick').onclick=()=>$('files').click();
+$('files').onchange=e=>{
+  const added=[...e.target.files].map(f=>({id:'local_'+uid(),title:f.name.replace(/\.[^.]+$/,''),artist:'ফোনের গান',url:URL.createObjectURL(f),youtubeId:'',local:true}));
+  if(!added.length)return;
+  local.push(...added);folder='LOCAL';$('search').value='';
+  queue=local.map(t=>t.id);play(added[0].id);
+};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){folder=b.dataset.f;render()}};
 $('search').oninput=render;
 $('list').onclick=e=>{
   const row=e.target.closest('.track'); if(!row)return;
-  const t=state.tracks.find(x=>x.id===row.dataset.id), a=e.target.dataset.a;
+  const t=all().find(x=>x.id===row.dataset.id), a=e.target.dataset.a;
   if(a==='fav'){favs[t.id]=!isFav(t);write('numimusic_favs',favs);render()}
   else if(a==='edit')editTrack(t);
   else if(a==='del'){if(confirm('গানটি মুছবেন?')){state.tracks=state.tracks.filter(x=>x!==t);save()}}
@@ -220,14 +231,14 @@ function png(n){
   return c.toDataURL();
 }
 const link=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)};
-link('manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify({id:HOME,name:'NumiMusic',short_name:'NumiMusic',start_url:HOME,scope:HOME,display:'standalone',background_color:'#090d16',theme_color:'#090d16',icons:[192,512].map(n=>({src:png(n),sizes:n+'x'+n,type:'image/png'}))})));
+link('manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify({id:HOME+'?app=numimusic2',name:'NumiMusic',short_name:'NumiMusic',start_url:HOME,scope:HOME,display:'standalone',background_color:'#090d16',theme_color:'#090d16',icons:[192,512].map(n=>({src:png(n),sizes:n+'x'+n,type:'image/png'}))})));
 link('icon',png(64));link('apple-touch-icon',png(180));
 let prompt_=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
 $('install').hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
 $('install').onclick=async()=>{
   if(prompt_){prompt_.prompt();await prompt_.userChoice;prompt_=null;return}
-  toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari-তে Share → Add to Home Screen':'Chrome মেনু ⋮ → Install app');
+  toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari-তে Share → Add to Home Screen':'Chrome মেনু ⋮ → Install app। “আগে থেকে ইন্সটল আছে” দেখালে পুরনো অ্যাপটি আনইনস্টল করুন');
 };
 
 render();load();
