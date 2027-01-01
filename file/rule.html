@@ -1398,21 +1398,42 @@ ocrPage=(w,pdf,n)=>{
     const data=c.toDataURL('image/jpeg',.92).split(',')[1];c.width=c.height=0;
     const j=await gemini('gemini-flash-latest',{contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data}},{text:'Transcribe all text on this page of a Bangladeshi law document exactly as printed, in reading order, in Unicode. Keep line breaks, numbering and punctuation. Do not correct, translate, summarise or add anything. Write [অস্পষ্ট] where unreadable. Output only the transcription.'}]}],generationConfig:{temperature:0}});
     const k=j.candidates?.[0],text=(k?.content?.parts||[]).map(p=>p.text||'').join('');
-    if(k?.finishReason!=='STOP')return ocrBasic(w,pdf,n);
-    return {text:text.normalize('NFC'),confidence:-1};
+    if(k?.finishReason!=='STOP'||!text.trim())return ocrBasic(w||await ocrWorker(),pdf,n);
+    const j2=await gemini('gemini-flash-latest',{contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data}},{text:'Proofread the draft transcription below against the page image, character by character: Bangla conjuncts, vowel signs, numbers, section labels and missing lines. Fix only mismatches with the image. Never improve or complete the law text. Output only the corrected transcription.\n\nDRAFT:\n'+text}]}],generationConfig:{temperature:0}});
+    const k2=j2.candidates?.[0],checked=(k2?.content?.parts||[]).map(p=>p.text||'').join('');
+    const final=k2?.finishReason==='STOP'&&checked.length>text.length*.9?checked:text;
+    return {text:final.normalize('NFC'),confidence:-1};
   });
   aiQueue=job.catch(()=>{});return job;
 };
 new MutationObserver(()=>{const m=$('#vbadge .mut');if(m&&m.textContent.includes('-'))m.textContent='AI OCR'}).observe($('#vbadge'),{childList:true});
 function aiSettings(){
-  sheet('✨ '+tr2('AI ইঞ্জিন','AI engine'),`<p style="margin-top:12px">Google AI Studio (aistudio.google.com) থেকে Gemini API key নিয়ে এখানে দিন। এই ডিভাইসে তখন OCR ও পড়ে শোনানো AI দিয়ে হবে। পাতার ছবি ও পড়ার লেখা Google-এ যাবে। খরচ বা সীমা আপনার key অনুযায়ী।</p><input id="gk" type="password" autocomplete="off" placeholder="Gemini API key" value="${esc(aiKey())}" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><div class="row" style="margin-top:10px"><button class="p" data-r="gsave">${tr2('সেভ','Save')}</button><button data-r="vtest">▶️ ${tr2('কণ্ঠ পরীক্ষা','Test voice')}</button></div><p>পুরোনো ভুল লেখা ঠিক করতে: অ্যাডমিন → নথিপত্র → “OCR দিয়ে আবার পড়ুন”।</p>`);
+  sheet('✨ '+tr2('AI ইঞ্জিন','AI engine'),`<p style="margin-top:12px">Google AI Studio (aistudio.google.com) থেকে Gemini API key নিয়ে এখানে দিন। এই ডিভাইসে তখন OCR ও পড়ে শোনানো AI দিয়ে হবে। পাতার ছবি ও পড়ার লেখা Google-এ যাবে। খরচ বা সীমা আপনার key অনুযায়ী।</p><input id="gk" type="password" autocomplete="off" placeholder="Gemini API key" value="${esc(aiKey())}" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><label style="display:block;margin-top:10px"><input type="checkbox" id="gall" ${ls.get('aiall',false)?'checked':''}> পুরো PDF-ও AI দিয়ে পড়ো (key-এর সীমা বেশি খরচ হবে)</label><div class="row" style="margin-top:10px"><button class="p" data-r="gsave">${tr2('সেভ','Save')}</button><button data-r="vtest">▶️ ${tr2('কণ্ঠ পরীক্ষা','Test voice')}</button></div><p>পুরোনো ভুল লেখা ঠিক করতে: অ্যাডমিন → নথিপত্র → “OCR দিয়ে আবার পড়ুন”।</p>`);
 }
 const tools1=tools;
 tools=()=>{tools1();$('#xb .tiles').insertAdjacentHTML('beforeend',tile('data-r="ai"','✨',tr2('AI ইঞ্জিন','AI engine')))};
 document.addEventListener('click',e=>{
   const r=e.target.closest('[data-r]')?.dataset.r;
   if(r==='ai')aiSettings();
-  else if(r==='gsave'){ls.set('gkey',$('#gk').value.trim());toast(tr2('সেভ হয়েছে','Saved'))}
+  else if(r==='gsave'){ls.set('gkey',$('#gk').value.trim());ls.set('aiall',$('#gall').checked);toast(tr2('সেভ হয়েছে','Saved'))}
+});
+/* ===== আপডেট ৭: দুই ধাপে যাচাই করা AI OCR, নতুন PDF-ও AI দিয়ে, এবং একক পাতা OCR ===== */
+const readPages0=readPages;
+readPages=async(pdf,name)=>{const pages=await readPages0(pdf,name);if(aiKey()&&ls.get('aiall',false))pages.forEach(p=>p.method='pending');return pages};
+const aiPage=ocrPage;
+ocrPage=(w,pdf,n)=>ls.get('aiall',false)?aiPage(w,pdf,n):ocrBasic(w,pdf,n);
+$('#viewer [data-a=save]').insertAdjacentHTML('beforebegin','<button type="button" class="pocr" data-m="free">🔄 ফ্রি OCR</button><button type="button" class="pocr" data-m="ai">✨ AI OCR</button>');
+document.querySelectorAll('.pocr').forEach(b=>b.onclick=async()=>{
+  const v=V,ai=b.dataset.m==='ai',label=b.textContent;
+  if(!v?.pdf)return toast(t('nopdf'));
+  if(ai&&!aiKey())return toast(tr2('আগে টুলস → AI ইঞ্জিন-এ key দিন','Add a key in Tools → AI engine first'));
+  const {n,pdf}=v;document.querySelectorAll('.pocr').forEach(x=>x.disabled=true);b.textContent='⏳ পড়া হচ্ছে…';
+  try{
+    const res=await (ai?aiPage:ocrBasic)(ai?null:await ocrWorker(),pdf,n);
+    if(V!==v||v.n!==n)toast(tr2('পাতা বদলে গেছে, আবার চাপুন','Page changed; try again'));
+    else{$('#vtext').value=res.text.trim();toast(ai&&res.confidence!==-1?tr2('AI পড়তে পারেনি, ফ্রি OCR-এর ফল দেখানো হলো','AI could not read it; showing free OCR'):tr2('মিলিয়ে দেখে “সংশোধন সেভ” চাপুন','Check, then save the correction'))}
+  }catch(e){console.warn(e);toast(e.message||t('noocr'))}
+  b.textContent=label;document.querySelectorAll('.pocr').forEach(x=>x.disabled=false);
 });
 (async()=>{
   lang=ls.get('lang','bn');
