@@ -91,7 +91,7 @@ function render(){
   $('chips').innerHTML=chip('ALL','সকল গান')+chip('FAV','♥ পছন্দ')+(local.length?chip('LOCAL','📱 ফোনের গান'):'')+state.folders.map(f=>chip(f.id,path(f).map(x=>x.name).join(' › '))).join('');
   $('list').innerHTML=visible().map(t=>`<div class="track ${t.id===cur?'on':''}" data-id="${esc(t.id)}">
     <img src="${esc(thumb(t))}" alt=""><div><p>${esc(t.title)}</p><p><small>${esc(t.artist)}</small></p></div>
-    <button data-a="fav">${isFav(t)?'♥':'♡'}</button>${pass&&!t.local?'<button data-a="edit">✎</button><button data-a="del">×</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
+    ${t.local?'':'<button data-a="share" aria-label="শেয়ার">↗</button>'}<button data-a="fav">${isFav(t)?'♥':'♡'}</button>${pass&&!t.local?'<button data-a="edit">✎</button><button data-a="del">×</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
   $('tools').hidden=!pass;
   $('admin').textContent=pass?'লগআউট':'এডমিন';
 }
@@ -154,7 +154,7 @@ function toggle(on){
   if(t.youtubeId){if(!ytReady)return;(on??yt.getPlayerState()!==1)?yt.playVideo():yt.pauseVideo()}
   else (on??au.paused)?au.play():au.pause();
 }
-const icon=p=>{$('play').textContent=p?'⏸':'▶';if('mediaSession' in navigator)navigator.mediaSession.playbackState=p?'playing':'paused'};
+const icon=p=>{if(p)$('start')?.remove();$('play').textContent=p?'⏸':'▶';if('mediaSession' in navigator)navigator.mediaSession.playbackState=p?'playing':'paused'};
 au.onplay=()=>{errors=0;icon(true)}; au.onpause=()=>icon(false); au.onended=ended;
 au.onerror=()=>{if(track()&&!track().youtubeId)failed()};
 window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{playerVars:{playsinline:1,rel:0},events:{
@@ -249,7 +249,8 @@ $('search').oninput=render;
 $('list').onclick=e=>{
   const row=e.target.closest('.track'); if(!row)return;
   const t=all().find(x=>x.id===row.dataset.id), a=e.target.dataset.a;
-  if(a==='fav'){favs[t.id]=!isFav(t);write('numimusic_favs',favs);render()}
+  if(a==='share')share(t);
+  else if(a==='fav'){favs[t.id]=!isFav(t);write('numimusic_favs',favs);render()}
   else if(a==='edit')editTrack(t);
   else if(a==='del'){if(confirm('গানটি মুছবেন?')){state.tracks=state.tracks.filter(x=>x!==t);save()}}
   else{queue=visible().map(x=>x.id);errors=0;play(t.id)}
@@ -279,7 +280,41 @@ $('install').onclick=async()=>{
   toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari-তে Share → Add to Home Screen':'Chrome মেনু ⋮ → Install app। “আগে থেকে ইন্সটল আছে” দেখালে পুরনো অ্যাপটি আনইনস্টল করুন');
 };
 
-render();load();
+/* ---- শেয়ার ---- */
+function share(t){
+  const url=HOME+'?song='+encodeURIComponent(t.id), u=encodeURIComponent(url);
+  const css='display:block;padding:12px;border-radius:10px;text-align:center;color:#fff;text-decoration:none;background:';
+  $('form').onsubmit=null;
+  $('form').innerHTML=`<p>${esc(t.title)}</p>
+    <a style="${css}#128C4A" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t.title+'\n'+url)}">WhatsApp</a>
+    <a style="${css}#0866ff" href="fb-messenger://share?link=${u}">Messenger</a>
+    <button type="button" id="copy">লিংক কপি</button><button>বন্ধ করুন</button>`;
+  $('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(url);toast('লিংক কপি হয়েছে')}catch(e){prompt('লিংকটি কপি করুন',url)}
+    $('dlg').close();
+  };
+  $('dlg').showModal();
+}
+let shared=new URLSearchParams(location.search).get('song');
+function openShared(){
+  const t=shared&&state.tracks.find(x=>x.id===shared); if(!t)return;
+  shared=null;folder='ALL';queue=state.tracks.map(x=>x.id);
+  play(t.id);
+  document.querySelector('.track.on')?.scrollIntoView({block:'center'});
+  // ব্রাউজার নিজে থেকে চালাতে না দিলে বড় প্লে বাটন
+  setTimeout(()=>{
+    const playing=t.youtubeId?ytReady&&yt.getPlayerState()===1:!au.paused;
+    if(playing||cur!==t.id)return;
+    const b=document.createElement('button');
+    b.id='start';b.className='on';b.textContent='▶ '+t.title+' — চালান';
+    b.style.cssText='position:fixed;left:8%;right:8%;top:40%;z-index:9;padding:18px;font-size:17px';
+    b.onclick=()=>{b.remove();play(t.id)};
+    document.body.append(b);
+  },3000);
+}
+
+render();openShared();
+load().then(()=>{openShared();if(shared&&synced)toast('শেয়ার করা গানটি পাওয়া যায়নি')});
 setInterval(()=>{if(!document.hidden)load()},20000);
 </script>
 </body>
