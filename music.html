@@ -43,7 +43,31 @@ h1{background:linear-gradient(90deg,#38bdf8,#818cf8);-webkit-background-clip:tex
 #bar button{min-width:48px}
 #cover{box-shadow:0 14px 40px #0ea5e940}
 label{display:flex;gap:8px}label input{width:auto}
+/* প্রো থিম */
+body{font-family:Inter,'Hind Siliguri',system-ui,sans-serif;background:radial-gradient(900px 420px at 50% -80px,#17325a,transparent),#070b14;background-attachment:fixed;min-height:100vh;padding-bottom:190px}
+button{background:#ffffff0d;border:1px solid #ffffff14;transition:.15s}button:active{transform:scale(.95)}
+button.on{background:linear-gradient(135deg,#0ea5e9,#6366f1);border-color:transparent}
+svg{width:20px;height:20px;display:block}
+header button{font-size:12px;padding:7px 11px;border-radius:99px}
+h1{font-size:21px;font-weight:700;letter-spacing:-.4px}
+#cover{width:min(68vw,270px);border-radius:28px;border:1px solid #ffffff1a;box-shadow:0 24px 60px #0ea5e933;object-fit:cover;margin:8px auto 18px}
+#cover:not([src]),#cover[src=""]{background:#131c33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'%3E%3Cpath d='M9 18V5l11-2v13h-2V6l-7 1.3V18a3 3 0 11-2-2.8z'/%3E%3C/svg%3E") center/35% no-repeat}
+#search{padding:13px 16px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff14}
+#tools{padding:4px 0 10px}#tools button{font-size:12px;border-style:dashed}
+#chips{scrollbar-width:none}#chips button{padding:7px 15px}
+.track{background:#ffffff08;border:1px solid #ffffff0d;border-radius:16px;padding:9px;margin:7px 0;gap:8px}
+.track.on{background:linear-gradient(90deg,#0ea5e92e,#6366f11f);border-color:#38bdf866}
+.track img{width:56px;height:44px;border-radius:10px}.track p{font-weight:600}.track small{font-weight:400}
+.track button{border:0;background:none;color:#9fb0d0;padding:6px}
+#bar{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:700px;margin:auto;padding:12px 16px;border-radius:24px;border:1px solid #ffffff1a;background:#0f172ae8;backdrop-filter:blur(20px)}
+#bar .row{justify-content:space-between;max-width:360px;margin:auto}
+#bar button{border:0;background:none;min-width:46px;display:grid;place-items:center;border-radius:50%;height:46px}
+#bar button.on{background:#38bdf826;color:#38bdf8}
+#bar #play{width:58px;height:58px;color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1);box-shadow:0 8px 24px #0ea5e955}
+#now{font-weight:600}#seek{background:none;height:22px}
+dialog{border:1px solid #ffffff1a;border-radius:22px;padding:20px}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
@@ -55,16 +79,15 @@ label{display:flex;gap:8px}label input{width:auto}
 <input id="search" placeholder="গান খুঁজুন">
 <button id="pick" style="width:100%;margin-top:8px">📱 ফোনের গান বাজান (স্ক্রিন অফেও চলবে)</button>
 <input id="files" type="file" accept="audio/*" multiple hidden>
-<button id="imp" style="width:100%;margin-top:8px">➕ YouTube প্লেলিস্ট যোগ করুন</button>
 <div id="chips"></div>
 <div class="row" id="tools" style="flex-wrap:wrap" hidden>
-  <button id="addT">+ গান</button><button id="addF">+ ফোল্ডার</button><button id="addP">+ প্লেলিস্ট</button><button id="renF">রিনেম</button><button id="delF">ফোল্ডার মুছুন</button>
+  <button id="addT">+ গান</button><button id="addF">+ ফোল্ডার</button><button id="addP">+ প্লেলিস্ট</button><button id="imp">+ YouTube প্লেলিস্ট</button><button id="renF">রিনেম</button><button id="delF">ফোল্ডার মুছুন</button>
 </div>
 <div id="list"></div>
 <div id="bar">
   <p id="now">একটি গান বাছুন</p><p id="who"></p>
   <input id="seek" type="range" max="100" value="0">
-  <div class="row"><button id="shuf">🔀</button><button id="prev">⏮</button><button id="play" class="on">▶</button><button id="next">⏭</button><button id="rep">🔂</button></div>
+  <div class="row"><button id="shuf" aria-label="shuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><button id="prev" aria-label="prev"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM19 6v12l-9-6z"/></svg></button><button id="play" class="on" aria-label="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><button id="next" aria-label="next"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM5 6l9 6-9 6z"/></svg></button><button id="rep" aria-label="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3"/></svg></button></div>
 </div>
 <dialog id="dlg"><form method="dialog" id="form"></form></dialog>
 <audio id="au" preload="auto"></audio>
@@ -79,7 +102,8 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let state=read(KEY,{folders:[],tracks:[]}), favs=read('numimusic_favs',{});
 let pass=sessionStorage.getItem('numimusic_admin_pass')||'';
 let folder='ALL', cur=null, queue=[], shuffle=false, repeat=false, errors=0, synced=false;
-let local=read('numimusic_yt_local',[]);
+let local=[];
+try{localStorage.removeItem('numimusic_yt_local')}catch(e){}
 const all=()=>[...state.tracks,...local];
 let yt=null, ytReady=false, pending=null, au=$('au');
 
@@ -98,10 +122,10 @@ function visible(){
 }
 function render(){
   const chip=(id,name)=>`<button data-f="${esc(id)}" class="${folder===id?'on':''}">${esc(name)}</button>`;
-  $('chips').innerHTML=chip('ALL','সকল গান')+chip('FAV','♥ পছন্দ')+(local.length?chip('LOCAL','📱 আমার যোগ করা'):'')+state.folders.map(f=>chip(f.id,(f.pl?'🎵 ':'')+path(f).map(x=>x.name).join(' › '))).join('');
+  $('chips').innerHTML=chip('ALL','সকল গান')+chip('FAV','♥ পছন্দ')+(local.length?chip('LOCAL','📱 ফোনের গান'):'')+state.folders.map(f=>chip(f.id,(f.pl?'🎵 ':'')+path(f).map(x=>x.name).join(' › '))).join('');
   $('list').innerHTML=visible().map(t=>`<div class="track ${t.id===cur?'on':''}" data-id="${esc(t.id)}">
     <img src="${esc(thumb(t))}" alt=""><div><p>${esc(t.title)}</p><p><small>${esc(t.artist)}</small></p></div>
-    ${t.local?'':'<button data-a="share" aria-label="শেয়ার">↗</button>'}<button data-a="fav">${isFav(t)?'♥':'♡'}</button>${t.local?'<button data-a="rm">×</button>':pass?'<button data-a="more">⋮</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
+    ${t.local?'':'<button data-a="share" aria-label="শেয়ার"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>'}<button data-a="fav">${isFav(t)?'♥':'♡'}</button>${t.local?'<button data-a="rm">×</button>':pass?'<button data-a="more">⋮</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
   $('tools').hidden=!pass;
   $('admin').textContent=pass?'লগআউট':'এডমিন';
 }
@@ -164,7 +188,7 @@ function toggle(on){
   if(t.youtubeId){if(!ytReady)return;(on??yt.getPlayerState()!==1)?yt.playVideo():yt.pauseVideo()}
   else (on??au.paused)?au.play():au.pause();
 }
-const icon=p=>{if(p)$('start')?.remove();$('play').textContent=p?'⏸':'▶';if('mediaSession' in navigator)navigator.mediaSession.playbackState=p?'playing':'paused'};
+const icon=p=>{if(p)$('start')?.remove();$('play').innerHTML=p?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';if('mediaSession' in navigator)navigator.mediaSession.playbackState=p?'playing':'paused'};
 au.onplay=()=>{errors=0;icon(true)}; au.onpause=()=>icon(false); au.onended=ended;
 au.onerror=()=>{if(track()&&!track().youtubeId)failed()};
 window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytp',{playerVars:{playsinline:1,rel:0},events:{
@@ -273,17 +297,17 @@ function fetchIds(list){
   });
 }
 const info=async id=>{try{return await(await fetch('https://noembed.com/embed?url=https://www.youtube.com/watch?v='+id)).json()}catch(e){return{}}};
-$('imp').onclick=()=>ask(input('url','YouTube প্লেলিস্টের লিংক','','url')+input('name','প্লেলিস্টের নাম'),async v=>{
+$('imp').onclick=()=>pass&&ask(input('url','YouTube প্লেলিস্টের লিংক','','url')+input('name','প্লেলিস্টের নাম'),async v=>{
   const list=v.url.match(/[?&]list=([\w-]+)/)?.[1];
   if(!list)return toast('এটি প্লেলিস্টের লিংক নয়');
   toast('প্লেলিস্ট আনা হচ্ছে, অপেক্ষা করুন');
   try{
     const ids=await fetchIds(list), got=[];
     for(let i=0;i<ids.length;i+=8)got.push(...await Promise.all(ids.slice(i,i+8).map(info)));
-    const admin=!!pass, fid=admin?uid():null;
-    const added=ids.map((id,i)=>({id:uid(),title:got[i].title||`${v.name} ${i+1}`,artist:got[i].author_name||v.name,url:'https://www.youtube.com/watch?v='+id,youtubeId:id,folderId:fid,...(admin?{}:{local:true})}));
-    if(admin){state.folders.push({id:fid,name:v.name,parentId:null});state.tracks.push(...added);folder=fid;save()}
-    else{local.push(...added);saveLocal();folder='LOCAL';render()}
+    if(!pass)return;
+    const fid=uid();
+    const added=ids.map((id,i)=>({id:uid(),title:got[i].title||`${v.name} ${i+1}`,artist:got[i].author_name||v.name,url:'https://www.youtube.com/watch?v='+id,youtubeId:id,folderId:fid}));
+    state.folders.push({id:fid,name:v.name,parentId:null});state.tracks.push(...added);folder=fid;await save();
     toast(added.length+'টি গান যোগ হয়েছে');
   }catch(e){toast('প্লেলিস্টটি আনা গেল না। পাবলিক প্লেলিস্ট দিন')}
 });
@@ -300,7 +324,7 @@ $('chips').onclick=e=>{const b=e.target.closest('button');if(b){folder=b.dataset
 $('search').oninput=render;
 $('list').onclick=e=>{
   const row=e.target.closest('.track'); if(!row)return;
-  const t=all().find(x=>x.id===row.dataset.id), a=e.target.dataset.a;
+  const t=all().find(x=>x.id===row.dataset.id), a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='share')share(t);
   else if(a==='fav'){favs[t.id]=!isFav(t);write('numimusic_favs',favs);render()}
   else if(a==='more')more(t);
@@ -310,8 +334,8 @@ $('list').onclick=e=>{
 $('play').onclick=()=>toggle();
 $('next').onclick=()=>step(1);
 $('prev').onclick=()=>step(-1);
-$('shuf').onclick=e=>{shuffle=!shuffle;e.target.classList.toggle('on',shuffle);if(ytReady&&track()?.youtubeId)yt.setShuffle(shuffle)};
-$('rep').onclick=e=>{repeat=!repeat;e.target.classList.toggle('on',repeat)};
+$('shuf').onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle('on',shuffle);if(ytReady&&track()?.youtubeId)yt.setShuffle(shuffle)};
+$('rep').onclick=e=>{repeat=!repeat;e.currentTarget.classList.toggle('on',repeat)};
 $('mode').onclick=e=>{const video=!$('yt').classList.toggle('off');$('cover').hidden=video;e.target.textContent=video?'অডিও':'ভিডিও'};
 
 /* ---- ইনস্টল ---- */
