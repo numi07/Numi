@@ -66,12 +66,20 @@ h1{font-size:21px;font-weight:700;letter-spacing:-.4px}
 #bar #play{width:58px;height:58px;color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1);box-shadow:0 8px 24px #0ea5e955}
 #now{font-weight:600}#seek{background:none;height:22px}
 dialog{border:1px solid #ffffff1a;border-radius:22px;padding:20px}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+#menu{padding:8px;border-radius:12px}
+#chips{position:fixed;z-index:21;top:0;bottom:0;left:0;width:min(82vw,320px);display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;padding:calc(20px + env(safe-area-inset-top)) 12px 30px;background:#0d1526;border-right:1px solid #ffffff1a;transform:translateX(-105%);visibility:hidden;transition:.25s}
+#chips.open{transform:none;visibility:visible}
+#chips::before{content:'লাইব্রেরি ও ফোল্ডার';font-weight:700;font-size:16px;padding:0 6px 10px}
+#chips button{white-space:normal;text-align:left;border-radius:12px;padding:12px 14px;flex:none}
+#shade{position:fixed;inset:0;z-index:20;background:#000a}
+#ftitle{font-size:15px;margin:14px 2px 6px}
+#toast{z-index:30}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
-  <h1>NumiMusic</h1>
+  <div class="row"><button id="menu" aria-label="ফোল্ডার মেনু"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>NumiMusic</h1></div>
   <div class="row"><button id="install">ইনস্টল</button><button id="mode">ভিডিও</button><button id="admin">এডমিন</button></div>
 </header>
 <img id="cover" alt="">
@@ -79,7 +87,9 @@ dialog{border:1px solid #ffffff1a;border-radius:22px;padding:20px}dialog::backdr
 <input id="search" placeholder="গান খুঁজুন">
 <button id="pick" style="width:100%;margin-top:8px">📱 ফোনের গান বাজান (স্ক্রিন অফেও চলবে)</button>
 <input id="files" type="file" accept="audio/*" multiple hidden>
-<div id="chips"></div>
+<div id="shade" hidden></div>
+<nav id="chips" aria-label="ফোল্ডার"></nav>
+<h2 id="ftitle"></h2>
 <div class="row" id="tools" style="flex-wrap:wrap" hidden>
   <button id="addT">+ গান</button><button id="addF">+ ফোল্ডার</button><button id="addP">+ প্লেলিস্ট</button><button id="imp">+ YouTube প্লেলিস্ট</button><button id="renF">রিনেম</button><button id="delF">ফোল্ডার মুছুন</button>
 </div>
@@ -126,6 +136,7 @@ function render(){
   $('list').innerHTML=visible().map(t=>`<div class="track ${t.id===cur?'on':''}" data-id="${esc(t.id)}">
     <img src="${esc(thumb(t))}" alt=""><div><p>${esc(t.title)}</p><p><small>${esc(t.artist)}</small></p></div>
     ${t.local?'':'<button data-a="share" aria-label="শেয়ার"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>'}<button data-a="fav">${isFav(t)?'♥':'♡'}</button>${t.local?'<button data-a="rm">×</button>':pass?'<button data-a="more">⋮</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
+  $('ftitle').textContent=$('chips').querySelector('.on')?.textContent||'সকল গান';
   $('tools').hidden=!pass;
   $('admin').textContent=pass?'লগআউট':'এডমিন';
 }
@@ -320,7 +331,10 @@ $('files').onchange=e=>{
   local.push(...added);folder='LOCAL';$('search').value='';
   queue=local.map(t=>t.id);play(added[0].id);
 };
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){folder=b.dataset.f;render()}};
+const drawer=open=>{$('chips').classList.toggle('open',open);$('shade').hidden=!open};
+$('menu').onclick=()=>drawer(true);
+$('shade').onclick=()=>drawer(false);
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){folder=b.dataset.f;render();drawer(false)}};
 $('search').oninput=render;
 $('list').onclick=e=>{
   const row=e.target.closest('.track'); if(!row)return;
