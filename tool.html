@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Numi Tools Hub</title>
+    
+    <!-- PWA Settings -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NumiTools">
+    
+    <!-- Dynamic Manifest Injector -->
+    <link rel="manifest" id="manifestPlaceholder">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* কাস্টম স্ক্রলবার */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- ==================== MAIN DASHBOARD VIEW ==================== -->
+    <div id="mainDashboard" class="flex-1 flex flex-col">
+        <!-- Top Navbar -->
+        <header class="border-b border-slate-800/80 bg-[#0b0f19]/80 backdrop-blur-xl sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+                <!-- Brand / Logo -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 ring-1 ring-white/10">
+                        <i class="fa-solid fa-shapes text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                            NUMI TOOLS <span class="text-[10px] uppercase font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded-full">Pro</span>
+                        </h1>
+                        <p class="text-xs text-slate-400">ব্যক্তিগত টুলস ড্যাশবোর্ড</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2.5">
+                    <!-- Install App Button (Visible on mobile/PWA ready) -->
+                    <button id="pwaInstallBtn" onclick="installPWA()" class="hidden px-3.5 py-2 rounded-xl bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 text-xs font-semibold flex items-center gap-2 transition duration-200">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">অ্যাপ ইনস্টল</span>
+                    </button>
+
+                    <!-- Admin Area -->
+                    <div id="adminActions" class="flex items-center gap-2">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
+            <!-- Search & Filter Area -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8 bg-slate-900/40 p-3 rounded-2xl border border-slate-800/80">
+                <div class="relative w-full sm:w-96">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-500 text-sm"></i>
+                    <input type="text" id="searchInput" placeholder="টুলের নাম দিয়ে খুঁজুন..." 
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-400 w-full sm:w-auto justify-end">
+                    <span>একটিভ টুলস:</span>
+                    <span id="toolCountBadge" class="bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 px-2.5 py-1 rounded-lg font-bold">0</span>
+                </div>
+            </div>
+
+            <!-- Tools Grid -->
+            <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Cards render here dynamically -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="emptyState" class="hidden text-center py-20">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 text-2xl">
+                    <i class="fa-solid fa-ghost"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-300">কোনো টুল খুঁজে পাওয়া যায়নি</h3>
+                <p class="text-xs text-slate-500 mt-1">সঠিক নাম বা কিওয়ার্ড দিয়ে আবার চেষ্টা করুন।</p>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ==================== IN-APP TOOL RUNNER (IFRAME VIEWER) ==================== -->
+    <div id="inAppViewer" class="fixed inset-0 bg-[#0b0f19] z-50 hidden flex flex-col">
+        <!-- Runner Header Bar -->
+        <div class="h-14 bg-slate-900/90 border-b border-slate-800 px-4 flex items-center justify-between backdrop-blur">
+            <div class="flex items-center gap-3">
+                <button onclick="closeInAppViewer()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 transition border border-slate-700">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>ড্যাশবোর্ড</span>
+                </button>
+                <div class="h-4 w-px bg-slate-700"></div>
+                <h2 id="viewerToolTitle" class="text-sm font-bold text-white truncate max-w-[180px] sm:max-w-md">টুল টাইটেল</h2>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <button onclick="reloadIframe()" title="রিলোড" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-xs transition border border-slate-700">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button onclick="toggleFullScreen()" title="ফুলস্ক্রিন" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-xs transition border border-slate-700">
+                    <i id="fsIcon" class="fa-solid fa-expand"></i>
+                </button>
+                <a id="viewerExternalLink" href="#" target="_blank" title="ব্রাউজারে খুলুন" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-xs transition border border-slate-700">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Frame Body -->
+        <div class="flex-1 w-full relative bg-slate-950">
+            <!-- Loading Indicator -->
+            <div id="iframeLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 text-slate-400 gap-3 z-10">
+                <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-500"></i>
+                <p class="text-xs font-medium">টুলটি লোড হচ্ছে...</p>
+            </div>
+            <iframe id="toolIframe" src="" class="w-full h-full border-0" allow="accelerometer; camera; encrypted-media; geolocation; gyroscope; microphone" allowfullscreen></iframe>
+        </div>
+    </div>
+
+
+    <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+    <div id="loginModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl relative">
+            <button onclick="toggleModal('loginModal', false)" class="absolute top-5 right-5 text-slate-400 hover:text-white text-sm">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            
+            <div class="mb-5">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">এডমিন লগইন</h3>
+                <p class="text-xs text-slate-400">টুল ম্যানেজ করতে এডমিন অ্যাকাউন্টে প্রবেশ করুন</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">ইউজারনেম</label>
+                    <input type="text" id="adminUser" required placeholder="admin"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <!-- Password with Show/Hide feature -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">পাসওয়ার্ড</label>
+                    <div class="relative">
+                        <input type="password" id="adminPass" required placeholder="••••••••"
+                            class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500 transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-200 transition">
+                            <i id="eyeIcon" class="fa-solid fa-eye-slash text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-sm font-semibold rounded-xl shadow-lg shadow-indigo-600/20 transition duration-150">
+                    লগইন করুন
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================== ADD TOOL MODAL ==================== -->
+    <div id="addToolModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl relative">
+            <button onclick="toggleModal('addToolModal', false)" class="absolute top-5 right-5 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="mb-5">
+                <h3 class="text-lg font-bold text-white">নতুন টুল যোগ করুন</h3>
+                <p class="text-xs text-slate-400">টুল লিংক যুক্ত করার সাথে সাথে ড্যাশবোর্ডে চলে আসবে</p>
+            </div>
+
+            <form onsubmit="handleAddTool(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">টুলের নাম</label>
+                    <input type="text" id="toolName" required placeholder="যেমন: ফাইল কনভার্টার"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">টুল লিংক (URL)</label>
+                    <input type="url" id="toolUrl" required placeholder="https://example.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">বিবরণ</label>
+                    <textarea id="toolDesc" rows="2" placeholder="টুলের সংক্ষিপ্ত কাজ..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500 transition"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">আইকন (FontAwesome Class)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="toolIcon" value="fa-solid fa-cube"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500 transition">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-semibold rounded-xl shadow-lg shadow-emerald-600/20 transition duration-150">
+                    সংরক্ষণ করুন
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // ১. অ্যাডমিন তথ্য
+        const ADMIN_USER = "admin";
+        const ADMIN_PASS = "admin123";
+
+        // ডামি স্যাম্পল টুলস
+        const defaultTools = [
+            {
+                id: 1,
+                name: "হিসাব নিকাশ ক্যালকুলেটর",
+                url: "https://calculator-1.com",
+                desc: "দ্রুত ও সহজে হিসাব করার জন্য অনলাইন সায়েন্টিফিক ক্যালকুলেটর।",
+                icon: "fa-solid fa-calculator"
+            },
+            {
+                id: 2,
+                name: "কালার প্যালেট জেনারেটর",
+                url: "https://coolors.co",
+                desc: "ওয়েব এবং গ্রাফিক ডিজাইনের জন্য আকর্ষণীয় কালার কোড তৈরি করুন।",
+                icon: "fa-solid fa-palette"
+            }
+        ];
+
+        let tools = JSON.parse(localStorage.getItem('numi_tools_store')) || defaultTools;
+        let isAdmin = localStorage.getItem('numi_is_admin') === 'true';
+        let deferredPrompt = null;
+
+        // ২. PWA Manifest জেনারেশন (ডায়নামিকালি http://shikdernumi.pro.bd/tool লিংকের সাথে লিঙ্কড)
+        (function setupManifest() {
+            const manifestObject = {
+                "name": "Numi Tools Dashboard",
+                "short_name": "NumiTools",
+                "description": "All personal tools in one dashboard",
+                "start_url": "http://shikdernumi.pro.bd/tool",
+                "scope": "http://shikdernumi.pro.bd/tool",
+                "display": "standalone",
+                "background_color": "#0b0f19",
+                "theme_color": "#4f46e5",
+                "icons": [
+                    {
+                        "src": "https://cdn-icons-png.flaticon.com/512/1055/1055687.png",
+                        "sizes": "192x192",
+                        "type": "image/png"
+                    },
+                    {
+                        "src": "https://cdn-icons-png.flaticon.com/512/1055/1055687.png",
+                        "sizes": "512x512",
+                        "type": "image/png"
+                    }
+                ]
+            };
+            const stringManifest = JSON.stringify(manifestObject);
+            const blob = new Blob([stringManifest], {type: 'application/json'});
+            const manifestURL = URL.createObjectURL(blob);
+            document.querySelector('#manifestPlaceholder').setAttribute('href', manifestURL);
+        })();
+
+        // ৩. PWA ইনস্টল ইভেন্ট হ্যান্ডলার
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const btn = document.getElementById('pwaInstallBtn');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('pwaInstallBtn').classList.add('hidden');
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                alert("আপনার ব্রাউজারের ৩ ডট মেনু ( ⋮ ) থেকে 'Install App' বা 'Add to Home screen' সিলেক্ট করুন।");
+            }
+        }
+
+        // ৪. ইনিশিয়ালাইজেশন
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAuthStatus();
+            renderTools();
+        });
+
+        // পাসওয়ার্ড শো / হাইড
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('adminPass');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            }
+        }
+
+        // মোডাল টগল
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        // এডমিন স্ট্যাটাস রেন্ডার
+        function renderAuthStatus() {
+            const container = document.getElementById('adminActions');
+            if (isAdmin) {
+                container.innerHTML = `
+                    <button onclick="toggleModal('addToolModal', true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-emerald-600/20 transition">
+                        <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">টুল যুক্ত করুন</span>
+                    </button>
+                    <button onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 text-xs font-semibold transition" title="লগআউট">
+                        <i class="fa-solid fa-power-off"></i>
+                    </button>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="toggleModal('loginModal', true)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-lock text-slate-400"></i> এডমিন
+                    </button>
+                `;
+            }
+        }
+
+        // এডমিন লগইন
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('adminUser').value.trim();
+            const p = document.getElementById('adminPass').value;
+
+            if (u === ADMIN_USER && p === ADMIN_PASS) {
+                isAdmin = true;
+                localStorage.setItem('numi_is_admin', 'true');
+                toggleModal('loginModal', false);
+                renderAuthStatus();
+                renderTools();
+            } else {
+                alert("ইউজারনেম বা পাসওয়ার্ড সঠিক নয়!");
+            }
+        }
+
+        // লগআউট
+        function handleLogout() {
+            isAdmin = false;
+            localStorage.setItem('numi_is_admin', 'false');
+            renderAuthStatus();
+            renderTools();
+        }
+
+        // নতুন টুল যুক্ত
+        function handleAddTool(e) {
+            e.preventDefault();
+            const name = document.getElementById('toolName').value.trim();
+            const url = document.getElementById('toolUrl').value.trim();
+            const desc = document.getElementById('toolDesc').value.trim();
+            let icon = document.getElementById('toolIcon').value.trim() || 'fa-solid fa-cube';
+
+            const newTool = { id: Date.now(), name, url, desc, icon };
+            tools.unshift(newTool);
+            saveTools();
+            renderTools();
+            toggleModal('addToolModal', false);
+            document.getElementById('toolName').value = '';
+            document.getElementById('toolUrl').value = '';
+            document.getElementById('toolDesc').value = '';
+        }
+
+        // টুল ডিলিট
+        function deleteTool(id) {
+            if (confirm("আপনি কি এই টুলটি ড্যাশবোর্ড থেকে মুছে ফেলতে চান?")) {
+                tools = tools.filter(t => t.id !== id);
+                saveTools();
+                renderTools();
+            }
+        }
+
+        function saveTools() {
+            localStorage.setItem('numi_tools_store', JSON.stringify(tools));
+        }
+
+        // ড্যাশবোর্ডে টুলস প্রদর্শন
+        function renderTools(filterText = '') {
+            const grid = document.getElementById('toolsGrid');
+            const emptyState = document.getElementById('emptyState');
+            grid.innerHTML = '';
+
+            const filtered = tools.filter(t => 
+                t.name.toLowerCase().includes(filterText.toLowerCase()) || 
+                t.desc.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            document.getElementById('toolCountBadge').innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(tool => {
+                const card = document.createElement('div');
+                card.className = "group relative bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 hover:border-indigo-500/40 p-5 rounded-2xl flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/5";
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center text-xl group-hover:bg-indigo-600 group-hover:text-white transition duration-200">
+                                <i class="${tool.icon}"></i>
+                            </div>
+                            
+                            ${isAdmin ? `
+                                <button onclick="deleteTool(${tool.id})" class="text-slate-500 hover:text-rose-400 p-1.5 transition" title="মুছে ফেলুন">
+                                    <i class="fa-solid fa-trash-can text-sm"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                        <h4 class="text-base font-bold text-white mb-1.5 group-hover:text-indigo-400 transition">${tool.name}</h4>
+                        <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-6">${tool.desc || 'কোনো বিবরণ যোগ করা হয়নি।'}</p>
+                    </div>
+
+                    <!-- এই বাটন ক্লিক করলে অ্যাপের ভেতর ওপেন হবে -->
+                    <button onclick="openInAppTool('${encodeURIComponent(tool.name)}', '${encodeURIComponent(tool.url)}')" 
+                        class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 group-hover:bg-indigo-600 text-slate-200 group-hover:text-white font-medium text-xs flex items-center justify-center gap-2 transition duration-200">
+                        <span>অ্যাপে ব্যবহার করুন</span>
+                        <i class="fa-solid fa-arrow-right text-[11px] group-hover:translate-x-1 transition duration-200"></i>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ৫. IN-APP TOOL RUNNER লজিক (একই পেজে ভেতরে চালানো)
+        function openInAppTool(encodedName, encodedUrl) {
+            const name = decodeURIComponent(encodedName);
+            const url = decodeURIComponent(encodedUrl);
+
+            const viewer = document.getElementById('inAppViewer');
+            const iframe = document.getElementById('toolIframe');
+            const loader = document.getElementById('iframeLoader');
+
+            document.getElementById('viewerToolTitle').innerText = name;
+            document.getElementById('viewerExternalLink').href = url;
+
+            loader.classList.remove('hidden');
+            iframe.src = url;
+
+            // আইফ্রেম লোড শেষ হলে লোডার সরান
+            iframe.onload = () => {
+                loader.classList.add('hidden');
+            };
+
+            viewer.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // ব্যাকগ্রাউন্ড স্ক্রল বন্ধ
+        }
+
+        function closeInAppViewer() {
+            const viewer = document.getElementById('inAppViewer');
+            const iframe = document.getElementById('toolIframe');
+            iframe.src = 'about:blank'; // মেমরি ফ্রি করা
+            viewer.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function reloadIframe() {
+            const iframe = document.getElementById('toolIframe');
+            const loader = document.getElementById('iframeLoader');
+            loader.classList.remove('hidden');
+            iframe.src = iframe.src;
+        }
+
+        function toggleFullScreen() {
+            const elem = document.getElementById('inAppViewer');
+            const icon = document.getElementById('fsIcon');
+            if (!document.fullscreenElement) {
+                elem.requestFullscreen().catch(err => alert("ফুলস্ক্রিন সাপোর্ট করছে না"));
+                icon.className = "fa-solid fa-compress";
+            } else {
+                document.exitFullscreen();
+                icon.className = "fa-solid fa-expand";
+            }
+        }
+
+        // সার্চ ইনপুট ইভেন্ট
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            renderTools(e.target.value);
+        });
+    </script>
+</body>
+</html>
