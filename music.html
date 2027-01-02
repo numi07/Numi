@@ -36,6 +36,13 @@ small,#who{color:#8b9ab8}
 dialog{margin:auto;width:min(92vw,380px);background:#111a2e;color:inherit;border:0;border-radius:16px;padding:16px}
 dialog form{display:grid;gap:10px}
 [hidden]{display:none!important}
+h1{background:linear-gradient(90deg,#38bdf8,#818cf8);-webkit-background-clip:text;color:transparent}
+#chips button{border-radius:99px;font-size:13px}
+.track{margin:4px 0;background:#10182a}.track button{padding:7px 10px;background:none;font-size:17px}
+#bar{border-radius:20px 20px 0 0;box-shadow:0 -8px 30px #0008}
+#bar button{min-width:48px}
+#cover{box-shadow:0 14px 40px #0ea5e940}
+label{display:flex;gap:8px}label input{width:auto}
 </style>
 </head>
 <body>
@@ -48,9 +55,10 @@ dialog form{display:grid;gap:10px}
 <input id="search" placeholder="গান খুঁজুন">
 <button id="pick" style="width:100%;margin-top:8px">📱 ফোনের গান বাজান (স্ক্রিন অফেও চলবে)</button>
 <input id="files" type="file" accept="audio/*" multiple hidden>
+<button id="imp" style="width:100%;margin-top:8px">➕ YouTube প্লেলিস্ট যোগ করুন</button>
 <div id="chips"></div>
-<div class="row" id="tools" hidden>
-  <button id="addT">+ গান</button><button id="addF">+ ফোল্ডার</button><button id="renF">রিনেম</button><button id="delF">ফোল্ডার মুছুন</button>
+<div class="row" id="tools" style="flex-wrap:wrap" hidden>
+  <button id="addT">+ গান</button><button id="addF">+ ফোল্ডার</button><button id="addP">+ প্লেলিস্ট</button><button id="renF">রিনেম</button><button id="delF">ফোল্ডার মুছুন</button>
 </div>
 <div id="list"></div>
 <div id="bar">
@@ -71,7 +79,7 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let state=read(KEY,{folders:[],tracks:[]}), favs=read('numimusic_favs',{});
 let pass=sessionStorage.getItem('numimusic_admin_pass')||'';
 let folder='ALL', cur=null, queue=[], shuffle=false, repeat=false, errors=0, synced=false;
-let local=[];
+let local=read('numimusic_yt_local',[]);
 const all=()=>[...state.tracks,...local];
 let yt=null, ytReady=false, pending=null, au=$('au');
 
@@ -84,14 +92,16 @@ const path=f=>{const p=[];const seen=new Set();while(f&&!seen.has(f.id)){seen.ad
 const inside=(id,root)=>path(state.folders.find(f=>f.id===id)).some(f=>f.id===root);
 function visible(){
   const q=$('search').value.trim().toLowerCase();
-  return all().filter(t=>(folder==='ALL'||(folder==='FAV'?isFav(t):folder==='LOCAL'?t.local:inside(t.folderId,folder)))&&(t.title+' '+(t.artist||'')).toLowerCase().includes(q));
+  const pl=state.folders.find(f=>f.id===folder&&f.pl);
+  const base=pl?(pl.items||[]).map(i=>all().find(t=>t.id===i)).filter(Boolean):all().filter(t=>folder==='ALL'||(folder==='FAV'?isFav(t):folder==='LOCAL'?t.local:inside(t.folderId,folder)));
+  return base.filter(t=>(t.title+' '+(t.artist||'')).toLowerCase().includes(q));
 }
 function render(){
   const chip=(id,name)=>`<button data-f="${esc(id)}" class="${folder===id?'on':''}">${esc(name)}</button>`;
-  $('chips').innerHTML=chip('ALL','সকল গান')+chip('FAV','♥ পছন্দ')+(local.length?chip('LOCAL','📱 ফোনের গান'):'')+state.folders.map(f=>chip(f.id,path(f).map(x=>x.name).join(' › '))).join('');
+  $('chips').innerHTML=chip('ALL','সকল গান')+chip('FAV','♥ পছন্দ')+(local.length?chip('LOCAL','📱 আমার যোগ করা'):'')+state.folders.map(f=>chip(f.id,(f.pl?'🎵 ':'')+path(f).map(x=>x.name).join(' › '))).join('');
   $('list').innerHTML=visible().map(t=>`<div class="track ${t.id===cur?'on':''}" data-id="${esc(t.id)}">
     <img src="${esc(thumb(t))}" alt=""><div><p>${esc(t.title)}</p><p><small>${esc(t.artist)}</small></p></div>
-    ${t.local?'':'<button data-a="share" aria-label="শেয়ার">↗</button>'}<button data-a="fav">${isFav(t)?'♥':'♡'}</button>${pass&&!t.local?'<button data-a="edit">✎</button><button data-a="del">×</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
+    ${t.local?'':'<button data-a="share" aria-label="শেয়ার">↗</button>'}<button data-a="fav">${isFav(t)?'♥':'♡'}</button>${t.local?'<button data-a="rm">×</button>':pass?'<button data-a="more">⋮</button>':''}</div>`).join('')||'<p style="padding:30px;text-align:center">কোনো গান নেই</p>';
   $('tools').hidden=!pass;
   $('admin').textContent=pass?'লগআউট':'এডমিন';
 }
@@ -205,9 +215,9 @@ function ask(html,done){
   $('dlg').showModal();
 }
 const input=(n,label,v='',type='text',req='required')=>`<input name="${n}" type="${type}" placeholder="${label}" value="${esc(v)}" ${req}>`;
-const options=sel=>state.folders.map(f=>`<option value="${esc(f.id)}" ${f.id===sel?'selected':''}>${esc(path(f).map(x=>x.name).join(' › '))}</option>`).join('');
+const options=sel=>state.folders.filter(f=>!f.pl).map(f=>`<option value="${esc(f.id)}" ${f.id===sel?'selected':''}>${esc(path(f).map(x=>x.name).join(' › '))}</option>`).join('');
 function editTrack(t){
-  if(!state.folders.length)return toast('আগে একটি ফোল্ডার তৈরি করুন');
+  if(!state.folders.some(f=>!f.pl))return toast('আগে একটি ফোল্ডার তৈরি করুন');
   ask(input('title','গানের নাম',t?.title)+input('artist','শিল্পী',t?.artist,'text','')+input('url','YouTube বা MP3 লিংক',t?.url,'url')+`<select name="folderId">${options(t?.folderId||folder)}</select>`,v=>{
     const n={...t,id:t?.id||uid(),...v,youtubeId:ytId(v.url)};
     const i=state.tracks.findIndex(x=>x.id===n.id);
@@ -232,9 +242,51 @@ $('delF').onclick=()=>{
   const f=chosen(); if(!f||!confirm('ফোল্ডার ও সাব-ফোল্ডার মুছবেন? গানগুলো অন্য ফোল্ডারে যাবে।'))return;
   const gone=new Set(state.folders.filter(x=>inside(x.id,f.id)).map(x=>x.id));
   state.folders=state.folders.filter(x=>!gone.has(x.id));
-  state.tracks.forEach(t=>{if(gone.has(t.folderId))t.folderId=state.folders[0]?.id||null});
+  state.tracks.forEach(t=>{if(gone.has(t.folderId))t.folderId=state.folders.find(f=>!f.pl)?.id||null});
   folder='ALL';save();
 };
+
+/* ---- প্লেলিস্ট ---- */
+$('addP').onclick=()=>ask(input('name','প্লেলিস্টের নাম'),v=>{
+  const f={id:uid(),name:v.name,parentId:null,pl:true,items:[]};
+  state.folders.push(f);folder=f.id;save();toast('“সকল গান”-এ গিয়ে ⋮ চেপে গান যোগ করুন')});
+function more(t){
+  const lists=state.folders.filter(f=>f.pl);
+  ask(`<p>${esc(t.title)}</p>`+(lists.map(f=>`<label><input type="checkbox" name="${esc(f.id)}" ${f.items?.includes(t.id)?'checked':''}>${esc(f.name)}</label>`).join('')||'<small>কোনো প্লেলিস্ট নেই</small>')+'<button type="button" id="ed">✎ গান এডিট</button><button type="button" id="rm">× গান মুছুন</button>',v=>{
+    lists.forEach(f=>{const s=new Set(f.items);f.id in v?s.add(t.id):s.delete(t.id);f.items=[...s]});save()});
+  $('ed').onclick=()=>{$('dlg').close();editTrack(t)};
+  $('rm').onclick=()=>{if(!confirm('গানটি মুছবেন?'))return;$('dlg').close();state.tracks=state.tracks.filter(x=>x!==t);save()};
+}
+const saveLocal=()=>write('numimusic_yt_local',local.filter(t=>t.youtubeId));
+
+/* ---- YouTube প্লেলিস্ট আনা ---- */
+function fetchIds(list){
+  return new Promise((ok,no)=>{
+    if(!window.YT?.Player)return no();
+    const box=document.createElement('div'), el=document.createElement('div');
+    box.style.cssText='position:fixed;left:-999px;width:200px;height:200px';box.append(el);document.body.append(box);
+    let n=0,timer;
+    const probe=new YT.Player(el,{playerVars:{listType:'playlist',list},events:{onReady:()=>{
+      timer=setInterval(()=>{const ids=probe.getPlaylist();if(ids?.length||++n>20)end(ids)},500)}}});
+    const fail=setTimeout(()=>end(),15000);
+    function end(ids){clearInterval(timer);clearTimeout(fail);probe.destroy();box.remove();ids?.length?ok(ids):no()}
+  });
+}
+const info=async id=>{try{return await(await fetch('https://noembed.com/embed?url=https://www.youtube.com/watch?v='+id)).json()}catch(e){return{}}};
+$('imp').onclick=()=>ask(input('url','YouTube প্লেলিস্টের লিংক','','url')+input('name','প্লেলিস্টের নাম'),async v=>{
+  const list=v.url.match(/[?&]list=([\w-]+)/)?.[1];
+  if(!list)return toast('এটি প্লেলিস্টের লিংক নয়');
+  toast('প্লেলিস্ট আনা হচ্ছে, অপেক্ষা করুন');
+  try{
+    const ids=await fetchIds(list), got=[];
+    for(let i=0;i<ids.length;i+=8)got.push(...await Promise.all(ids.slice(i,i+8).map(info)));
+    const admin=!!pass, fid=admin?uid():null;
+    const added=ids.map((id,i)=>({id:uid(),title:got[i].title||`${v.name} ${i+1}`,artist:got[i].author_name||v.name,url:'https://www.youtube.com/watch?v='+id,youtubeId:id,folderId:fid,...(admin?{}:{local:true})}));
+    if(admin){state.folders.push({id:fid,name:v.name,parentId:null});state.tracks.push(...added);folder=fid;save()}
+    else{local.push(...added);saveLocal();folder='LOCAL';render()}
+    toast(added.length+'টি গান যোগ হয়েছে');
+  }catch(e){toast('প্লেলিস্টটি আনা গেল না। পাবলিক প্লেলিস্ট দিন')}
+});
 
 /* ---- বাটন ---- */
 $('pick').onclick=()=>$('files').click();
@@ -251,9 +303,9 @@ $('list').onclick=e=>{
   const t=all().find(x=>x.id===row.dataset.id), a=e.target.dataset.a;
   if(a==='share')share(t);
   else if(a==='fav'){favs[t.id]=!isFav(t);write('numimusic_favs',favs);render()}
-  else if(a==='edit')editTrack(t);
-  else if(a==='del'){if(confirm('গানটি মুছবেন?')){state.tracks=state.tracks.filter(x=>x!==t);save()}}
-  else{queue=visible().map(x=>x.id);errors=0;play(t.id)}
+  else if(a==='more')more(t);
+  else if(a==='rm'){local=local.filter(x=>x!==t);saveLocal();render()}
+    else{queue=visible().map(x=>x.id);errors=0;play(t.id)}
 };
 $('play').onclick=()=>toggle();
 $('next').onclick=()=>step(1);
